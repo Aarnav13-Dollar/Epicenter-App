@@ -30,9 +30,13 @@ export function StudentTabs({ studentId }: { studentId: string }) {
             href={t.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-pill px-3.5 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow",
+              // Deviation from Doctrine — glass treatment approved in place of
+              // solid black fill (precedent: Doctrine's own .glass-nav .active
+              // recipe — translucent white, blur, soft shadow, yellow underline
+              // in place of fill contrast).
+              "relative rounded-pill px-3.5 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow",
               active
-                ? "bg-ink font-semibold text-white"
+                ? "bg-glass-heavy font-bold text-ink shadow-glass backdrop-blur-glass after:absolute after:inset-x-3 after:bottom-0.5 after:h-[3px] after:rounded-pill after:bg-yellow"
                 : "text-ink-secondary hover:bg-surface-muted hover:text-ink",
             )}
           >

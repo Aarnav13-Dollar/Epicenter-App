@@ -50,9 +50,14 @@ export function MiniCalendarCard({ eventDates }: { eventDates: string[] }) {
           return (
             <div key={i} className="flex flex-col items-center gap-0.5 py-0.5">
               <span
+                // Deviation from Doctrine — glass treatment approved in place
+                // of solid black fill for "today". No backdrop-blur at this
+                // 24px size (reads muddy that small) — translucent fill, a
+                // visible border, and a small shadow carry the affordance
+                // instead.
                 className={
                   isToday
-                    ? "grid size-6 place-items-center rounded-full bg-ink text-xs font-bold text-white"
+                    ? "grid size-6 place-items-center rounded-full border border-ink/25 bg-glass-heavy text-xs font-bold text-ink shadow-glass"
                     : `grid size-6 place-items-center text-xs ${inMonth ? "text-ink" : "text-ink-tertiary"}`
                 }
               >
