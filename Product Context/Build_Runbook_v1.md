@@ -643,6 +643,81 @@ Run the full test suite, lint, typecheck. Trigger the Sentry test route and conf
 
 ---
 
+## Stage 11 — Real University Data, Profile Depth, Forms Fix, and Demo Dataset
+
+Continues the retrofit pattern. This is the largest stage yet — nine prompts spanning a new universities dataset, three separate Profile enhancements, a Forms UI fix, and a full demo-data reseed. Don't parallelize; finish and commit one before starting the next, same discipline as every stage above.
+
+**Grounded directly against the live codebase.** `apps/web/components/counsellor/add-university-dialog.tsx`'s "Add University" flow is a plain free-text `input name="university"` with no autocomplete — that's the concrete "hard to assign" complaint. `apps/web/components/student/suggest-university-dialog.tsx` is presumed to have the same shape on the student side; confirm and treat symmetrically. `apps/web/app/student/profile/page.tsx` already has real `subjects`, `extracurriculars`, and `test_scores` columns wired to read-only display — none are actually editable yet beyond onboarding, and `EditProfileDialog` (currently reused from the counsellor side) only handles `intended_major`/`career_interest`/`preferred_countries`. `apps/web/components/counsellor/create-form-dialog.tsx` is where both form creation and student-audience assignment happen in one dialog — the "assigning a form is messy" complaint and the "creating a form" complaint are the same component, not two separate flows.
+
+**Install the apple-design skill before this stage's design-review prompt needs it:**
+```
+npx -y skills add emilkowalski/skills --skill apple-design --agent claude-code
+```
+This is the same `emilkowalski/skills` repo you already installed the emil-design-eng/review-animations/animation-vocabulary trio from — this pulls in just the apple-design skill specifically (Apple's HIG-derived interface and motion principles, translated for the web), in case the original broad install predated it being in that repo.
+
+**Prompt 11.1 — Confirm Stage 10 is merged, then branch + baseline audit**
+```
+Hard gate, same pattern as every stage since 8: run `git log --oneline main` and `git branch -a` and confirm stage-10-welcome-sequence has actually been merged into main. If it hasn't, stop and tell me — do not branch off an unmerged Stage 10. Once confirmed merged: checkout main, pull latest, create branch stage-11-university-data-profile-depth. Confirm the apple-design skill installed correctly (npx -y skills add emilkowalski/skills --skill apple-design --agent claude-code, if not already run). Screenshot the current Add University dialog (counsellor), Suggest a University dialog (student), My Profile (student), and Create Form dialog (counsellor) as a baseline. Confirm student/suggest-university-dialog.tsx's current fields match add-university-dialog.tsx's shape (free-text university/course/country) before planning the fix in Prompt 11.4. Report findings before proceeding.
+```
+
+**Prompt 11.2 — Real worldwide universities dataset**
+```
+Add a universities table (id, name, country, domain nullable, web_page nullable) seeded from the full Hipo/university-domains-list open dataset (github.com/Hipo/university-domains-list) — nearly every university worldwide, not limited to any specific country. Don't hand-type a university list, source it entirely from that real, maintained dataset so names are accurate and complete. Seed it as a real migration + data load, not a live third-party API call on every keystroke (keeps it reliable offline and consistent with how every other reference dataset in this app already lives in Postgres) — confirm the full dataset's size is reasonable to seed directly (it's tens of thousands of rows worldwide, not millions, so this should be fine, but check before assuming). Build a reusable searchable combobox component (shadcn Command-based, matching the pattern already established for global search in Stage 6.5/8) for selecting a university from this table by name, with country shown alongside each result and filterable by country for students narrowing their search, but no country restriction on the underlying data itself. Commit with message "[stage-11] Add worldwide universities dataset and searchable selection combobox".
+```
+
+**Prompt 11.3 — Replace free-text university fields with the real dropdown**
+```
+In apps/web/components/counsellor/add-university-dialog.tsx and apps/web/components/student/suggest-university-dialog.tsx, replace the free-text "University" input with the combobox from Prompt 11.2 — selecting a university auto-fills country from the dataset (the counsellor/student no longer types it manually), leaving Course and Deadline as they are. This is the concrete fix for "assigning a university to a student is hard" and "students need to give suggestions for a university" — both flows get the same real-data-backed selection instead of a blank text field, covering any country a student might apply to, not just one or two. Commit with message "[stage-11] Replace free-text university fields with real worldwide dataset dropdown on both counsellor and student sides".
+```
+
+**Prompt 11.4 — College Shortlist summary card on My Profile**
+```
+Add a new small, clickable "College Shortlist" summary card to apps/web/app/student/profile/page.tsx — a compact count by category (reach/target/safety, using the Doctrine's existing semantic tokens, same as the storyboard's shortlist pills elsewhere in the app) that navigates to /student/shortlist when clicked. Fit it into the existing two-column card grid (Preferences, Extracurriculars, Academics, Interests) — use your judgment on whether it's a fifth card or replaces one of the four if five starts to feel crowded, but the new card itself is not optional. This is the concrete piece of the CollegePass-inspired "easy to see college lists" direction — a fast glance-and-jump from Profile into the shortlist, not a full table replica of their screenshot (that's out of scope for this prompt — no rank/admissions-probability columns, that would need external ranking data and prediction logic neither of you has asked for). Commit with message "[stage-11] Add College Shortlist summary card to My Profile".
+```
+
+**Prompt 11.5 — Extracurriculars as individual activity cards**
+```
+Replace the extracurriculars free-text/single-textarea entry (onboarding step 6 post-Stage-10 renumbering, and wherever it's edited on My Profile) with a repeatable list of individual activity rows/cards — a "+ Add Activity" action creates a new row with its own activity/role/duration fields (matching the shape already stored: { activity, role, duration }), each independently editable and removable, not one shared block of free text. Wire this into both the onboarding step and a new edit affordance on My Profile's "Extracurriculars & achievements" card (currently read-only there). Commit with message "[stage-11] Rebuild extracurriculars as individual addable/removable activity cards, onboarding and My Profile".
+```
+
+**Prompt 11.6 — Real IB subjects dropdown**
+```
+Replace the free-text subjects textarea (onboarding step 3 post-renumbering, and My Profile's Academics card, currently display-only) with a real structured selector built from the actual IB Diploma Programme subject list: six groups (Studies in Language and Literature, Language Acquisition, Individuals and Societies, Sciences, Mathematics, The Arts), each subject selectable at Higher Level or Standard Level, six subjects total per student (three or four at HL, the rest at SL, per the real IB structure) — don't invent a subject list, use the actual official IB DP subjects within each group. A multi-select combobox per group, or one combined searchable multi-select tagged with HL/SL per selection, whichever reads cleaner given the six-group structure — your call on the exact control, the subject data itself must be real. Add the same editing capability to My Profile's Academics card. Commit with message "[stage-11] Replace free-text subjects with real IB Diploma subject group selector, onboarding and My Profile".
+```
+
+**Prompt 11.7 — SAT/ACT/GPA real input on My Profile**
+```
+student_profiles.test_scores already exists (Record<string,string|number>) and already displays as pills on My Profile's Academics card, but nothing anywhere lets a student or counsellor actually enter it. Add a real input form for SAT (out of 1600), ACT (out of 36), and GPA (confirm scale with whatever's already implied elsewhere in the app, or support both 4.0 and percentage and let the student pick) — editable from My Profile, feeding the same test_scores column so the existing StudentContextBundle/AI features that already read from it (essay feedback, meeting prep, digest) automatically get real data instead of whatever's been sitting empty. Commit with message "[stage-11] Add real SAT/ACT/GPA input to My Profile academic scores".
+```
+
+**Prompt 11.8 — Fix the Create Form dialog's cramped layout**
+```
+Rework apps/web/components/counsellor/create-form-dialog.tsx's layout — this is the same dialog that handles both creating a form and choosing who it goes to, so fixing it addresses both the "creating a form is hard" and "assigning a form is messy" complaints at once, they're not separate flows. Concretely: widen the dialog if the current width is forcing wrapping/crowding, fix the question row's alignment (the remove button currently uses a hardcoded mt-6 to visually line up with the input below its label — a magic-number hack that breaks whenever content wraps; use proper flex alignment instead), and replace the multiple-choice "comma-separated options" raw text input with a proper add/remove chip list matching the pattern already used elsewhere in this app (e.g. the extracurriculars rebuild from Prompt 11.5, or the tag patterns already established) rather than typed commas. Give the question list, the type selector, and the audience picker clearer visual separation so the dialog doesn't read as one dense block. Commit with message "[stage-11] Fix Create Form dialog layout, alignment, and multiple-choice option entry".
+```
+
+**Prompt 11.9 — Realistic demo dataset, separate from E2E test fixtures**
+```
+Do not touch or repurpose the existing packages/db/tests/seed_*.sql files — those are E2E test fixtures other stages' tests depend on, and breaking them breaks the test suite, not just the demo. Build a new, separate demo-seed script (e.g. packages/db/seed/demo_seed.sql or equivalent) that can be run independently to populate a clean demo environment with exactly this roster, replacing whatever ad-hoc test/placeholder student data currently exists in that environment:
+
+- 5 students in Grade 11, early in the counselling process: onboarding complete, a roadmap just getting started, no shortlist or applications yet. Of these 5, 2 specifically get a summer-appropriate roadmap (test prep, summer program research, and similar tasks reflecting a student on break, not mid-school-year tasks) — confirm with me whether this should just be these two demo students' seeded task set, or whether you think it implies a real reusable "summer roadmap" template feature; default to the former (seeded data only) unless told otherwise, since that's the narrower, confirmed ask.
+- 5 students in Grade 12, each in a different phase: 2 entering Grade 12 with real shortlist entries (mixed reach/target/safety) and essay drafts in progress (Essay Review Panel has real draft content); 2 fully done applying (applications in submitted/awaiting-decision states with their requirements complete); 1 with at least one real offer already (application in offer_received or accepted state).
+
+Every seeded student needs a real name, a realistic profile (subjects, grade, the fields from Prompts 11.5-11.7 where the phase calls for it), and data that's internally consistent with their stated phase — this is explicitly for walking a prospective counsellor through a live demo of every stage of the process, so it needs to hold up to being clicked through, not just exist in the database. Commit with message "[stage-11] Add realistic 10-student demo dataset covering all counselling phases, separate from E2E test fixtures".
+```
+
+**Prompt 11.10 — Full design-skill review, leveraging apple-design specifically**
+```
+Run /impeccable audit, the taste-skill review, the emil-design-eng animation review, and the apple-design skill installed at the start of this stage across every screen touched — the new university combobox, the activity-card list, the IB subject selector, and the reworked Create Form dialog are all real interactive UI surfaces worth apple-design's specific scrutiny on gesture/motion/depth quality, not just static layout. Re-read .claude/skills/epicenter-conventions/SKILL.md and update it via skill-creator if any pattern from this stage (the combobox-from-real-dataset approach, the activity-card pattern) is worth encoding for future stages. Report what each skill flagged before committing, then commit with message "[stage-11] Apply design-skill review findings, including apple-design".
+```
+
+**Prompt 11.11 — End of stage**
+```
+Run the full test suite, lint, typecheck — specifically confirm the existing E2E fixtures in packages/db/tests are untouched and still pass, since Prompt 11.9 was explicitly scoped to avoid them. Trigger the Sentry test route and confirm capture. Run the UI/UX Doctrine's Design Review Checklist (Part XIV) against everything touched this stage. Confirm: university selection on both counsellor and student sides pulls from the real dataset, not free text; My Profile has a working College Shortlist summary card; extracurriculars are individually addable/removable cards, not one text block; subjects use the real IB group structure; SAT/ACT/GPA are actually enterable and saved; the Create Form dialog no longer looks cramped and multiple-choice options are a chip list, not comma text; the demo dataset has exactly 10 students across the specified phases and is clickable end to end for a live demo. Run /graphify to refresh the index. Push stage-11-university-data-profile-depth and open a PR against main titled "Stage 11: Real University Data, Profile Depth, Forms Fix, and Demo Dataset". Summarize the diff before I review.
+```
+(Merge, then `git checkout main && git pull`.)
+
+---
+
 ## After Stage 6 — where the initial pilot build stops
 
 Phase 7 (Microsoft Entra ID SSO migration + OneDrive/Graph API storage migration) is explicitly a later milestone, not part of the initial pilot build — it isn't included as a stage here on purpose. When you're ready to start it, budget the dedicated Entra ID ↔ Supabase Auth migration spike CLAUDE.md §9 calls out, and treat it as its own stage (`stage-7-entra-onedrive`) with the same branch/commit/PR/merge discipline as everything above.

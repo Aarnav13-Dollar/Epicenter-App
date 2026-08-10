@@ -63,9 +63,14 @@ export function ShortlistEntryControls({
             {CATEGORIES.map((c) => (
               <label
                 key={c.value}
+                // Deviation from Doctrine — glass treatment approved in place
+                // of solid black fill for the selected category pill. Shadow
+                // (not just border) carries the separation cue, same as
+                // Doctrine's own .glass-nav .active reference — a translucent
+                // white fill alone barely registers against a plain white card.
                 className={`cursor-pointer rounded-pill border px-2.5 py-1 text-xs font-bold transition-colors ${
                   pickedCategory === c.value
-                    ? "border-ink bg-ink text-white"
+                    ? "border-ink/25 bg-glass-heavy text-ink shadow-glass backdrop-blur-glass"
                     : "border-border-strong text-ink-secondary hover:bg-surface-muted"
                 }`}
               >
