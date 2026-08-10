@@ -50,9 +50,14 @@ export function RecordDecisionControls({
             {(["accepted", "declined"] as const).map((c) => (
               <label
                 key={c}
+                // Deviation from Doctrine — glass treatment approved in place
+                // of solid black fill for the selected decision toggle. Shadow
+                // (not just border) carries the separation cue, same as
+                // Doctrine's own .glass-nav .active reference — a translucent
+                // white fill alone barely registers against a plain white card.
                 className={`flex-1 cursor-pointer rounded-md border px-3 py-2.5 text-center text-sm font-bold capitalize transition-colors ${
                   choice === c
-                    ? "border-ink bg-ink text-white"
+                    ? "border-ink/25 bg-glass-heavy text-ink shadow-glass backdrop-blur-glass"
                     : "border-border-strong text-ink-secondary hover:bg-surface-muted"
                 }`}
               >

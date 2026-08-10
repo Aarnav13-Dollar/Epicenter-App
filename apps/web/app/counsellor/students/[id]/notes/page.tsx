@@ -58,7 +58,11 @@ export default async function StudentNotesTab({
                 key={n.id}
                 className={cn(
                   "rounded-lg bg-surface-raised p-4",
-                  isPrivate ? "border-2 border-ink" : "border border-border-soft",
+                  // Deviation from Doctrine — glass-tinted border approved in
+                  // place of the solid black border on private notes.
+                  isPrivate
+                    ? "border-2 border-ink/30"
+                    : "border border-border-soft",
                 )}
               >
                 <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -71,9 +75,11 @@ export default async function StudentNotesTab({
                   {n.ai_cleaned ? <AiBadge /> : null}
                   <span
                     className={cn(
+                      // Deviation from Doctrine — glass treatment approved in
+                      // place of solid black fill for the private-note badge.
                       "ml-auto inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[11px] font-bold",
                       isPrivate
-                        ? "bg-ink text-white"
+                        ? "border border-ink/25 bg-glass-heavy text-ink shadow-glass backdrop-blur-glass"
                         : "border border-border-strong bg-surface-muted text-ink-secondary",
                     )}
                   >
