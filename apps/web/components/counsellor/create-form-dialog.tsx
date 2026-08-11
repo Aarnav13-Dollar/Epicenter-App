@@ -19,6 +19,7 @@ import {
   type Question,
   type QuestionType,
 } from "@/lib/actions/forms";
+import { ChipListEditor } from "@/components/shared/chip-list-editor";
 
 const initial: ActionState = {};
 const fieldClass =
@@ -90,7 +91,7 @@ export function CreateFormDialog({ students }: { students: StudentRow[] }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <Button onClick={() => setOpen(true)}>+ Create Form</Button>
-      <DialogContent>
+      <DialogContent className="w-[min(680px,calc(100vw-2rem))]">
         <DialogHeader>
           <DialogTitle>Create Form</DialogTitle>
           <DialogDescription>
@@ -99,65 +100,121 @@ export function CreateFormDialog({ students }: { students: StudentRow[] }) {
           </DialogDescription>
         </DialogHeader>
 
-        <div
-          role="radiogroup"
-          aria-label="Form type"
-          className="inline-flex rounded-md border border-border-soft bg-surface-muted p-1"
-        >
-          {(
-            [
-              { value: "native", label: "Native" },
-              { value: "microsoft_forms", label: "Microsoft Forms" },
-              { value: "google_forms", label: "Google Forms" },
-            ] as const
-          ).map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={source === value}
-              onClick={() => setSource(value)}
-              className={cn(
-                "rounded px-3 py-1.5 text-sm transition-colors",
-                source === value
-                  ? "bg-surface-raised font-semibold text-ink shadow-sm"
-                  : "text-ink-secondary hover:text-ink",
-              )}
+        <div className="flex max-h-[70vh] flex-col gap-5 overflow-y-auto pr-1">
+          <section className="flex flex-col gap-2">
+            <span className="text-xs font-bold uppercase tracking-wide text-ink-secondary">
+              Type
+            </span>
+            <div
+              role="radiogroup"
+              aria-label="Form type"
+              className="inline-flex w-fit rounded-md border border-border-soft bg-surface-muted p-1"
             >
-              {label}
-            </button>
-          ))}
-        </div>
+              {(
+                [
+                  { value: "native", label: "Native" },
+                  { value: "microsoft_forms", label: "Microsoft Forms" },
+                  { value: "google_forms", label: "Google Forms" },
+                ] as const
+              ).map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={source === value}
+                  onClick={() => setSource(value)}
+                  className={cn(
+                    "rounded px-3 py-1.5 text-sm transition-colors",
+                    source === value
+                      ? "bg-surface-raised font-semibold text-ink shadow-sm"
+                      : "text-ink-secondary hover:text-ink",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </section>
 
-        <form
-          action={source === "native" ? nativeAction : embedAction}
-          className="flex flex-col gap-4"
-        >
-          <input type="hidden" name="studentIds" value={studentIds.join(",")} />
-          {source !== "native" ? <input type="hidden" name="source" value={source} /> : null}
+          <form
+            id="create-form-form"
+            action={source === "native" ? nativeAction : embedAction}
+            className="flex flex-col gap-5 border-t border-border-soft pt-5"
+          >
+            <input type="hidden" name="studentIds" value={studentIds.join(",")} />
+            {source !== "native" ? (
+              <input type="hidden" name="source" value={source} />
+            ) : null}
 
-          <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
-            Title
-            <input
-              name="title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className={fieldClass}
-            />
-          </label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
+              Title
+              <input
+                name="title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className={fieldClass}
+              />
+            </label>
 
-          {source === "native" ? (
-            <>
-              <input type="hidden" name="questions" value={JSON.stringify(questions)} />
-              <div className="flex flex-col gap-3">
-                {questions.map((q, i) => (
-                  <div key={i} className="flex items-start gap-2">
-                    <div className="flex flex-1 flex-col gap-1.5">
-                      <label className="text-xs font-semibold text-ink-secondary">
-                        Question {i + 1} (
-                        {QUESTION_TYPES.find((t) => t.value === q.type)?.label})
-                      </label>
+            {source === "native" ? (
+              <section className="flex flex-col gap-3">
+                <span className="text-xs font-bold uppercase tracking-wide text-ink-secondary">
+                  Questions
+                </span>
+                <input
+                  type="hidden"
+                  name="questions"
+                  value={JSON.stringify(questions)}
+                />
+                <div className="flex flex-col gap-3">
+                  {questions.map((q, i) => (
+                    <div
+                      key={i}
+                      className="flex flex-col gap-2 rounded-md border border-border-soft bg-surface-raised p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-ink-secondary">
+                          Question {i + 1}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <select
+                            aria-label={`Question ${i + 1} type`}
+                            value={q.type}
+                            onChange={(e) =>
+                              setQuestions(
+                                questions.map((qq, j) =>
+                                  j === i
+                                    ? {
+                                        ...qq,
+                                        type: e.target.value as QuestionType,
+                                      }
+                                    : qq,
+                                ),
+                              )
+                            }
+                            className={`${fieldClass} w-40 py-1.5 text-xs`}
+                          >
+                            {QUESTION_TYPES.map((t) => (
+                              <option key={t.value} value={t.value}>
+                                {t.label}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            aria-label="Remove question"
+                            onClick={() =>
+                              setQuestions(questions.filter((_, j) => j !== i))
+                            }
+                            className="shrink-0 rounded-md p-1.5 text-ink-tertiary transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
+                          >
+                            <X className="size-4" aria-hidden />
+                          </button>
+                        </div>
+                      </div>
                       <input
+                        aria-label={`Question ${i + 1} prompt`}
+                        placeholder="Type your question…"
                         value={q.prompt}
                         onChange={(e) =>
                           setQuestions(
@@ -169,168 +226,148 @@ export function CreateFormDialog({ students }: { students: StudentRow[] }) {
                         className={fieldClass}
                       />
                       {q.type === "multiple_choice" ? (
-                        <input
-                          placeholder="Comma-separated options"
-                          value={(q.options ?? []).join(", ")}
-                          onChange={(e) =>
+                        <ChipListEditor
+                          values={q.options ?? []}
+                          onChange={(options) =>
                             setQuestions(
                               questions.map((qq, j) =>
-                                j === i
-                                  ? {
-                                      ...qq,
-                                      options: e.target.value
-                                        .split(",")
-                                        .map((o) => o.trim())
-                                        .filter(Boolean),
-                                    }
-                                  : qq,
+                                j === i ? { ...qq, options } : qq,
                               ),
                             )
                           }
-                          className={`${fieldClass} text-sm`}
+                          placeholder="Add an option…"
+                          ariaLabel={`Question ${i + 1} new option`}
                         />
                       ) : null}
                     </div>
-                    <select
-                      value={q.type}
-                      onChange={(e) =>
-                        setQuestions(
-                          questions.map((qq, j) =>
-                            j === i
-                              ? { ...qq, type: e.target.value as QuestionType }
-                              : qq,
-                          ),
-                        )
-                      }
-                      className={`${fieldClass} w-40 shrink-0`}
-                    >
-                      {QUESTION_TYPES.map((t) => (
-                        <option key={t.value} value={t.value}>
-                          {t.label}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      aria-label="Remove question"
-                      onClick={() => setQuestions(questions.filter((_, j) => j !== i))}
-                      className="mt-6 rounded-md p-1.5 text-ink-tertiary hover:bg-surface-muted hover:text-ink"
-                    >
-                      <X className="size-4" aria-hidden />
-                    </button>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setQuestions([...questions, { prompt: "", type: "short_answer" }])
-                  }
-                  className="w-fit text-xs font-semibold text-ink-secondary underline hover:text-ink"
-                >
-                  + Add question
-                </button>
-              </div>
-            </>
-          ) : (
-            <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
-              Share link
-              <input
-                name="url"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://forms.office.com/… or https://forms.gle/…"
-                className={fieldClass}
-              />
-            </label>
-          )}
-
-          <div
-            role="radiogroup"
-            aria-label="Audience"
-            className="inline-flex w-fit rounded-md border border-border-soft bg-surface-muted p-1"
-          >
-            {(
-              [
-                { value: "grade", label: `Grade ${grade} Caseload (${gradeStudents.length})` },
-                { value: "choose", label: "Choose Students" },
-              ] as const
-            ).map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={audience === value}
-                onClick={() => setAudience(value)}
-                className={cn(
-                  "rounded px-3 py-1.5 text-sm transition-colors",
-                  audience === value
-                    ? "bg-surface-raised font-semibold text-ink shadow-sm"
-                    : "text-ink-secondary hover:text-ink",
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {audience === "grade" ? (
-            <div className="flex gap-2">
-              {[11, 12].map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => setGrade(g as 11 | 12)}
-                  className={cn(
-                    "rounded-md border px-3 py-1.5 text-sm",
-                    grade === g
-                      ? "border-yellow bg-yellow/20 font-semibold text-ink"
-                      : "border-border-soft text-ink-secondary",
-                  )}
-                >
-                  Grade {g}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <ul className="flex max-h-40 flex-col gap-1 overflow-y-auto rounded-md border border-border-soft p-2">
-              {students.map((s) => (
-                <li key={s.id}>
+                  ))}
                   <button
                     type="button"
-                    role="checkbox"
-                    aria-checked={chosen.has(s.id)}
-                    onClick={() => toggleChosen(s.id)}
-                    className="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm hover:bg-surface-muted"
+                    onClick={() =>
+                      setQuestions([
+                        ...questions,
+                        { prompt: "", type: "short_answer" },
+                      ])
+                    }
+                    className="w-fit text-xs font-semibold text-ink-secondary underline hover:text-ink"
                   >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "grid size-4 shrink-0 place-items-center rounded border",
-                        chosen.has(s.id)
-                          ? "border-yellow bg-yellow"
-                          : "border-border-strong",
-                      )}
-                    />
-                    {s.name}
-                    {s.grade ? ` (Grade ${s.grade})` : ""}
+                    + Add question
                   </button>
-                </li>
-              ))}
-            </ul>
-          )}
+                </div>
+              </section>
+            ) : (
+              <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
+                Share link
+                <input
+                  name="url"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://forms.office.com/… or https://forms.gle/…"
+                  className={fieldClass}
+                />
+              </label>
+            )}
 
-          {state.error ? (
-            <p role="alert" className="text-sm text-error-ink">
-              {state.error}
-            </p>
-          ) : null}
+            <section className="flex flex-col gap-2 border-t border-border-soft pt-5">
+              <span className="text-xs font-bold uppercase tracking-wide text-ink-secondary">
+                Send to
+              </span>
+              <div
+                role="radiogroup"
+                aria-label="Audience"
+                className="inline-flex w-fit rounded-md border border-border-soft bg-surface-muted p-1"
+              >
+                {(
+                  [
+                    {
+                      value: "grade",
+                      label: `Grade ${grade} Caseload (${gradeStudents.length})`,
+                    },
+                    { value: "choose", label: "Choose Students" },
+                  ] as const
+                ).map(({ value, label }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={audience === value}
+                    onClick={() => setAudience(value)}
+                    className={cn(
+                      "rounded px-3 py-1.5 text-sm transition-colors",
+                      audience === value
+                        ? "bg-surface-raised font-semibold text-ink shadow-sm"
+                        : "text-ink-secondary hover:text-ink",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
 
-          <DialogFooter>
-            <Button type="submit" disabled={pending || studentIds.length === 0}>
-              {pending ? "Sending…" : "Create & Send"}
-            </Button>
-          </DialogFooter>
-        </form>
+              {audience === "grade" ? (
+                <div className="flex gap-2">
+                  {[11, 12].map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => setGrade(g as 11 | 12)}
+                      className={cn(
+                        "rounded-md border px-3 py-1.5 text-sm",
+                        grade === g
+                          ? "border-yellow bg-yellow/20 font-semibold text-ink"
+                          : "border-border-soft text-ink-secondary",
+                      )}
+                    >
+                      Grade {g}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <ul className="flex max-h-40 flex-col gap-1 overflow-y-auto rounded-md border border-border-soft p-2">
+                  {students.map((s) => (
+                    <li key={s.id}>
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={chosen.has(s.id)}
+                        onClick={() => toggleChosen(s.id)}
+                        className="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm hover:bg-surface-muted"
+                      >
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "grid size-4 shrink-0 place-items-center rounded border",
+                            chosen.has(s.id)
+                              ? "border-yellow bg-yellow"
+                              : "border-border-strong",
+                          )}
+                        />
+                        {s.name}
+                        {s.grade ? ` (Grade ${s.grade})` : ""}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            {state.error ? (
+              <p role="alert" className="text-sm text-error-ink">
+                {state.error}
+              </p>
+            ) : null}
+          </form>
+        </div>
+
+        <DialogFooter>
+          <Button
+            type="submit"
+            form="create-form-form"
+            disabled={pending || studentIds.length === 0}
+          >
+            {pending ? "Sending…" : "Create & Send"}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
