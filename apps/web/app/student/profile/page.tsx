@@ -102,9 +102,14 @@ export default async function StudentProfilePage() {
 
         <Link
           href="/student/shortlist"
-          className="block rounded-lg outline-none transition-transform hover:-translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
+          // apple-design: had a hover lift but no press feedback, so clicking gave
+          // no response until the next page painted — added active:scale so the
+          // card responds the instant it's pressed (feedback on pointer-down, not
+          // only hover/release), matching the Button/students-grid card pattern.
+          // Component-level polish, not a token change.
+          className="block rounded-lg outline-none transition-transform duration-150 ease-out hover:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
         >
-          <Card className="h-full transition-colors hover:bg-surface-muted">
+          <Card className="h-full transition-colors duration-150 ease-out hover:bg-surface-muted">
             <CardHeader>
               <CardTitle>College Shortlist</CardTitle>
               <CardDescription>

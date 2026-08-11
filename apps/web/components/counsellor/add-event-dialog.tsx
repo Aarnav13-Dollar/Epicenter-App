@@ -14,6 +14,11 @@ import { createCalendarEvent, type ActionState } from "@/lib/actions/calendar";
 const initial: ActionState = {};
 const fieldClass =
   "w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-yellow";
+// apple-design: native datetime-local pickers inherit the OS color scheme, so on a
+// dark-mode system they rendered a dark calendar icon/popup against this light,
+// custom-styled dialog. Pinning color-scheme keeps the native chrome visually
+// consistent with the rest of the form. Component-level polish, not a token change.
+const dateFieldClass = `${fieldClass} [color-scheme:light]`;
 
 export function AddEventDialog({
   open,
@@ -45,11 +50,11 @@ export function AddEventDialog({
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
               Starts
-              <input type="datetime-local" name="startsAt" required className={fieldClass} />
+              <input type="datetime-local" name="startsAt" required className={dateFieldClass} />
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
               Ends
-              <input type="datetime-local" name="endsAt" required className={fieldClass} />
+              <input type="datetime-local" name="endsAt" required className={dateFieldClass} />
             </label>
           </div>
           <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">

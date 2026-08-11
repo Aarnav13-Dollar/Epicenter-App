@@ -67,7 +67,11 @@ export function Sidebar({
               data-tour={tour}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
+                // apple-design: bare `transition-colors` has no explicit duration/easing,
+                // so it fell back to Tailwind's default — inconsistent with the deliberate
+                // duration-150 ease-out timing already established on Button/student cards.
+                // Component-level polish (timing consistency), not a token change.
+                "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors duration-150 ease-out",
                 "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow",
                 active
                   ? "border border-black/[0.08] bg-white/85 font-bold text-ink shadow-sm before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-yellow"

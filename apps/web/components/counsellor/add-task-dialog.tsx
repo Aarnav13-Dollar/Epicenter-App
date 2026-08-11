@@ -117,7 +117,10 @@ export function AddTaskDialog({
           <div className="grid grid-cols-2 gap-4">
             <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
               Due date
-              <input type="date" name="due_date" className={fieldClass} />
+              {/* apple-design: pin color-scheme so the native date picker's icon/popup
+                  stays light, matching this custom-styled form instead of following a
+                  dark OS theme. Component-level polish, not a token change. */}
+              <input type="date" name="due_date" className={`${fieldClass} [color-scheme:light]`} />
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
               Milestone

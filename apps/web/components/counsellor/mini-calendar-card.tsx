@@ -30,7 +30,11 @@ export function MiniCalendarCard({ eventDates }: { eventDates: string[] }) {
     <Link
       href="/counsellor/calendar"
       aria-label={`Open My Calendar. ${monthLabel}.`}
-      className="flex flex-col rounded-lg border border-reach-border bg-reach-bg p-5 shadow-glass transition-transform hover:-translate-y-px motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
+      // apple-design: hover lift with no press feedback — added active:scale so
+      // the card responds the instant it's pressed, matching the
+      // Button/students-grid card pattern. Component-level polish, not a token
+      // change.
+      className="flex flex-col rounded-lg border border-reach-border bg-reach-bg p-5 shadow-glass transition-transform duration-150 ease-out hover:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
     >
       <div className="flex items-center justify-between gap-2" aria-hidden>
         <h2 className="text-sm font-semibold text-ink">{monthLabel}</h2>

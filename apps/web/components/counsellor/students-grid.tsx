@@ -62,7 +62,11 @@ export function StudentsGrid({ students }: { students: StudentSummary[] }) {
           {students.map((s) => {
             const isSelected = selected.has(s.id);
             const cardClass = cn(
-              "relative flex h-full flex-col rounded-lg border bg-surface-raised p-5 text-left shadow-glass transition-colors",
+              // apple-design override: matches the Button component's existing
+              // press-feedback pattern (transform+shadow transition, active:scale) —
+              // these caseload cards are just as clickable as a button and had no
+              // pointer-down response before. Component-level polish, not a token change.
+              "relative flex h-full flex-col rounded-lg border bg-surface-raised p-5 text-left shadow-glass transition-[transform,box-shadow,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-glass-float active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100",
               isSelected
                 ? "border-yellow ring-2 ring-yellow"
                 : "border-border-soft hover:border-border-strong",

@@ -91,7 +91,11 @@ export function TodoPanel({
             <li>
               <Link
                 href="/student/calendar"
-                className="flex items-center gap-3 rounded-md border border-yellow/50 bg-yellow/10 px-3 py-3 transition-colors hover:-translate-y-0.5 hover:bg-yellow/15 hover:shadow-sm motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
+                // apple-design: hover lift with no press feedback — added
+                // active:scale so the row responds the instant it's pressed,
+                // matching the Button/students-grid card pattern. Component-level
+                // polish, not a token change.
+                className="flex items-center gap-3 rounded-md border border-yellow/50 bg-yellow/10 px-3 py-3 transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-yellow/15 hover:shadow-sm active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
               >
                 <CalendarClock className="size-5 shrink-0 text-ink" aria-hidden />
                 <div className="flex-1">

@@ -75,8 +75,12 @@ export function AttentionListCard({
                 href={item.href}
                 className="-mx-1 flex items-center justify-between gap-3 rounded-md px-1 py-2 text-sm transition-colors hover:bg-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
               >
-                <span className="truncate text-ink">{item.label}</span>
-                <span className="shrink-0 text-xs text-ink-secondary">{item.meta}</span>
+                <span className="min-w-0 flex-1 truncate text-ink">{item.label}</span>
+                {/* max-w + truncate: defensive against a long joined reasons string
+                    (e.g. several distinct stalled-task reasons) overflowing the card. */}
+                <span className="max-w-[45%] shrink-0 truncate text-xs text-ink-secondary">
+                  {item.meta}
+                </span>
               </Link>
             </li>
           ))}

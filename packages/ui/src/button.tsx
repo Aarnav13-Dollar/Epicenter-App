@@ -6,7 +6,10 @@ import { cn } from "./lib/cn";
 // tertiary; semantic destructive. Doctrine focus ring (3px yellow, offset) and
 // subtle lift on hover. Default shadcn styling is deliberately not shipped.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md border border-transparent text-sm font-bold whitespace-nowrap transition-[transform,box-shadow,background-color,filter] duration-150 ease-out hover:-translate-y-px motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-yellow disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
+  // apple-design override: buttons had a hover lift but no press feedback — added active:scale
+  // so the button visibly responds the instant it's pressed (response should be felt on
+  // pointer-down, not only on hover/release). Component-level polish, not a Doctrine token change.
+  "inline-flex items-center justify-center gap-2 rounded-md border border-transparent text-sm font-bold whitespace-nowrap transition-[transform,box-shadow,background-color,filter] duration-150 ease-out hover:-translate-y-px active:translate-y-0 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-yellow disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {

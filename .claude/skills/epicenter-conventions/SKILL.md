@@ -146,6 +146,40 @@ addendum once this stage merges.
   element, don't approximate it" principle to any future spotlight/cutout/
   highlight UI that points at an arbitrary DOM target.
 
+## Stage 11 additions — apple-design override patterns from the full-app review
+
+Three recurring, mechanical fixes applied across many files during the Prompt
+11.10 full-app design-skill review (apple-design override authority, CLAUDE.md
+§4). Apply these proactively on any new component going forward rather than
+waiting for another review pass to catch them:
+
+- **Native date/datetime-local inputs need `color-scheme:light` pinned.**
+  `<input type="date">` / `type="datetime-local"` renders its icon and popup
+  picker in the OS color scheme by default — on a dark-mode system that's a
+  dark picker floating over this app's light, custom-styled dialogs. Add a
+  `dateFieldClass = \`${fieldClass} [color-scheme:light]\`` variant (don't pin
+  color-scheme on the shared `fieldClass` itself — it also styles text/select
+  inputs that shouldn't need it) and use it only on the date/datetime field.
+- **Anything clickable needs press feedback, not just hover.** A hover-only
+  lift (`hover:-translate-y-px`, `hover:-translate-y-0.5`) with no `active:`
+  state means clicking gives no response until the next page paints —
+  apple-design's "respond on pointer-down" rule. Pair every hover-lift on a
+  `Link`/`button`/clickable `Card` with `active:translate-y-0
+  active:scale-[0.97|0.98]`, an explicit `duration-150 ease-out` (bare
+  `transition-colors`/`transition-transform` has no duration and silently
+  falls back to Tailwind's default, which reads as slightly off next to
+  everything else), and the matching `motion-reduce:active:scale-100`. See
+  `packages/ui/src/button.tsx` for the reference implementation.
+- **Multi-column form rows need a container query, not a viewport breakpoint,
+  when they live inside a fixed-width column.** `sm:grid-cols-3` reacts to the
+  viewport, not the row's actual available width — inside the 448px onboarding
+  shell or a ~520px dialog, it fires on every normal desktop viewport
+  regardless of whether 3 columns actually fit, squeezing fields into ~140px
+  and truncating placeholders (found in `activity-list-editor.tsx`). Wrap the
+  row in `@container` and use `@lg:grid-cols-N` instead — it only expands when
+  the row itself has genuine room, correctly staying single-column in both of
+  this app's current narrow contexts.
+
 ## When in doubt
 
 Authority order (later wins): PRD → AI specs → v3 storyboards (structure/fields)

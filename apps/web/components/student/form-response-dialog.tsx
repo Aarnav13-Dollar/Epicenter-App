@@ -20,6 +20,10 @@ import {
 const initial: ActionState = {};
 const fieldClass =
   "w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-yellow";
+// apple-design: pin color-scheme so the native date picker's icon/popup stays
+// light, matching this custom-styled dialog instead of following a dark OS
+// theme. Component-level polish, not a token change.
+const dateFieldClass = `${fieldClass} [color-scheme:light]`;
 
 type Form = {
   id: string;
@@ -101,7 +105,7 @@ export function FormResponseDialog({
                     type="date"
                     value={answers[i] ?? ""}
                     onChange={(e) => setAnswers({ ...answers, [i]: e.target.value })}
-                    className={fieldClass}
+                    className={dateFieldClass}
                   />
                 ) : q.type === "file_upload" ? (
                   <input

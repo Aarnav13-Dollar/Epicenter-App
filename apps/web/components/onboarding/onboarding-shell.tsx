@@ -39,7 +39,18 @@ export function OnboardingShell({
               />
             </div>
           </div>
-          {children}
+          {/* Keyed by step so each question fades in on advance/back — the same
+              approved fade pattern as PageTransition (Doctrine §13.1, <=300ms),
+              which only wraps the post-onboarding student/counsellor shells and
+              never reached this route. Without it, steps hard-cut with zero
+              transition even though the wizard is the app's most form-heavy,
+              highest-attention flow. Plain fix, not an apple-design override. */}
+          <div
+            key={step}
+            className="animate-in fade-in duration-200 ease-out motion-reduce:animate-none"
+          >
+            {children}
+          </div>
         </div>
       </div>
     </main>

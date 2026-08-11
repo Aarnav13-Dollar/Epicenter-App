@@ -60,9 +60,17 @@ export function ActivityListEditor({
       {rows.map((row, i) => (
         <div
           key={i}
-          className="flex items-center gap-2 rounded-md border border-border-soft bg-surface-raised p-3"
+          className="@container flex items-center gap-2 rounded-md border border-border-soft bg-surface-raised p-3"
         >
-          <div className="grid flex-1 gap-2 sm:grid-cols-3">
+          {/* This row lives inside fixed-width columns (the 448px onboarding
+              shell, the ~520px profile dialog) that are always narrower than
+              the viewport — a viewport breakpoint (`sm:grid-cols-3`) fired on
+              every desktop viewport regardless of actual available width,
+              squeezing three fields into ~140px columns and truncating their
+              placeholders. A container query reacts to the row's own width
+              instead, so it only goes three-across when there's genuinely
+              room. Plain fix, not an apple-design override. */}
+          <div className="grid flex-1 gap-2 @lg:grid-cols-3">
             <input
               aria-label="Activity"
               placeholder="Activity, e.g. Robotics Club"

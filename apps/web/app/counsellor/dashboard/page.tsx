@@ -132,7 +132,10 @@ export default async function CounsellorDashboardPage() {
     ([studentId, v]) => ({
       id: studentId,
       label: v.name,
-      meta: v.reasons.join(" · "),
+      // Dedupe reasons (a student can have several stalled tasks, which would
+      // otherwise repeat "Stalled task" N times and overflow the card — fixed,
+      // not a Doctrine deviation).
+      meta: Array.from(new Set(v.reasons)).join(" · "),
       href: `/counsellor/students/${studentId}`,
     }),
   );

@@ -73,7 +73,10 @@ export function AddUniversityDialog({ studentId }: { studentId: string }) {
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
               Deadline
-              <input type="date" name="deadline" className={fieldClass} />
+              {/* apple-design: pin color-scheme so the native date picker's icon/popup
+                  stays light, matching this custom-styled form instead of following a
+                  dark OS theme. Component-level polish, not a token change. */}
+              <input type="date" name="deadline" className={`${fieldClass} [color-scheme:light]`} />
             </label>
           </div>
           {state.error ? (

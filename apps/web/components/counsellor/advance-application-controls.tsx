@@ -18,6 +18,10 @@ import type { ApplicationStatus } from "@/lib/status-display";
 const initial: ActionState = {};
 const fieldClass =
   "w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-ink outline-none focus-visible:ring-2 focus-visible:ring-yellow";
+// apple-design: pin color-scheme so the native date picker's icon/popup stays
+// light, matching this custom-styled dialog instead of following a dark OS
+// theme. Component-level polish, not a token change.
+const dateFieldClass = `${fieldClass} [color-scheme:light]`;
 
 // The next steps a counsellor may take from the current status. Mirrors the
 // server-side ordered machine (application-status.ts) — the button set never
@@ -133,7 +137,7 @@ function OfferDialog({
           <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
             Deposit deadline{" "}
             <span className="font-normal text-ink-tertiary">(optional)</span>
-            <input type="date" name="deposit_deadline" className={fieldClass} />
+            <input type="date" name="deposit_deadline" className={dateFieldClass} />
           </label>
           {state.error ? (
             <p role="alert" className="text-sm text-error-ink">
