@@ -33,3 +33,4 @@ export {
   CommandGroup,
   CommandItem,
 } from "./command";
+export { Popover, PopoverTrigger, PopoverAnchor, PopoverContent } from "./popover";
