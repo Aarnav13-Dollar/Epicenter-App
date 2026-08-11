@@ -10,8 +10,9 @@ import {
   StepSubmitButton,
   StepTextSubmitButton,
 } from "@/components/onboarding/step-submit-button";
+import { ActivityListEditor } from "@/components/shared/activity-list-editor";
 
-type Extracurricular = { activity?: string };
+type Extracurricular = { activity?: string; role?: string; duration?: string };
 type Profile = {
   grade: number | null;
   age: number | null;
@@ -164,15 +165,17 @@ function StepField({ step, profile }: { step: number; profile: Profile }) {
       );
     case 6:
       return (
-        <OnboardingTagField
-          name="extracurriculars"
-          label="Extracurriculars"
-          placeholder={"Robotics Club · Team Lead\nDebate Team · 2 yrs"}
-          defaultValue={(profile.extracurriculars ?? [])
-            .map((ec) => ec.activity ?? "")
-            .filter(Boolean)
-            .join("\n")}
-        />
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium text-ink">Extracurriculars</span>
+          <ActivityListEditor
+            name="extracurriculars"
+            defaultValue={(profile.extracurriculars ?? []).map((ec) => ({
+              activity: ec.activity ?? "",
+              role: ec.role ?? "",
+              duration: ec.duration ?? "",
+            }))}
+          />
+        </div>
       );
     default:
       return null;

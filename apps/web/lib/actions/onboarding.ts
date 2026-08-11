@@ -71,12 +71,18 @@ export async function saveOnboardingStep(formData: FormData): Promise<void> {
       patch.intended_major =
         String(formData.get("intended_major") ?? "").trim() || null;
       break;
-    case 6:
-      // Plain form: store each line as a minimal object.
-      patch.extracurriculars = splitList(
-        String(formData.get("extracurriculars") ?? ""),
-      ).map((activity) => ({ activity }));
+    case 6: {
+      // Stage 11 Prompt 11.5: ActivityListEditor submits a JSON array of
+      // {activity, role, duration} objects via a hidden input, not free text.
+      const raw = String(formData.get("extracurriculars") ?? "[]");
+      try {
+        const parsed = JSON.parse(raw);
+        patch.extracurriculars = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        patch.extracurriculars = [];
+      }
       break;
+    }
   }
 
   const isLast = step >= TOTAL_STEPS - 1;

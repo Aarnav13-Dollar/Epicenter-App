@@ -10,6 +10,7 @@ import {
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { EditProfileDialog } from "@/components/counsellor/edit-profile-dialog";
+import { EditExtracurricularsDialog } from "@/components/student/edit-extracurriculars-dialog";
 import { CategoryPill, type ShortlistCategory } from "@/lib/status-display";
 
 type Extracurricular = { activity?: string; role?: string; duration?: string };
@@ -125,11 +126,20 @@ export default async function StudentProfilePage() {
 
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <CardTitle>Extracurriculars &amp; achievements</CardTitle>
-              {p?.extracurriculars_ai_extracted ? (
-                <AiBadge label="AI-extracted" />
-              ) : null}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CardTitle>Extracurriculars &amp; achievements</CardTitle>
+                {p?.extracurriculars_ai_extracted ? (
+                  <AiBadge label="AI-extracted" />
+                ) : null}
+              </div>
+              <EditExtracurricularsDialog
+                extracurriculars={(p?.extracurriculars ?? []).map((ec) => ({
+                  activity: ec.activity ?? "",
+                  role: ec.role ?? "",
+                  duration: ec.duration ?? "",
+                }))}
+              />
             </div>
             <CardDescription>From your onboarding.</CardDescription>
           </CardHeader>

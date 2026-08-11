@@ -35,7 +35,7 @@ export const ONBOARDING_STEPS = [
   {
     key: "extracurriculars",
     question: "What does your EC list look like?",
-    subtitle: "Activities, roles, anything notable, one per line.",
+    subtitle: "Add each activity separately, with a role and duration if you have one.",
   },
 ] as const;
 
