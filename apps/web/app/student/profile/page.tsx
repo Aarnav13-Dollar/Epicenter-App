@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   AiBadge,
   Card,
@@ -9,6 +10,7 @@ import {
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { EditProfileDialog } from "@/components/counsellor/edit-profile-dialog";
+import { CategoryPill, type ShortlistCategory } from "@/lib/status-display";
 
 type Extracurricular = { activity?: string; role?: string; duration?: string };
 type Profile = {
@@ -26,18 +28,34 @@ type Profile = {
   extracurriculars_ai_extracted: boolean | null;
 };
 
+const SHORTLIST_CATEGORIES: ShortlistCategory[] = ["reach", "target", "safety"];
+
 export default async function StudentProfilePage() {
   const user = await getSessionUser();
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("student_profiles")
-    .select(
-      "grade, age, intended_major, career_interest, subjects, hobbies, preferred_countries, extracurriculars, test_scores, hobbies_ai_extracted, intended_major_ai_extracted, extracurriculars_ai_extracted",
-    )
-    .eq("user_id", user!.id)
-    .maybeSingle();
+  const [{ data }, { data: shortlistRows }] = await Promise.all([
+    supabase
+      .from("student_profiles")
+      .select(
+        "grade, age, intended_major, career_interest, subjects, hobbies, preferred_countries, extracurriculars, test_scores, hobbies_ai_extracted, intended_major_ai_extracted, extracurriculars_ai_extracted",
+      )
+      .eq("user_id", user!.id)
+      .maybeSingle(),
+    supabase.from("shortlist_entries").select("category"),
+  ]);
 
   const p = (data as Profile) ?? null;
+  const shortlistCounts = (
+    (shortlistRows as { category: ShortlistCategory | null }[] | null) ?? []
+  ).reduce<Record<ShortlistCategory, number>>(
+    (acc, row) => {
+      if (row.category) acc[row.category] += 1;
+      return acc;
+    },
+    { reach: 0, target: 0, safety: 0 },
+  );
+  const shortlistTotal =
+    shortlistCounts.reach + shortlistCounts.target + shortlistCounts.safety;
 
   return (
     <div className="flex flex-col gap-6">
@@ -78,6 +96,32 @@ export default async function StudentProfilePage() {
             <Field label="Grade" value={p?.grade ? `Grade ${p.grade}` : null} />
           </CardContent>
         </Card>
+
+        <Link
+          href="/student/shortlist"
+          className="block rounded-lg outline-none transition-transform hover:-translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
+        >
+          <Card className="h-full transition-colors hover:bg-surface-muted">
+            <CardHeader>
+              <CardTitle>College Shortlist</CardTitle>
+              <CardDescription>
+                {shortlistTotal
+                  ? `${shortlistTotal} ${shortlistTotal === 1 ? "university" : "universities"} on your list.`
+                  : "Nothing on your list yet."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-wrap items-center gap-2">
+              {SHORTLIST_CATEGORIES.map((category) => (
+                <span key={category} className="inline-flex items-center gap-1.5">
+                  <CategoryPill category={category} />
+                  <span className="text-sm font-semibold text-ink">
+                    {shortlistCounts[category]}
+                  </span>
+                </span>
+              ))}
+            </CardContent>
+          </Card>
+        </Link>
 
         <Card>
           <CardHeader>
