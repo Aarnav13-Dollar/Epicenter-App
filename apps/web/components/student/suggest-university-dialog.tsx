@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from "@epicenter/ui";
 import { suggestUniversity, type ActionState } from "@/lib/actions/shortlist";
+import { UniversityCombobox } from "@/components/shared/university-combobox";
 
 const initial: ActionState = {};
 const fieldClass =
@@ -23,9 +24,13 @@ const fieldClass =
 export function SuggestUniversityDialog() {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(suggestUniversity, initial);
+  const [country, setCountry] = useState("");
 
   useEffect(() => {
-    if (state.savedAt) setOpen(false);
+    if (state.savedAt) {
+      setOpen(false);
+      setCountry("");
+    }
   }, [state.savedAt]);
 
   return (
@@ -43,13 +48,20 @@ export function SuggestUniversityDialog() {
         <form action={formAction} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
             University
-            <input
+            <UniversityCombobox
               name="university"
-              placeholder="e.g. Cornell University"
-              className={fieldClass}
               required
+              onSelectUniversity={(u) => setCountry(u.country)}
             />
           </label>
+          {country ? (
+            <input type="hidden" name="country" value={country} />
+          ) : null}
+          {country ? (
+            <p className="text-sm text-ink-secondary">
+              Country: <span className="font-medium text-ink">{country}</span>
+            </p>
+          ) : null}
           <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
             Course{" "}
             <span className="font-normal text-ink-tertiary">(optional)</span>

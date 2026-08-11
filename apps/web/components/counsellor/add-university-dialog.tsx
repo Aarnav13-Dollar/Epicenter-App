@@ -12,6 +12,7 @@ import {
   DialogFooter,
 } from "@epicenter/ui";
 import { addUniversity, type ActionState } from "@/lib/actions/shortlist";
+import { UniversityCombobox } from "@/components/shared/university-combobox";
 
 const initial: ActionState = {};
 const fieldClass =
@@ -21,9 +22,13 @@ const fieldClass =
 export function AddUniversityDialog({ studentId }: { studentId: string }) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(addUniversity, initial);
+  const [country, setCountry] = useState("");
 
   useEffect(() => {
-    if (state.savedAt) setOpen(false);
+    if (state.savedAt) {
+      setOpen(false);
+      setCountry("");
+    }
   }, [state.savedAt]);
 
   return (
@@ -41,11 +46,10 @@ export function AddUniversityDialog({ studentId }: { studentId: string }) {
           <input type="hidden" name="studentId" value={studentId} />
           <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
             University
-            <input
+            <UniversityCombobox
               name="university"
-              placeholder="e.g. Cornell University"
-              className={fieldClass}
               required
+              onSelectUniversity={(u) => setCountry(u.country)}
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
@@ -59,7 +63,13 @@ export function AddUniversityDialog({ studentId }: { studentId: string }) {
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
               Country
-              <input name="country" placeholder="e.g. USA" className={fieldClass} />
+              <input
+                name="country"
+                placeholder="e.g. USA"
+                className={fieldClass}
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+              />
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
               Deadline

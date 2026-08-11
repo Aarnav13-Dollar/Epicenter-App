@@ -18,6 +18,7 @@ export async function suggestUniversity(
 ): Promise<ActionState> {
   const university = String(formData.get("university") ?? "").trim();
   const course = String(formData.get("course") ?? "").trim();
+  const country = String(formData.get("country") ?? "").trim();
   const note = String(formData.get("student_note") ?? "").trim();
   if (!university) return { error: "University name is required." };
 
@@ -31,6 +32,7 @@ export async function suggestUniversity(
     student_id: user.id,
     university_name: university,
     course: course || null,
+    country: country || null,
     student_note: note || null,
     suggested_by: "student",
     status: "awaiting_review",
