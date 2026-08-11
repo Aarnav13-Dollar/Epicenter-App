@@ -11,6 +11,7 @@ import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { EditProfileDialog } from "@/components/counsellor/edit-profile-dialog";
 import { EditExtracurricularsDialog } from "@/components/student/edit-extracurriculars-dialog";
+import { EditSubjectsDialog } from "@/components/student/edit-subjects-dialog";
 import { CategoryPill, type ShortlistCategory } from "@/lib/status-display";
 
 type Extracurricular = { activity?: string; role?: string; duration?: string };
@@ -166,7 +167,10 @@ export default async function StudentProfilePage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Academics</CardTitle>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle>Academics</CardTitle>
+              <EditSubjectsDialog subjects={p?.subjects ?? []} />
+            </div>
             <CardDescription>Subjects and scores.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">

@@ -61,9 +61,18 @@ export async function saveOnboardingStep(formData: FormData): Promise<void> {
       if (grade === 11 || grade === 12) patch.grade = grade;
       break;
     }
-    case 3:
-      patch.subjects = splitList(String(formData.get("subjects") ?? ""));
+    case 3: {
+      // Stage 11 Prompt 11.6: SubjectGroupSelector submits a JSON array of
+      // "{Subject} {HL|SL}" strings, not free text.
+      const raw = String(formData.get("subjects") ?? "[]");
+      try {
+        const parsed = JSON.parse(raw);
+        patch.subjects = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        patch.subjects = [];
+      }
       break;
+    }
     case 4:
       patch.hobbies = splitList(String(formData.get("hobbies") ?? ""));
       break;

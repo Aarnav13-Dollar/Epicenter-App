@@ -20,7 +20,7 @@ export const ONBOARDING_STEPS = [
   {
     key: "subjects",
     question: "What subjects do you take?",
-    subtitle: "Confirm or edit, one per line or comma-separated.",
+    subtitle: "Pick your six IB Diploma subjects and each one's level.",
   },
   {
     key: "hobbies",

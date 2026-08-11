@@ -11,6 +11,7 @@ import {
   StepTextSubmitButton,
 } from "@/components/onboarding/step-submit-button";
 import { ActivityListEditor } from "@/components/shared/activity-list-editor";
+import { SubjectGroupSelector } from "@/components/shared/subject-group-selector";
 
 type Extracurricular = { activity?: string; role?: string; duration?: string };
 type Profile = {
@@ -133,16 +134,10 @@ function StepField({ step, profile }: { step: number; profile: Profile }) {
       );
     case 3:
       return (
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
-          Subjects
-          <textarea
-            name="subjects"
-            rows={4}
-            defaultValue={(profile.subjects ?? []).join("\n")}
-            placeholder={"Computer Science HL\nMathematics HL\nPhysics SL"}
-            className={fieldClass}
-          />
-        </label>
+        <SubjectGroupSelector
+          name="subjects"
+          defaultValue={profile.subjects ?? []}
+        />
       );
     case 4:
       return (
