@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { EditProfileDialog } from "@/components/counsellor/edit-profile-dialog";
 import { EditExtracurricularsDialog } from "@/components/student/edit-extracurriculars-dialog";
 import { EditSubjectsDialog } from "@/components/student/edit-subjects-dialog";
+import { EditTestScoresDialog } from "@/components/student/edit-test-scores-dialog";
 import { CategoryPill, type ShortlistCategory } from "@/lib/status-display";
 
 type Extracurricular = { activity?: string; role?: string; duration?: string };
@@ -175,19 +176,27 @@ export default async function StudentProfilePage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <Field label="Subjects" value={(p?.subjects ?? []).join(", ") || null} />
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(p?.test_scores ?? {}).length ? (
-                Object.entries(p!.test_scores!).map(([k, v]) => (
-                  <span
-                    key={k}
-                    className="inline-flex items-center gap-1 rounded-pill border border-border-strong bg-surface-muted px-3 py-1 text-xs font-semibold text-ink"
-                  >
-                    {k}: {String(v)}
-                  </span>
-                ))
-              ) : (
-                <span className="text-sm text-ink-tertiary">No scores yet.</span>
-              )}
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">
+                  Test scores
+                </span>
+                <EditTestScoresDialog testScores={p?.test_scores ?? {}} />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {Object.entries(p?.test_scores ?? {}).length ? (
+                  Object.entries(p!.test_scores!).map(([k, v]) => (
+                    <span
+                      key={k}
+                      className="inline-flex items-center gap-1 rounded-pill border border-border-strong bg-surface-muted px-3 py-1 text-xs font-semibold text-ink"
+                    >
+                      {k}: {String(v)}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-sm text-ink-tertiary">No scores yet.</span>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>
