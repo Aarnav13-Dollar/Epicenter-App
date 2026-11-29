@@ -20,7 +20,9 @@ export type AiFeature =
   | "essay_feedback"
   | "checklist_extraction"
   | "meeting_prep"
-  | "onboarding_extraction";
+  | "onboarding_extraction"
+  | "university_recommendation"
+  | "meeting_transcription";
 
 export const GEMINI_MODEL = "gemini-2.5-flash";
 

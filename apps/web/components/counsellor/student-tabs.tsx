@@ -13,6 +13,7 @@ export function StudentTabs({ studentId }: { studentId: string }) {
     { label: "Overview", href: base, exact: true },
     { label: "Meeting Notes", href: `${base}/notes` },
     { label: "Roadmap", href: `${base}/roadmap` },
+    { label: "Universities", href: `${base}/universities` },
     { label: "Shortlist", href: `${base}/shortlist` },
     { label: "Applications", href: `${base}/applications` },
     { label: "Documents", href: `${base}/documents` },

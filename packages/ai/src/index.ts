@@ -37,3 +37,19 @@ export {
   generateMeetingPrep,
   type MeetingPrepContext,
 } from "./generate-meeting-prep";
+export {
+  scoreUniversityFit,
+  rankFits,
+  courseMatch,
+  FIT_CONFIG,
+  COMPETITIVE_MIN_FIT,
+  type FitBand,
+  type FitPreferences,
+  type FitStudent,
+  type FitUniversity,
+  type FitReason,
+  type FitResult,
+  type RankMode,
+} from "./score-university-fit";
+export { extractPreferences, type ExtractedPreferences } from "./extract-signals";
+export { explainFits, isGroundedExplanation, type FitExplanation } from "./explain-fit";

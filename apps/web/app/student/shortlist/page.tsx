@@ -129,8 +129,8 @@ export default async function StudentShortlistPage() {
           What do I want out of my list?
         </h2>
         <p className="mt-1 text-sm text-ink-secondary">
-          A preferences worksheet for your counsellor. This is never used to
-          auto-match universities.
+          A preferences worksheet for you and your counsellor. It also shapes your
+          suggestions in Universities. Your counsellor still decides your list.
         </p>
         <div className="mt-4">
           <PrioritiesForm priorities={priorities} />

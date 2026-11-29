@@ -69,7 +69,9 @@ export function UniversityComboboxContent({
   }, [query, country]);
 
   return (
-    <PopoverContent>
+    // In place, not portalled (see PopoverContent). preventDefault stops a click
+    // here from also activating the <label> that wraps the trigger.
+    <PopoverContent portal={false} onClick={(e) => e.preventDefault()}>
       <Command shouldFilter={false}>
         <CommandInput value={query} onValueChange={setQuery} placeholder={placeholder} />
         {countries.length ? (
