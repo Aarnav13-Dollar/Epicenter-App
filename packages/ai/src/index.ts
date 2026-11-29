@@ -53,3 +53,10 @@ export {
 } from "./score-university-fit";
 export { extractPreferences, type ExtractedPreferences } from "./extract-signals";
 export { explainFits, isGroundedExplanation, type FitExplanation } from "./explain-fit";
+export {
+  transcribeAndSummariseMeeting,
+  transcribeDictation,
+  draftToNote,
+  parseMeetingDraft,
+  type MeetingDraft,
+} from "./transcribe-and-summarise-meeting";

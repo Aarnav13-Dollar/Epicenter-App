@@ -26,3 +26,14 @@
 - **Fixed:** the university combobox could not take focus inside a dialog (23 Nov defect 1). Its popover now renders inside the dialog.
 - **Ruled out:** disabling Sentry `autoInstrumentServerFunctions` did not fix the production server-action hang (defect 2); reverted. New Stage 12 controls avoid transitions, which sidesteps it. Older forms still have it, so demo from `pnpm dev`.
 - **Pre-existing, not fixed, needs attention before real students:** `handle_new_user` copies `role` from sign-up metadata, so a self-registered account may be able to claim a staff role. Verify and close this.
+
+### Voice meeting notes
+- **Audio is never stored**, not even the permitted 24 hours: it lives in the request's memory only. Transcripts are shown in the composer and never saved. Students can read every column of a shared note, so a transcript in `raw_text` would have leaked the conversation.
+- The AI audit row holds counts only, for the same reason.
+- Sensitive points are kept out of the note body and flip the default to Counsellor only. The counsellor can add them explicitly.
+- Consent is confirmed before the first recording for a note and stored on it.
+- Hold-to-dictate asks for no consent: it is the counsellor dictating.
+- Recordings stop at 45 minutes at 12 kbps, about 4 MB, under Vercel's request limit, so no chunking was needed. A failed request keeps the recording for retry.
+
+### Node version
+- On Node 26, a Supabase call hung for 300 s with an HTTP/2 stream timeout, blocking a login for 11 minutes. Run the demo on Node 22. This is separate from the production server-action hang, which also occurs on Node 22.

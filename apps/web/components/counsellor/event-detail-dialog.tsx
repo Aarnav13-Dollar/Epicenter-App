@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@epicenter/ui";
 import { MeetingPrepPanel } from "@/components/counsellor/meeting-prep-panel";
+import { NoteComposer } from "@/components/counsellor/note-composer";
 import type { CalendarEvent } from "@/components/counsellor/calendar-view";
 
 // UC9 Screen 5: event detail popover with Prep Notes. Only native events tied
@@ -35,7 +36,7 @@ export function EventDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] w-[min(680px,calc(100vw-2rem))] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {event.title}
@@ -45,7 +46,10 @@ export function EventDetailDialog({
         </DialogHeader>
 
         {showPrep && event.source === "native" && event.studentId ? (
-          <MeetingPrepPanel studentId={event.studentId} meetingId={event.id} />
+          <div className="flex flex-col gap-4">
+            <MeetingPrepPanel studentId={event.studentId} meetingId={event.id} />
+            <NoteComposer studentId={event.studentId} />
+          </div>
         ) : null}
       </DialogContent>
     </Dialog>

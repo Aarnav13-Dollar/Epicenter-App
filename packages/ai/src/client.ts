@@ -52,6 +52,8 @@ export interface GenerateOptions {
   system?: string;
   /** 0–2; lower is more deterministic. Defaults to the model default. */
   temperature?: number;
+  /** Inline audio, sent alongside the prompt. Never stored. */
+  audio?: { base64: string; mimeType: string };
   /** When true, forces a JSON response (responseMimeType application/json). */
   json?: boolean;
 }
@@ -89,6 +91,7 @@ export async function generate({
   system,
   temperature,
   json,
+  audio,
 }: GenerateOptions): Promise<string> {
   const ai = getClient();
   let lastErr: unknown;
@@ -97,7 +100,9 @@ export async function generate({
     try {
       const response = await ai.models.generateContent({
         model: GEMINI_MODEL,
-        contents: prompt,
+        contents: audio
+          ? [{ role: "user", parts: [{ inlineData: { data: audio.base64, mimeType: audio.mimeType } }, { text: prompt }] }]
+          : prompt,
         config: {
           ...(system ? { systemInstruction: system } : {}),
           ...(temperature !== undefined ? { temperature } : {}),

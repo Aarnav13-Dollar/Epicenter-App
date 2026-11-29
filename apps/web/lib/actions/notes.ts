@@ -3,13 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import * as Sentry from "@sentry/nextjs";
-import { cleanUpNote, extractSignals, logAiAction } from "@epicenter/ai";
+import { cleanUpNote, extractSignals, logAiAction, TASK_CATEGORIES } from "@epicenter/ai";
 import { createClient } from "@/lib/supabase/server";
+import { createNotification } from "@/lib/notifications";
 import { insertGoogleEvent, isGoogleCalendarConfigured } from "@/lib/google-calendar";
 
 // `savedId` changes on every successful save so the UI can react to each save
 // (not just the first). Effects keyed on a boolean would only fire once.
-export type NoteState = { error?: string; savedId?: string };
+export type NoteState = { error?: string; savedId?: string; warning?: string };
 
 // Draft-then-approve clean-up: returns a cleaned DRAFT (never saved here). The
 // counsellor reviews/edits it and only createNote() persists the approved text.
@@ -55,6 +56,22 @@ export async function cleanUpMeetingNote(
   return { cleaned, at: Date.now() };
 }
 
+function parseProposedTasks(raw: string): { title: string; category: string }[] {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .slice(0, 20)
+      .map((t) => ({
+        title: String(t?.title ?? "").trim().slice(0, 160),
+        category: (TASK_CATEGORIES as readonly string[]).includes(t?.category) ? String(t.category) : "other",
+      }))
+      .filter((t) => t.title);
+  } catch {
+    return [];
+  }
+}
+
 // Create a meeting note. If the counsellor approved an AI clean-up, raw_text
 // keeps what they originally typed (audit trail per §1.1) and final_text is the
 // approved (possibly edited) cleaned text; ai_cleaned drives the permanent badge.
@@ -74,6 +91,12 @@ export async function createNote(
     return { error: "Invalid visibility." };
   }
 
+  // Voice notes: the consent confirmation travels with the note, and only the
+  // proposed tasks the counsellor ticked are created, as part of this Save.
+  const consentAt = String(formData.get("recording_consent_at") ?? "");
+  const hasConsent = consentAt !== "" && !Number.isNaN(Date.parse(consentAt));
+  const tasks = parseProposedTasks(String(formData.get("proposed_tasks") ?? ""));
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -89,11 +112,31 @@ export async function createNote(
       raw_text: rawText,
       final_text: text,
       ai_cleaned: aiCleaned,
+      ...(hasConsent
+        ? { recording_consent_at: new Date(consentAt).toISOString(), recording_consent_by: user?.id }
+        : {}),
     })
     .select("id")
     .single();
 
   if (error) return { error: error.message };
+
+  let warning: string | undefined;
+  for (const t of tasks) {
+    const { data: task, error: taskError } = await supabase
+      .from("tasks")
+      .insert({ student_id: studentId, title: t.title, category: t.category, assignee: "student", status: "not_started" })
+      .select("id")
+      .single();
+    if (taskError || !task) {
+      warning = "The note was saved, but some tasks could not be created. Add them from Roadmap.";
+      continue;
+    }
+    await createNotification(supabase, {
+      userId: studentId, type: "task_assigned", title: `New task: ${t.title}`,
+      ctaLabel: "Go to Task", ctaHref: `/student/roadmap#task-${task.id}`,
+    });
+  }
 
   // UC9 Screen 6: "Also add to Google Calendar" — logging that a meeting
   // happened creates a same-day Epicenter calendar event too, and pushes it to
@@ -172,5 +215,5 @@ export async function createNote(
   });
 
   revalidatePath(`/counsellor/students/${studentId}/notes`);
-  return { savedId: noteId };
+  return { savedId: noteId, warning };
 }
