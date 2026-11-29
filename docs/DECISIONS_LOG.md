@@ -35,5 +35,13 @@
 - Hold-to-dictate asks for no consent: it is the counsellor dictating.
 - Recordings stop at 45 minutes at 12 kbps, about 4 MB, under Vercel's request limit, so no chunking was needed. A failed request keeps the recording for retry.
 
-### Node version
-- On Node 26, a Supabase call hung for 300 s with an HTTP/2 stream timeout, blocking a login for 11 minutes. Run the demo on Node 22. This is separate from the production server-action hang, which also occurs on Node 22.
+### Test environment
+- Long hangs during the 29 November runs (HTTP/2 stream timeouts, 1,000 s compiles) were the laptop idle-sleeping on battery, confirmed against `pmset -g log`. An earlier note here blaming Node 26 was wrong. Run long suites, and the demo, plugged in or under `caffeinate -i`.
+
+### Alumni Network
+- **Alumni are counsellor-managed profiles, not logins.** A real alumni role would put adults in contact with minors and needs its own RLS design. `claimed_by` is reserved for it. Follow-up.
+- Buddy requests always go to the counsellor. No student update policy exists, so a student cannot approve one. There is no messaging and no student contact detail.
+- A database constraint stops any demo profile carrying a LinkedIn link.
+- Counsellors are notified by a trigger, since RLS rightly stops students writing to another user's notifications.
+- 1 real and 30 fictional profiles; 21 of the 30 (70%) are open to mentoring. Fictional alumni courses were chosen to be plausible and are not all on the verified course lists.
+- Skipped: the Opportunities stretch tab.

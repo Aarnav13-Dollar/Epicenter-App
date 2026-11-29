@@ -6,6 +6,7 @@ import {
   BarChart3,
   Calendar,
   ClipboardList,
+  Handshake,
   GraduationCap,
   LayoutDashboard,
   LogOut,
@@ -34,6 +35,7 @@ function navFor(role: UserRole): NavItem[] {
     { label: "Applications Centre", href: "/counsellor/applications", icon: GraduationCap, tour: "applications" },
     { label: "Internal Notes", href: "/counsellor/notes", icon: NotebookPen, tour: "notes" },
     { label: "Reports", href: "/counsellor/reports", icon: BarChart3, tour: "reports" },
+    { label: "Alumni Network", href: "/counsellor/alumni", icon: Handshake, tour: "alumni" },
     { label: "Forms", href: "/counsellor/forms", icon: ClipboardList, tour: "forms" },
     { label: "My Calendar", href: "/counsellor/calendar", icon: Calendar, tour: "calendar" },
   ];

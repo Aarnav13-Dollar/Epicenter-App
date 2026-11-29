@@ -12,6 +12,7 @@ import {
   LogOut,
   NotebookPen,
   User,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@epicenter/ui";
@@ -32,6 +33,7 @@ const NAV: NavItem[] = [
   { label: "Notes", href: "/student/notes", icon: NotebookPen, tour: "notes" },
   { label: "Universities", href: "/student/universities", icon: Landmark, tour: "universities" },
   { label: "College Shortlist", href: "/student/shortlist", icon: GraduationCap, tour: "shortlist" },
+  { label: "Alumni Network", href: "/student/alumni", icon: UsersRound, tour: "alumni" },
   { label: "My Application", href: "/student/application", icon: ClipboardList, tour: "application" },
   { label: "My Calendar", href: "/student/calendar", icon: Calendar, tour: "calendar" },
   { label: "My Profile", href: "/student/profile", icon: User, tour: "profile" },
