@@ -62,3 +62,16 @@
 - LSE, Imperial and Cambridge living costs are the university's own monthly or weekly estimate; the basis is stated under each chart. Cambridge shows living costs only, because its international tuition is in a PDF that could not be read.
 - "Private nonprofit" became "Private": nonprofit status was not sourced.
 - "Featured courses" replaces "Flagship courses": they are a selection, not the university's own designation.
+
+### B. Alumni Network redesign
+- Directory and profile follow `University Detail Ref 1` and `Universities Ref 1` in structure. The title uses the yellow highlighter treatment, a PO-requested exception to "yellow is never a large background".
+- `avatar_url` is nullable; everyone shows the silhouette until real photos exist.
+- The request modal's topic and reason are stored together in `buddy_requests.reason` (500 characters), so the counsellor flow and its RLS are unchanged.
+- Card text is on two lines so long university names don't wrap around a separator.
+- A declined request can be made again, and the profile says so.
+- "View university" shows only where a university profile exists.
+- LinkedIn uses a plain "in" glyph: the icon library has no brand marks.
+
+### Doctrine §56 check (both screens)
+- Met: Satoshi and approved tokens, role shell, shared Dialog/Button/Card/StatusPill, one primary action, privacy wording, loading, empty, error, disabled and success states, keyboard focus, no horizontal overflow at 200% zoom, reduced motion, centred modal, references reopened after the first pass.
+- Not done: an automated WCAG audit and a screen-reader pass.
