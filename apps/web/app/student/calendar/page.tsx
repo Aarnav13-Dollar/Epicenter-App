@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth";
-import { CalendarView, type CalendarEvent } from "@/components/counsellor/calendar-view";
+import { CalendarView } from "@/components/counsellor/calendar-view-lazy";
+import type { CalendarEvent } from "@/components/counsellor/calendar-view";
 
 type EventRow = { id: string; title: string; starts_at: string; ends_at: string };
 

@@ -1,6 +1,18 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import { TransitionWake } from "@/components/shared/transition-wake";
 import "./globals.css";
+
+// Satoshi, the single Epicenter typeface, served from here and preloaded: no
+// third-party request, no flash of another font. 600 uses the 700 file, as before.
+const satoshi = localFont({
+  variable: "--font-satoshi", display: "block", fallback: ["Helvetica Neue", "Arial", "sans-serif"],
+  src: [
+    { path: "./fonts/Satoshi-400.woff2", weight: "400" },
+    { path: "./fonts/Satoshi-500.woff2", weight: "500" },
+    { path: "./fonts/Satoshi-700.woff2", weight: "700" },
+  ],
+});
 
 export const metadata: Metadata = {
   title: "Epicenter Education",
@@ -12,10 +24,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Satoshi (the single Epicenter typeface) is loaded via Fontshare in
-  // globals.css and applied through the `font-sans` body style — no second font.
   return (
-    <html lang="en">
+    <html lang="en" className={satoshi.variable}>
       <body>
         {children}
         <TransitionWake />

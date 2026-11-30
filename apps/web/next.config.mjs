@@ -8,6 +8,9 @@ const nextConfig = {
   reactStrictMode: true,
   // The demo runs from `pnpm dev`; the dev badge covers the sidebar and matches "Next" in tests.
   devIndicators: false,
+  // Import only the components a page uses, not the whole library.
+  experimental: { optimizePackageImports: ["@epicenter/ui"] },
+  poweredByHeader: false,
   // Transpile shared workspace packages.
   transpilePackages: ["@epicenter/ui"],
 };

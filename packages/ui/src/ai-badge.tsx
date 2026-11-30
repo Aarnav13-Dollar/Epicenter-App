@@ -25,7 +25,7 @@ export function AiBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-pill border border-ink/25 bg-glass-heavy px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-ink shadow-glass backdrop-blur-glass",
+        "inline-flex items-center gap-1 rounded-pill border border-ink/25 bg-glass-heavy px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-ink shadow-glass",
         className,
       )}
       {...props}

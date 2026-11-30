@@ -88,8 +88,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        // Satoshi loaded via Fontshare in globals.css (Doctrine §9.1) — no second typeface
-        sans: ["Satoshi", "Helvetica Neue", "Arial", "sans-serif"],
+        // Satoshi loaded via next/font/local in app/layout.tsx (Doctrine §9.1) — no second typeface
+        sans: ["var(--font-satoshi)", "Satoshi", "Helvetica Neue", "Arial", "sans-serif"],
       },
       borderRadius: {
         // Doctrine §11.1
