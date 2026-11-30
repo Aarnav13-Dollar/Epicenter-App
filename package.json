@@ -8,6 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "demo": "node scripts/demo.mjs",
     "dev": "pnpm --filter @epicenter/web dev",
     "build": "pnpm --filter @epicenter/web build",
     "lint": "pnpm -r --if-present lint",
