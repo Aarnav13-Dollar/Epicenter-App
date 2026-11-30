@@ -12,12 +12,10 @@ export const COUNSELLOR = {
 // personas on one `page` (counsellor -> student -> counsellor, etc.) always
 // lands on a real, fillable login form.
 async function ensureLoggedOut(page: Page): Promise<void> {
+  // Clearing the session is immediate. Looking for a "Log out" button instead
+  // raced the redirect and the shell's first render.
+  await page.context().clearCookies();
   await page.goto("/login");
-  const logoutButton = page.getByRole("button", { name: "Log out" });
-  if (await logoutButton.isVisible().catch(() => false)) {
-    await logoutButton.click();
-    await page.waitForURL("**/login");
-  }
 }
 
 export async function loginAsCounsellor(page: Page): Promise<void> {

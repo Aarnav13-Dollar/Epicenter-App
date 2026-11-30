@@ -14,7 +14,10 @@ export interface PlanProfile {
   bridgeFields: string[];
   hasCompass: boolean;
   completed: { title: string; vertical: Vertical }[];
+  applications: { status: string; uk: boolean; university: string }[];
 }
+/** Everything that will be sent has been sent. Building the profile no longer helps these applications. */
+export const allSubmitted = (p: Pick<PlanProfile, "applications">) => p.applications.length > 0 && p.applications.every((a) => a.status !== "preparing");
 
 // ---- 3a. Gap analysis ------------------------------------------------------
 export type GapStatus = "strong" | "developing" | "gap";
@@ -29,15 +32,16 @@ export function classifyActivity(a: { activity?: string; role?: string }): Verti
   const t = `${a.activity ?? ""} ${a.role ?? ""}`;
   return RULES.find(([, r]) => r.test(t))?.[0] ?? "extracurricular";
 }
-/** 1 for taking part, +1 for leading or a result, +1 for two years or more. */
+/** 1 for taking part, +1 for leading or a result, +1 for two years or more, +1 for research or an internship. */
 export function activityPoints(a: { activity?: string; role?: string; duration?: string }): number {
   let p = 1;
   if (/captain|lead|founder|president|head|editor|secretary|director|organis|organiz|\bplace\b|winner|gold|silver|bronze|finalist|completed|merged/i.test(`${a.role ?? ""}`)) p += 1;
+  if (/research|intern|attachment|publication|\blab\b/i.test(`${a.activity ?? ""} ${a.role ?? ""}`)) p += 1;
   const years = /(\d+)\s*(yr|year)/i.exec(a.duration ?? "");
   if (years && Number(years[1]) >= 2) p += 1;
   return p;
 }
-const toLevel = (points: number) => (points >= 5 ? 3 : points >= 3 ? 2 : points >= 1 ? 1 : 0);
+const toLevel = (points: number) => (points >= 4 ? 3 : points >= 2 ? 2 : points >= 1 ? 1 : 0);
 
 export function expectedLevels(p: Pick<PlanProfile, "countries" | "selectiveTargets">): Record<Vertical, number> {
   const uk = p.countries.some((c) => /kingdom/i.test(c)); const us = p.countries.some((c) => /states|canada/i.test(c));
@@ -51,14 +55,15 @@ export function analyseGaps(p: PlanProfile): GapRow[] {
     let level: number; let reason: string;
     if (v === "academic") {
       const ib = p.ibPredicted; const t = p.targetIb;
-      const base = ib === null ? 1 : t ? (ib >= t.points ? 3 : ib >= t.points - 2 ? 2 : 1) : ib >= 40 ? 3 : ib >= 36 ? 2 : 1;
+      // A missing prediction is missing data, not a weakness.
+      const base = ib === null ? Math.max(1, exp[v] - 1) : t ? (ib >= t.points ? 3 : ib >= t.points - 2 ? 2 : 1) : ib >= 40 ? 3 : ib >= 36 ? 2 : 1;
       level = Math.min(3, base + (done.length ? 1 : 0));
       reason = ib === null ? "No IB prediction on record yet, so this is provisional." : t ? `Predicted ${ib} against ${t.points} asked by ${t.university}.` : `Predicted ${ib}. No verified requirement on the list to compare with.`;
     } else {
       level = toLevel(mine.reduce((n, a) => n + activityPoints(a), 0) + done.length * 2);
       const names = [...mine.map((a) => a.activity!), ...done.map((d) => d.title)];
       reason = names.length ? `${names.slice(0, 2).join(" and ")}${names.length > 2 ? ` and ${names.length - 2} more` : ""}.` : "Nothing on record yet.";
-      if (v === "super_curricular" && level < exp[v]) reason += p.selectiveTargets.length ? ` ${p.selectiveTargets[0]} looks for strong super-curriculars.` : " UK universities weigh this heavily in a personal statement.";
+      if (v === "super_curricular" && level < exp[v]) reason += p.selectiveTargets.length ? ` Your list includes ${p.selectiveTargets[0]}, and selective courses weigh this heavily.` : " UK universities weigh this heavily in a personal statement.";
       if (v === "community_impact" && level < exp[v] && exp[v] >= 2) reason += " US applications look for sustained impact.";
     }
     // Nothing at all is a gap, however little is expected.
@@ -70,7 +75,7 @@ export function analyseGaps(p: PlanProfile): GapRow[] {
 // ---- Timeline --------------------------------------------------------------
 export interface Stage { grade: number; month: string; label: string; target: string; applyBy: string; termEnd: string; note: string | null }
 /** UCAS 2027 dates: 15 Oct 2026 and 13 Jan 2027 (ucas.com, read 30 Nov 2026). Later cycles use 15 Oct, which is fixed, and mid-January as expected. */
-export function studentStage(grade: number | null, countries: string[], today: string): Stage {
+export function studentStage(grade: number | null, countries: string[], today: string, apps: PlanProfile["applications"] = []): Stage {
   const g = grade ?? 11;
   const y = Number(today.slice(0, 4)); const m = Number(today.slice(5, 7));
   const yearStart = m >= 6 ? y : y - 1;               // academic year starts mid-year
@@ -85,6 +90,12 @@ export function studentStage(grade: number | null, countries: string[], today: s
   const left = days < 0 ? "after the main deadlines" : days < 60 ? `${Math.max(1, Math.round(days / 7))} weeks to ${name}` : `${Math.ceil(days / 30.44)} months to ${name}`;
   const month = new Date(`${today}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
   const termEnd = m >= 6 && m <= 11 ? `${y}-12-20` : m === 12 ? `${y + 1}-04-15` : m <= 4 ? `${y}-04-15` : `${y}-06-15`;
+  if (g === 12 && allSubmitted({ applications: apps })) return { grade: g, month, label: `Grade 12 · ${month} · applications submitted`, target: "decisions", applyBy: `${finalYear + 1}-05-31`, termEnd: `${finalYear + 1}-04-15`, note: "Your applications are in. What helps now is finishing well." };
+  // UCAS sent, US still to go: plan towards regular decision, which is usually early January.
+  if (g === 12 && apps.some((a) => a.uk) && apps.filter((a) => a.uk).every((a) => a.status !== "preparing") && apps.some((a) => !a.uk && a.status === "preparing") && today < `${finalYear + 1}-01-01`) {
+    const weeks = Math.max(1, Math.round((Date.parse(`${finalYear + 1}-01-01`) - Date.parse(today)) / 604_800_000));
+    return { grade: g, month, label: `Grade 12 · ${month} · about ${weeks} weeks to regular decision deadlines`, target: "regular decision", applyBy: `${finalYear + 1}-01-01`, termEnd: `${finalYear + 1}-04-15`, note: "Your UCAS application is in. Check each US college's own date." };
+  }
   return { grade: g, month, label: `Grade ${g} · ${month} · ${left}`, target: name, applyBy, termEnd: termEnd < addDays(today, 45) ? (m >= 6 ? `${y + 1}-04-15` : `${y}-06-15`) : termEnd, note: days < 0 ? "The main deadlines have passed. This plan looks at what still helps." : null };
 }
 
@@ -104,6 +115,8 @@ export function eligible(o: Opportunity, p: PlanProfile, today: string, stage: S
   if (o.status !== "approved" || o.india_eligible === false) return false;
   if (!o.grades.includes(stage.grade)) return false;
   if (p.budgetSensitive && (o.pay_to_play || o.cost_type === "paid")) return false;
+  // Close to applying, only short things are worth starting.
+  if (stage.grade >= 12 && o.effort_hours > 12) return false;
   if (o.deadline && o.deadline < today) return false;
   // Enough days left to do it properly, at a realistic pace.
   if (o.deadline && (Date.parse(o.deadline) - Date.parse(today)) / 86_400_000 < Math.min(21, Math.max(2, o.effort_hours / WEEKLY_HOURS))) return false;
@@ -146,7 +159,7 @@ export function scoreOpportunity(o: Opportunity, p: PlanProfile, gaps: GapRow[],
   if (o.pay_to_play) score -= 25;
   if (o.type !== "course" && o.type !== "publication") score += 8; // doing and being judged says more than taking a course
   if (o.india_eligible === null) score -= 6;
-  if (o.ib_links.some((l) => l === "EE" || l === "IA") && o.vertical === "super_curricular") { score += 4; reasons.push(`Can grow out of your ${o.ib_links.includes("EE") ? "Extended Essay" : "IA"}`); }
+  if ((p.grade ?? 11) < 12 && o.ib_links.some((l) => l === "EE" || l === "IA") && o.vertical === "super_curricular") { score += 4; reasons.push(`Can grow out of your ${o.ib_links.includes("EE") ? "Extended Essay" : "IA"}`); }
   else if (o.ib_links.includes("CAS") && o.vertical === "community_impact") { score += 4; reasons.push("Counts towards CAS"); }
   return { score, reasons };
 }
@@ -173,6 +186,14 @@ export function ibActions(p: PlanProfile, opps: Opportunity[], today: string, st
     const due = addDays(today, weeks * 7);
     return { key: `act:${key}`, kind: "action", opportunityId: null, title, vertical, type: "action", horizon: due <= addDays(today, 47) ? "now" : due <= stage.termEnd ? "next" : "later", date: due, dateKind: "suggested", event: null, hours, url: null, source: null, verifiedAt: null, paid: false, costNote: null, score: 50, reasons, note: null, pinned: false, addedBy: "engine" };
   };
+  if (stage.grade === 12 && allSubmitted(p)) {
+    const interview = p.applications.find((a) => a.status === "interview_requested"); const offers = p.applications.filter((a) => a.status === "offer_received");
+    if (interview) out.push(act("interview", `Prepare for your ${interview.university} interview with two timed practice conversations`, "academic", 1, 6, [`${interview.university} has asked for an interview`, "Practice aloud helps more than further reading at this point"]));
+    if (offers.length) out.push(act("offer-conditions", `Write down the conditions of your ${offers.length === 1 ? `${offers[0]!.university} offer` : "offers"} and compare them with your predictions`, "academic", 3, 2, [`You hold ${offers.length === 1 ? "an offer" : `${offers.length} offers`}`, "Makes January mocks and final grades concrete"]));
+    out.push(act("mocks", "Make a revision plan for January mocks, Higher Level subjects first", "academic", 2, 4, ["Your applications are in, so final grades matter most now"]));
+    out.push(act("finish-commitments", "Choose one commitment to hand over well before you leave school", "community_impact", 10, 6, ["Completes CAS and leaves something behind"]));
+    return out;
+  }
   const main = field?.subjects[0];
   const hl = p.subjects.find((s) => /HL\b/.test(s) && main && new RegExp({ economics: "economics", business: "business", computer_science: "computer science", ai_engineering: "computer science|mathematics", engineering: "physics|design", political_science_sociology: "history|politics|geography|anthropology", psychology: "psychology", biology_medicine: "biology|chemistry" }[main] ?? "^$", "i").test(s));
   const name = hl?.replace(/\s*(HL|SL)\s*$/, "");
@@ -180,7 +201,7 @@ export function ibActions(p: PlanProfile, opps: Opportunity[], today: string, st
   if (name && essay && stage.grade === 11 && at("super_curricular").status !== "strong") out.push(act("ia-essay", `Turn your ${name} IA topic into an entry for the ${essay.title}`, "super_curricular", 14, 15, [`You take ${hl}`, "Reuses thinking you are already doing, in a new piece of writing", `Builds up super-curriculars, which are ${at("super_curricular").status === "gap" ? "one of your biggest gaps" : "still developing"}`]));
   const journal = opps.find((o) => o.type === "publication" && main && o.subjects.includes(main) && eligible(o, p, today, stage));
   if (journal && stage.grade === 11) out.push(act("ee-paper", `Choose an Extended Essay question that could become a paper for the ${journal.title.replace(/:.*/, "").replace(/^The /, "")}`, "super_curricular", 10, 8, [name ? `Follows on from ${name}` : `Follows on from ${p.major}`, "A research question chosen early leaves time to publish before you apply"]));
-  if (at("community_impact").status !== "strong") {
+  if (stage.grade === 11 && at("community_impact").status !== "strong") {
     const base = p.activities.find((a) => classifyActivity(a) === "community_impact");
     out.push(act("cas-project", base ? `Lead one new strand of ${base.activity!.replace(/\s*\(CAS\)\s*/i, "")}` : "Start a community project linked to your CAS", "community_impact", 6, 20, [base ? "Builds on something you already do, with you leading it" : "Nothing is recorded in this area yet", "Counts towards CAS"]));
   }
@@ -190,7 +211,7 @@ export function ibActions(p: PlanProfile, opps: Opportunity[], today: string, st
 
 export interface Plan { stage: Stage; gaps: GapRow[]; items: PlanItem[] }
 export function buildPlan(p: PlanProfile, opps: Opportunity[], o: PlanOverrides, today: string): Plan {
-  const stage = studentStage(p.grade, p.countries, today);
+  const stage = studentStage(p.grade, p.countries, today, p.applications);
   const gaps = analyseGaps(p);
   const actions = ibActions(p, opps, today, stage, gaps).filter((a) => !o.removed.includes(a.key));
   const picked: PlanItem[] = actions.map((a) => ({ ...a, pinned: o.pinned.includes(a.key) }));
@@ -202,7 +223,7 @@ export function buildPlan(p: PlanProfile, opps: Opportunity[], o: PlanOverrides,
     picked.push(toItem(x, horizonOf(d.date, d.kind, today, stage, x) ?? "later", d, 100, s.reasons.length ? s.reasons : ["Chosen for you by your counsellor"], { pinned: o.pinned.includes(key), addedBy: o.added.includes(key) ? "counsellor" : "engine" }));
   }
   const has = new Set(picked.map((x) => x.key));
-  const pool = opps.filter((x) => !has.has(`opp:${x.id}`) && !o.removed.includes(`opp:${x.id}`) && eligible(x, p, today, stage)).flatMap((x) => {
+  const pool = (stage.grade >= 12 && allSubmitted(p) ? [] : opps).filter((x) => !has.has(`opp:${x.id}`) && !o.removed.includes(`opp:${x.id}`) && eligible(x, p, today, stage)).flatMap((x) => {
     const { score, reasons } = scoreOpportunity(x, p, gaps, today); const d = planDate(x, today); const h = horizonOf(d.date, d.kind, today, stage, x);
     return score > 0 && h ? [{ x, score, reasons, d, h }] : [];
   });

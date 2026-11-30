@@ -137,3 +137,16 @@
 - Task titles reach parents as deadlines. Counsellors should keep sensitive wording out of titles.
 - Notifications are in-app. Deadline notices are created when the parent opens the page. **Follow-ups:** monthly email digest, LMS verification.
 - `student_profiles` inserts are now restricted to students and the school admin: any account could previously create one for itself.
+
+### Demo data
+- Aniruddh, Saanvi and Dhruv have completed tests, a released Compass and a plan. Their answers were entered by SQL acting as each student, through the real scoring function. The Compass, plans and report were made in the app by the head-of-counselling fixture, since the demo passwords are not stored anywhere. **The quota was exhausted, so none of it is AI-written and no AI badge shows.** Rebuild the Compass and refresh the plan once billing is on.
+- The "gaps and bridges" story is Aniruddh: stated Economics, strongest signals investigating and helping. His stated major was kept rather than changed to Sociology.
+- A released Compass and plan are on the caseload of the demo counsellor. Two plan items are already accepted; the rest are left for the live demo.
+- Writing the demo found rules worth fixing: a student who has submitted everything is no longer told to build a statement, a missing IB prediction is not a gap, research counts for more than taking part, and Grade 12 is offered only short things.
+
+### Test results, 30 November
+- Unit 192 of 192, RLS integration 47 of 47, types (except five errors in the Stage 12 alumni and voice specs, unchanged) and lint clean, production build succeeds.
+- Playwright, 48 specs, serial: 40 passed first time. The 4 universities specs and 3 forms and lifecycle specs that failed or were blocked by dev-server cold compiles passed when re-run warm (the last with a longer timeout). **2 fail and 1 cannot run because Gemini's daily quota is spent:** AI clean-up, checklist extraction, handoff snapshot.
+- A spent daily quota is no longer retried. It was adding about 4 s to every counsellor dashboard load.
+- The E2E login helper clears cookies instead of racing a "Log out" button.
+- Sentry's test route was triggered. Arrival was not confirmed: no Sentry tool in this session.

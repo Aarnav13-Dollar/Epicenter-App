@@ -5,7 +5,7 @@ import { isGroundedText, plainReport } from "../../../packages/ai/src/explain-pl
 import type { Opportunity } from "../../../packages/ai/src/opportunity-types";
 
 const T = "2026-11-30";
-const P = (o: Partial<PlanProfile> = {}): PlanProfile => ({ grade: 11, major: "Economics", subjects: ["Economics HL", "Mathematics: Analysis and Approaches HL"], countries: ["United Kingdom"], budgetSensitive: false, ibPredicted: null, activities: [], targetIb: null, selectiveTargets: [], bridgeFields: [], hasCompass: false, completed: [], ...o });
+const P = (o: Partial<PlanProfile> = {}): PlanProfile => ({ grade: 11, major: "Economics", subjects: ["Economics HL", "Mathematics: Analysis and Approaches HL"], countries: ["United Kingdom"], budgetSensitive: false, ibPredicted: null, activities: [], targetIb: null, selectiveTargets: [], bridgeFields: [], hasCompass: false, completed: [], applications: [], ...o });
 const O = (o: Partial<Opportunity> = {}): Opportunity => ({ id: "1", title: "T", organiser: "o", type: "competition", subjects: ["economics"], vertical: "super_curricular", grades: [11, 12], india_eligible: true, eligibility_notes: null, cost_type: "free", cost_note: null, pay_to_play: false, effort_hours: 20, format: "online", location: null, deadline: "2027-02-01", last_deadline: null, event_date: null, recurring: true, self_paced: false, registration_url: "https://a.b", source_url: "https://a.b", evidence: [], grounding_urls: [], ib_links: [], value_note: null, status: "approved", scope: "global", school_id: null, discovered: false, verified_at: "2026-11-30", ...o });
 const none = { pinned: [], removed: [], added: [] };
 const seed: Opportunity[] = JSON.parse(readFileSync(new URL("../../../packages/db/seed/opportunities/verified.json", import.meta.url), "utf8")).map((r: Record<string, never>, i: number) => O({ id: String(i), title: r.title, type: r.type, subjects: [r.subject, ...(r.subjects as string[])], vertical: r.vertical, grades: r.grades, india_eligible: r.india === "y" ? true : null, cost_type: r.cost, pay_to_play: r.p2p, effort_hours: r.hours, deadline: /^\d/.test(r.dl) ? r.dl : null, last_deadline: String(r.dl).startsWith("E:") ? String(r.dl).slice(2) : null, event_date: r.event, self_paced: r.dl === "R", ib_links: r.ib }));
@@ -20,9 +20,9 @@ describe("gap analysis", () => {
   it("an empty profile is a gap, with a reason", () => { const g = analyseGaps(P()).find((x) => x.vertical === "super_curricular")!; expect(g.status).toBe("gap"); expect(g.reason).toMatch(/Nothing on record/); });
   it("academics compares with a verified requirement", () => {
     const at = (ib: number | null) => analyseGaps(P({ ibPredicted: ib, targetIb: { points: 38, university: "LSE" } }))[0]!;
-    expect(at(39).status).toBe("strong"); expect(at(null).reason).toMatch(/provisional/); expect(at(37).reason).toBe("Predicted 37 against 38 asked by LSE.");
+    expect(at(39).status).toBe("strong"); expect(at(null).reason).toMatch(/provisional/); expect(at(null).status).toBe("developing"); expect(at(37).reason).toBe("Predicted 37 against 38 asked by LSE.");
   });
-  it("finished plan items count", () => expect(analyseGaps(P({ completed: [{ title: "Prize", vertical: "super_curricular" }] })).find((x) => x.vertical === "super_curricular")!.level).toBe(1));
+  it("finished plan items count", () => expect(analyseGaps(P({ completed: [{ title: "Prize", vertical: "super_curricular" }] })).find((x) => x.vertical === "super_curricular")!.level).toBe(2)); // a confirmed result is worth two points
 });
 describe("timeline", () => {
   it("reads as the brief asks", () => expect(studentStage(11, ["United Kingdom"], T).label).toBe("Grade 11 · November · 11 months to UCAS"));
@@ -73,6 +73,17 @@ describe("the plan on the real seed", () => {
   });
   it("a counsellor cannot add something that isn't approved", () => expect(buildPlan(P(), [O({ id: "z", status: "pending" })], { ...none, added: ["opp:z"] }, T).items.some((i) => i.key === "opp:z")).toBe(false));
   it("grade 12 in November is kept short and before the application date", () => { const p = buildPlan(P({ grade: 12 }), seed, none, T); expect(p.items.length).toBeLessThanOrEqual(8); for (const i of p.items.filter((x) => x.date && x.dateKind !== "expected")) expect(i.date! <= "2027-01-13").toBe(true); });
+});
+describe("phase of application", () => {
+  const app = (status: string, uk = true) => ({ status, uk, university: "X" });
+  it("once everything is submitted, nothing new is suggested and nobody is told to write a statement", () => {
+    const p = buildPlan(P({ grade: 12, applications: [app("submitted"), app("interview_requested"), app("offer_received", false)] }), seed, none, T);
+    expect(p.items.every((i) => i.kind === "action")).toBe(true); expect(p.items.map((i) => i.key)).toEqual(expect.arrayContaining(["act:interview", "act:offer-conditions", "act:mocks"]));
+    expect(JSON.stringify(p.items)).not.toMatch(/personal statement/i); expect(p.stage.label).toMatch(/applications submitted/);
+  });
+  it("UCAS sent with US to go plans towards regular decision", () => expect(buildPlan(P({ grade: 12, applications: [app("submitted"), app("preparing", false)] }), seed, none, T).stage.label).toBe("Grade 12 · November · about 5 weeks to regular decision deadlines"));
+  it("a research attachment is worth more than taking part", () => { const g = analyseGaps(P({ activities: [{ activity: "NCBS summer research attachment", role: "Student intern", duration: "6 weeks" }] })); expect(g.find((x) => x.vertical === "super_curricular")!.status).toBe("developing"); });
+  it("grade 12 is only offered short things", () => { for (const i of buildPlan(P({ grade: 12, applications: [app("preparing")] }), seed, none, T).items) expect(i.hours).toBeLessThanOrEqual(12); });
 });
 describe("grounding", () => {
   it.each([["Closes 14 January and suits you.", true], ["Closes 15 January.", false], ["This raises your chances.", false], ["It will impress admissions.", false]])("%s", (t, ok) => expect(isGroundedText(t, "Closes 14 January")).toBe(ok));

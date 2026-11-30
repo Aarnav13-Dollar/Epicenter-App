@@ -17,7 +17,7 @@ const rows = async (q: PromiseLike<{ data: unknown[] | null }>) => (await q).dat
 suite("Stage 13 item 1: assessments and Compass", () => {
   let student: SupabaseClient, other: SupabaseClient, c1: SupabaseClient, c2: SupabaseClient, admin: SupabaseClient, parent: SupabaseClient;
   beforeAll(async () => {
-    [student, other, c1, c2, admin, parent] = await Promise.all(["s13-student", "rls-student2", "rls-counsellor1", "rls-counsellor2", "s13-admin", "s13-parent-other"].map(as));
+    [student, other, c1, c2, admin, parent] = (await Promise.all(["s13-student", "rls-student2", "rls-counsellor1", "rls-counsellor2", "s13-admin", "s13-parent-other"].map(as))) as [SupabaseClient, SupabaseClient, SupabaseClient, SupabaseClient, SupabaseClient, SupabaseClient];
     // Known state: at least one completed attempt and one staff Compass.
     const { data: open } = await student.from("assessment_attempts").select("id").eq("assessment_id", "reasoning-v1").eq("status", "in_progress").maybeSingle();
     const attempt = open ?? (await student.from("assessment_attempts").insert({ student_id: S13, assessment_id: "reasoning-v1" }).select("id").single()).data;
@@ -92,7 +92,7 @@ suite("Stage 13 item 2: opportunities", () => {
     if (r.error) throw new Error(r.error.message);
     return r.data.id as string;
   };
-  beforeAll(async () => { [admin, student, c1, parent] = await Promise.all(["s13-admin", "s13-student", "rls-counsellor1", "s13-parent-other"].map(as)); });
+  beforeAll(async () => { [admin, student, c1, parent] = (await Promise.all(["s13-admin", "s13-student", "rls-counsellor1", "s13-parent-other"].map(as))) as [SupabaseClient, SupabaseClient, SupabaseClient, SupabaseClient]; });
 
   it("nothing reaches a student or counsellor until it is approved", async () => {
     const id = await ensure(admin, { title: "RLS pending global", status: "pending", scope: "global" });
@@ -147,7 +147,7 @@ suite("Stage 13 item 3: Profile Builder", () => {
   let student: SupabaseClient, locked: SupabaseClient, c1: SupabaseClient, c2: SupabaseClient, parent: SupabaseClient, admin: SupabaseClient;
   const LOCKED = "11111111-1111-1111-1111-111111111111";
   const content = (items: unknown[]) => ({ stage: {}, gaps: [], items });
-  beforeAll(async () => { [student, locked, c1, c2, parent, admin] = await Promise.all(["s13-student", "rls-student1", "rls-counsellor1", "rls-counsellor2", "s13-parent-other", "s13-admin"].map(as)); });
+  beforeAll(async () => { [student, locked, c1, c2, parent, admin] = (await Promise.all(["s13-student", "rls-student1", "rls-counsellor1", "rls-counsellor2", "s13-parent-other", "s13-admin"].map(as))) as [SupabaseClient, SupabaseClient, SupabaseClient, SupabaseClient, SupabaseClient, SupabaseClient]; });
 
   it("is locked in the database until one test is complete", async () => {
     expect((await locked.from("profile_plans").insert({ student_id: LOCKED, context_hash: "x", content: content([]) })).error).not.toBeNull();
@@ -199,7 +199,7 @@ suite("Stage 13 item 4: parents", () => {
   };
   const view = async (c: SupabaseClient, id = S13) => (await c.rpc("family_view", { target: id })).data;
   beforeAll(async () => {
-    [student, c1, c2, parent, unlinked, admin] = await Promise.all(["s13-student", "rls-counsellor1", "rls-counsellor2", "s13-parent", "s13-parent-other", "s13-admin"].map(as));
+    [student, c1, c2, parent, unlinked, admin] = (await Promise.all(["s13-student", "rls-counsellor1", "rls-counsellor2", "s13-parent", "s13-parent-other", "s13-admin"].map(as))) as [SupabaseClient, SupabaseClient, SupabaseClient, SupabaseClient, SupabaseClient, SupabaseClient];
     await c1.from("parent_links").delete().eq("student_id", S13);
     await c1.from("parent_invites").update({ revoked_at: new Date().toISOString() }).eq("student_id", S13).is("used_at", null);
   });

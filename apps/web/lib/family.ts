@@ -23,7 +23,7 @@ export async function loadFamilyView(db: SupabaseClient, studentId: string): Pro
     const { data: signed } = await db.storage.from("documents").createSignedUrls(view.documents.map((d) => d.path), 3600);
     view.documents = view.documents.map((d) => ({ ...d, url: signed?.find((s) => s.path === d.path)?.signedUrl ?? null }));
   }
-  return { view, stage: studentStage(view.student.grade, view.student.countries ?? [], todayIST()), phase: phaseOf(view) };
+  return { view, stage: studentStage(view.student.grade, view.student.countries ?? [], todayIST(), view.shortlist.filter((s) => s.application).map((s) => ({ status: s.application!, uk: /kingdom/i.test(s.country ?? ""), university: s.university }))), phase: phaseOf(view) };
 }
 export function phaseOf(v: Pick<FamilyView, "shortlist">): string {
   const a = v.shortlist.map((s) => s.application).filter(Boolean);

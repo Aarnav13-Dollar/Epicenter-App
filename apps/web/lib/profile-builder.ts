@@ -13,17 +13,19 @@ export interface AcceptedTask { plan_key: string; id: string; status: string; du
 
 /** Always the STUDENT bundle, whoever asks: shared notes only, released Compass only. */
 export async function planInputs(db: SupabaseClient, studentId: string) {
-  const [ctx, { data: p }, unis, opps, { data: hides }, { data: ov }, { data: tasks }] = await Promise.all([
+  const [ctx, { data: p }, unis, opps, { data: hides }, { data: ov }, { data: tasks }, { data: apps }] = await Promise.all([
     buildStudentContext(db, studentId, "student"),
     db.from("student_profiles").select("grade").eq("user_id", studentId).maybeSingle(),
     loadUniversities(db), loadOpportunities(db),
     db.from("opportunity_hides").select("opportunity_id"),
     db.from("plan_overrides").select("item_key, action").eq("student_id", studentId),
     db.from("tasks").select("id, plan_key, status, due_date, title").eq("student_id", studentId).not("plan_key", "is", null),
+    db.from("applications").select("status, shortlist_entries(university_name, country)").eq("student_id", studentId),
   ]);
   const hidden = new Set((hides ?? []).map((h) => h.opportunity_id as string));
   const accepted = (tasks ?? []) as AcceptedTask[];
   const major = ctx.profile?.intended_major ?? null;
+  const approved = new Set(ctx.shortlist.filter((s) => s.status === "approved").map((s) => s.university_name));
   const listed = new Set(ctx.shortlist.map((s) => s.university_name));
   const targets = unis.filter((u) => listed.has(u.name));
   const ib = targets.flatMap((u) => u.ibByCourse.filter((c) => major && courseMatch([major], [c.course])).map((c) => ({ points: c.points, university: u.name })));
@@ -33,7 +35,8 @@ export async function planInputs(db: SupabaseClient, studentId: string) {
     budgetSensitive: Boolean(ctx.priorities?.financial_aid_needed), ibPredicted: ibPredicted(ctx.profile?.test_scores),
     activities: (ctx.profile?.extracurriculars ?? []) as PlanProfile["activities"],
     targetIb: ib.sort((a, b) => b.points - a.points || a.university.localeCompare(b.university))[0] ?? null,
-    selectiveTargets: targets.filter((u) => u.qsRank !== null && u.qsRank <= 20).map((u) => u.name),
+    selectiveTargets: targets.filter((u) => u.qsRank !== null && u.qsRank <= 20).sort((a, b) => Number(approved.has(b.name)) - Number(approved.has(a.name))).map((u) => u.name),
+    applications: ((apps ?? []) as unknown as { status: string; shortlist_entries: { university_name: string; country: string | null } | null }[]).map((a) => ({ status: a.status, uk: /kingdom/i.test(a.shortlist_entries?.country ?? ""), university: a.shortlist_entries?.university_name ?? "university" })).sort((a, b) => a.university.localeCompare(b.university)),
     bridgeFields: ctx.compass?.fields ?? [], hasCompass: Boolean(ctx.compass),
     completed: accepted.filter((t) => t.status === "complete").map((t) => ({ title: t.title, vertical: (opps.find((o) => `opp:${o.id}` === t.plan_key)?.vertical ?? (t.plan_key === "act:cas-project" ? "community_impact" : "super_curricular")) as Vertical })),
   };
@@ -47,7 +50,7 @@ export async function loadPlan(db: SupabaseClient, studentId: string, opts: { ai
   if (!isBuilderUnlocked(await loadAttempts(db, studentId))) return { locked: true };
   const { profile, overrides, opps, accepted } = await planInputs(db, studentId);
   const today = todayIST();
-  const hash = createHash("sha256").update(JSON.stringify({ v: 1, today, profile, overrides, opps: opps.map((o) => [o.id, o.deadline, o.last_deadline, o.title]).sort() })).digest("hex");
+  const hash = createHash("sha256").update(JSON.stringify({ v: 2, today, profile, overrides, opps: opps.map((o) => [o.id, o.deadline, o.last_deadline, o.title]).sort() })).digest("hex");
   const { data: prev } = await db.from("profile_plans").select("context_hash, content, ai_used, refreshed_at").eq("student_id", studentId).maybeSingle();
   const old = prev?.content as PlanView | undefined;
   if (prev && old && prev.context_hash === hash && !opts.ai) return { locked: false, plan: old, accepted, overrides, refreshedAt: prev.refreshed_at as string, aiUsed: prev.ai_used as boolean };

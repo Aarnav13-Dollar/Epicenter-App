@@ -74,6 +74,9 @@ const RETRYABLE_MESSAGE = /unavailable|overload|high demand|try again|deadline|E
 function isTransient(err: unknown): boolean {
   // @google/genai throws ApiError with a numeric HTTP `status`.
   const status = (err as { status?: unknown })?.status;
+  // A spent daily quota won't clear in seconds. Retrying it only made every
+  // page that awaits a model call about four seconds slower.
+  if (status === 429 && /per ?day/i.test(err instanceof Error ? err.message : "")) return false;
   if (typeof status === "number" && RETRYABLE_STATUSES.has(status)) return true;
   const message =
     err instanceof Error ? err.message : typeof err === "string" ? err : "";
