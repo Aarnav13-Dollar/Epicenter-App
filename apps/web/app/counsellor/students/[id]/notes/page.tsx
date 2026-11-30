@@ -1,4 +1,4 @@
-import { Eye, Lock } from "lucide-react";
+import { Eye, Lock, Users } from "lucide-react";
 import { AiBadge, cn } from "@epicenter/ui";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth";
@@ -6,7 +6,7 @@ import { NoteComposer } from "@/components/counsellor/note-composer";
 
 type NoteRow = {
   id: string;
-  visibility: "shared" | "private";
+  visibility: "shared" | "private" | "family";
   type: string;
   final_text: string | null;
   ai_cleaned: boolean;
@@ -40,7 +40,7 @@ export default async function StudentNotesTab({
     .order("created_at", { ascending: false });
 
   const notes = ((data as NoteRow[]) ?? []).filter(
-    (n) => canSeePrivate || n.visibility === "shared",
+    (n) => canSeePrivate || n.visibility !== "private",
   );
 
   return (
@@ -89,7 +89,7 @@ export default async function StudentNotesTab({
                       </>
                     ) : (
                       <>
-                        <Eye className="size-3" aria-hidden /> Shared
+                        {n.visibility === "family" ? <Users className="size-3" aria-hidden /> : <Eye className="size-3" aria-hidden />} {n.visibility === "family" ? "Family" : "Shared"}
                       </>
                     )}
                   </span>

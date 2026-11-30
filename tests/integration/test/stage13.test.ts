@@ -185,3 +185,119 @@ suite("Stage 13 item 3: Profile Builder", () => {
     for (const c of [locked, c2, parent, admin]) for (const t of ["profile_plans", "plan_overrides", "monthly_reports"]) expect(await rows(c.from(t).select("*").eq("student_id", S13)), t).toEqual([]);
   });
 });
+
+suite("Stage 13 item 4: parents", () => {
+  let student: SupabaseClient, c1: SupabaseClient, c2: SupabaseClient, parent: SupabaseClient, unlinked: SupabaseClient, admin: SupabaseClient;
+  const PARENT = "13000000-0000-0000-0000-000000000002"; const OTHER = "22222222-2222-2222-2222-222222222222"; const V = "2026-11-v1";
+  const TABLES = ["student_profiles", "notes", "tasks", "roadmap_milestones", "shortlist_entries", "student_priorities", "applications", "application_requirements", "documents", "calendar_events", "forms", "form_assignments", "form_responses", "student_signals", "risk_flags", "stalled_task_alerts", "reassignment_snapshots", "ai_action_log", "counsellor_caseloads", "recommendation_runs", "buddy_requests",
+    "assessment_attempts", "assessment_responses", "assessment_results", "student_compass", "compass_releases", "profile_plans", "plan_overrides", "monthly_reports", "opportunities", "opportunity_flags", "parent_invites"];
+  const sha = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const invite = async (by: SupabaseClient, email: string) => {
+    const token = crypto.randomUUID() + crypto.randomUUID(); const { data: { user } } = await by.auth.getUser();
+    const r = await by.from("parent_invites").insert({ student_id: S13, email, token_hash: await sha(token), created_by: user!.id }).select("id").maybeSingle();
+    return { token, ...r };
+  };
+  const view = async (c: SupabaseClient, id = S13) => (await c.rpc("family_view", { target: id })).data;
+  beforeAll(async () => {
+    [student, c1, c2, parent, unlinked, admin] = await Promise.all(["s13-student", "rls-counsellor1", "rls-counsellor2", "s13-parent", "s13-parent-other", "s13-admin"].map(as));
+    await c1.from("parent_links").delete().eq("student_id", S13);
+    await c1.from("parent_invites").update({ revoked_at: new Date().toISOString() }).eq("student_id", S13).is("used_at", null);
+  });
+
+  it("only the student's own counsellor can invite, and a parent can't link themselves", async () => {
+    expect((await invite(c2, "s13-parent@epicenter-test.dev")).error).not.toBeNull();
+    expect((await invite(student, "s13-parent@epicenter-test.dev")).error).not.toBeNull();
+    expect((await parent.from("parent_links").insert({ parent_id: PARENT, student_id: S13 })).error).not.toBeNull();
+    expect((await parent.from("parent_consents").insert({ parent_id: PARENT, student_id: S13, version: V })).error).not.toBeNull();
+    expect((await parent.rpc("give_parent_consent", { student: S13, consent_version: V })).error).not.toBeNull();
+  });
+  it("an invite works once, for the invited email, and not when cancelled or guessed", async () => {
+    const a = await invite(c1, "s13-parent@epicenter-test.dev"); expect(a.error).toBeNull();
+    expect((await unlinked.rpc("accept_parent_invite", { token: a.token })).error).not.toBeNull();
+    expect((await student.rpc("accept_parent_invite", { token: a.token })).error).not.toBeNull();
+    expect((await parent.rpc("accept_parent_invite", { token: "guess" })).error).not.toBeNull();
+    await c1.from("parent_invites").update({ revoked_at: new Date().toISOString() }).eq("id", a.data!.id);
+    expect((await parent.rpc("accept_parent_invite", { token: a.token })).error).not.toBeNull();
+    const b = await invite(c1, "s13-parent@epicenter-test.dev");
+    expect((await parent.rpc("accept_parent_invite", { token: b.token })).error).toBeNull();
+    expect((await parent.rpc("accept_parent_invite", { token: b.token })).error).not.toBeNull();
+    expect((await c1.from("parent_invites").update({ used_at: null }).eq("id", b.data!.id)).error).not.toBeNull();
+  });
+  it("at most two parents, counting open invites", async () => {
+    const a = await invite(c1, "second@epicenter-test.dev"); expect(a.error).toBeNull();
+    expect((await invite(c1, "third@epicenter-test.dev")).error?.message).toContain("two parents");
+    await c1.from("parent_invites").update({ revoked_at: new Date().toISOString() }).eq("id", a.data!.id);
+  });
+  it("before consent a linked parent sees nothing of the student", async () => {
+    await parent.rpc("withdraw_parent_consent", { student: S13 });
+    expect(await view(parent)).toBeNull();
+  });
+  it("after consent they see the permitted view, and consent is recorded with its version", async () => {
+    expect((await parent.rpc("give_parent_consent", { student: S13, consent_version: "old" })).error).not.toBeNull();
+    expect((await parent.rpc("give_parent_consent", { student: S13, consent_version: V })).error).toBeNull();
+    const { data } = await parent.from("parent_consents").select("parent_id, student_id, version, agreed_at").is("withdrawn_at", null);
+    expect(data![0]).toMatchObject({ parent_id: PARENT, student_id: S13, version: V });
+    expect(Object.keys(await view(parent)).sort()).toEqual(["compass", "deadlines", "documents", "meetings", "notes", "plan", "reports", "shortlist", "student"]);
+  });
+  it("even with consent, no student table is readable directly", async () => { for (const t of TABLES) expect(await rows(parent.from(t).select("*")), t).toEqual([]); expect(await rows(parent.from("users").select("id").neq("id", PARENT))).toEqual([]); });
+  it("sees family notes only: never private, never shared-only, never the raw text", async () => {
+    const ids: string[] = [];
+    for (const v of ["private", "shared", "family"]) ids.push((await c1.from("notes").insert({ student_id: S13, visibility: v, type: "meeting", final_text: `PARENTTEST-${v}`, raw_text: `RAWTEXT-${v}` }).select("id").single()).data!.id);
+    try {
+      const json = JSON.stringify(await view(parent));
+      expect(json).toContain("PARENTTEST-family");
+      for (const no of ["PARENTTEST-private", "PARENTTEST-shared", "RAWTEXT"]) expect(json).not.toContain(no);
+      const mine = await rows(student.from("notes").select("final_text").like("final_text", "PARENTTEST%"));
+      expect((mine as { final_text: string }[]).map((n) => n.final_text).sort()).toEqual(["PARENTTEST-family", "PARENTTEST-shared"]);
+    } finally { await c1.from("notes").delete().in("id", ids); }
+  });
+  it("a student update can't be forced to family or private by the student", async () => { for (const v of ["family", "private"]) expect((await student.from("notes").insert({ student_id: S13, author_id: S13, visibility: v, type: "student_update", final_text: "x" })).error).not.toBeNull(); });
+  it("unshared documents are hidden; only the student can share; unsharing works", async () => {
+    const path = `${S13}/parent-test-essay.pdf`;
+    const { data: d } = await student.from("documents").insert({ owner_id: S13, storage_path: path }).select("id").single();
+    try {
+      expect(JSON.stringify(await view(parent))).not.toContain("parent-test-essay");
+      expect((await c1.from("documents").update({ family_shared: true }).eq("id", d!.id)).error).not.toBeNull();
+      await student.from("documents").update({ family_shared: true }).eq("id", d!.id);
+      expect(JSON.stringify(await view(parent))).toContain("parent-test-essay");
+      await student.from("documents").update({ family_shared: false }).eq("id", d!.id);
+      expect(JSON.stringify(await view(parent))).not.toContain("parent-test-essay");
+      // A row pointing at another student's file must open nothing.
+      const { data: f } = await student.from("documents").insert({ owner_id: S13, storage_path: `${OTHER}/theirs.pdf`, family_shared: true }).select("id").single();
+      expect(JSON.stringify(await view(parent))).not.toContain("theirs.pdf");
+      expect((await parent.rpc("family_can_read_document", { path: `${OTHER}/theirs.pdf` })).data).toBe(false);
+      await student.from("documents").delete().eq("id", f!.id);
+    } finally { await student.from("documents").delete().eq("id", d!.id); }
+  });
+  it("never sees Compass details, even through plan reasons", async () => {
+    await c1.from("compass_releases").update({ family_released: false }).eq("student_id", S13);
+    await student.from("profile_plans").upsert({ student_id: S13, context_hash: "t2", content: { stage: {}, gaps: [], items: [{ key: "act:x", title: "Visible item", horizon: "now", date: null, dateKind: "suggested", hours: 1, vertical: "academic", reasons: ["Explores Psychology, a bridge field in your Compass", "Counts towards CAS"], why: "Because your Compass says so" }] } });
+    const v = await view(parent); expect(v.plan).toHaveLength(1); expect(JSON.stringify(v)).not.toMatch(/compass says|bridge field/i); expect(v.compass).toBeNull();
+  });
+  it("draft reports are hidden, released ones appear and notify the parent", async () => {
+    const month = "2020-03-01";
+    await c1.from("monthly_reports").upsert({ student_id: S13, month, facts: {}, body: "PARENTREPORT", status: "draft" }, { onConflict: "student_id,month" });
+    expect(JSON.stringify(await view(parent))).not.toContain("PARENTREPORT");
+    const before = (await rows(parent.from("notifications").select("id").eq("type", "parent_report"))).length;
+    await c1.from("monthly_reports").update({ status: "released" }).eq("student_id", S13).eq("month", month);
+    expect(JSON.stringify(await view(parent))).toContain("PARENTREPORT");
+    expect((await rows(parent.from("notifications").select("id").eq("type", "parent_report"))).length).toBe(before + 1);
+    await c1.from("monthly_reports").update({ status: "draft" }).eq("student_id", S13).eq("month", month);
+  });
+  it("sees only their own child; unlinked parents, counsellors, other students and the admin get nothing from the view", async () => {
+    expect(await view(parent, OTHER)).toBeNull();
+    for (const c of [unlinked, c2, admin]) expect(await view(c)).toBeNull();
+    expect(await view(student, OTHER)).toBeNull();
+  });
+  it("is read-only", async () => {
+    expect(await rows(parent.from("tasks").update({ title: "x" }).eq("student_id", S13).select())).toEqual([]);
+    for (const [t, row] of [["notes", { student_id: S13, visibility: "family", type: "meeting", final_text: "x" }], ["tasks", { student_id: S13, title: "x" }], ["shortlist_entries", { student_id: S13, university_name: "x", suggested_by: "student" }], ["student_profiles", { user_id: PARENT }], ["assessment_attempts", { student_id: PARENT, assessment_id: "story-v1" }]] as const)
+      expect((await parent.from(t).insert(row as never)).error, t).not.toBeNull();
+  });
+  it("the student's preview is the same data the parent gets", async () => expect(await view(student)).toEqual(await view(parent)));
+  it("withdrawing consent, or removing the link, closes it at once", async () => {
+    await parent.rpc("withdraw_parent_consent", { student: S13 }); expect(await view(parent)).toBeNull();
+    await parent.rpc("give_parent_consent", { student: S13, consent_version: V }); expect(await view(parent)).not.toBeNull();
+    await c1.from("parent_links").delete().eq("parent_id", PARENT).eq("student_id", S13); expect(await view(parent)).toBeNull();
+  });
+});

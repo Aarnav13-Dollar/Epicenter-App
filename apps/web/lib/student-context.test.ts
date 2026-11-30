@@ -12,7 +12,7 @@ const leaky = {
   from: (t: string) => {
     const r = { data: t === "notes" ? notes : t.startsWith("student_") || t === "compass_releases" ? null : [], error: null };
     const q: Record<string, unknown> = { then: (ok: (v: unknown) => void) => ok(r), maybeSingle: async () => r };
-    for (const m of ["select", "eq", "order", "limit"]) q[m] = () => q;
+    for (const m of ["select", "eq", "in", "order", "limit"]) q[m] = () => q;
     return q;
   },
 } as never;

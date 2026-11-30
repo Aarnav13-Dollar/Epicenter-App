@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, Lock, Sparkles } from "lucide-react";
+import { Eye, Lock, Sparkles, Users } from "lucide-react";
 import { AiBadge, Button, Card, cn } from "@epicenter/ui";
 import {
   createNote,
@@ -19,7 +19,7 @@ const initialClean: CleanUpState = {};
 
 export function NoteComposer({ studentId }: { studentId: string }) {
   const [text, setText] = useState("");
-  const [visibility, setVisibility] = useState<"shared" | "private">("shared");
+  const [visibility, setVisibility] = useState<"shared" | "private" | "family">("shared");
   // Draft-then-approve state: `aiCleaned` marks the current text as an AI draft;
   // `rawOriginal` preserves what the counsellor typed (audit trail per §1.1).
   const [aiCleaned, setAiCleaned] = useState(false);
@@ -188,6 +188,7 @@ export function NoteComposer({ studentId }: { studentId: string }) {
             {(
               [
                 { value: "shared", label: "Shared", Icon: Eye },
+                { value: "family", label: "Family", Icon: Users },
                 { value: "private", label: "Counsellor only", Icon: Lock },
               ] as const
             ).map(({ value, label, Icon }) => (

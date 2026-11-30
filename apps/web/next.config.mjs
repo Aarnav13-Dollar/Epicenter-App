@@ -3,6 +3,8 @@ import { withSentryConfig } from "@sentry/nextjs";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // The demo runs from `pnpm dev`; the dev badge covers the sidebar and matches "Next" in tests.
+  devIndicators: false,
   // Transpile shared workspace packages.
   transpilePackages: ["@epicenter/ui"],
 };

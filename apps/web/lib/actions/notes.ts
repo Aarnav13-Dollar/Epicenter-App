@@ -87,7 +87,7 @@ export async function createNote(
 
   if (!studentId) return { error: "Missing student." };
   if (!text) return { error: "Write something before saving." };
-  if (visibility !== "shared" && visibility !== "private") {
+  if (!["shared", "private", "family"].includes(visibility)) {
     return { error: "Invalid visibility." };
   }
 

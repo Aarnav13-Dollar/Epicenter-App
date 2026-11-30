@@ -7,6 +7,7 @@ type Note = {
   type: string;
   final_text: string | null;
   ai_cleaned: boolean;
+  visibility: string;
   created_at: string;
 };
 
@@ -24,7 +25,7 @@ export default async function StudentNotesPage() {
   // fetched here (the #1 boundary).
   const { data } = await supabase
     .from("notes")
-    .select("id, type, final_text, ai_cleaned, created_at")
+    .select("id, type, final_text, ai_cleaned, visibility, created_at")
     .order("created_at", { ascending: false });
 
   const notes = (data as Note[]) ?? [];
@@ -57,6 +58,9 @@ export default async function StudentNotesPage() {
                   {n.type === "student_update" ? "Your update" : "Meeting"}
                 </span>
                 {n.ai_cleaned ? <AiBadge /> : null}
+                {n.visibility === "family" ? (
+                  <span className="text-xs text-ink-secondary">Your family can see this too</span>
+                ) : null}
               </div>
               <p className="whitespace-pre-wrap text-sm text-ink">
                 {n.final_text}

@@ -54,7 +54,7 @@ async function assembleContext(
     intendedMajor: (profile.data?.intended_major as string | null) ?? null,
     recentNotes: (
       (notes.data as
-        | { visibility: "shared" | "private"; final_text: string | null }[]
+        | { visibility: "shared" | "private" | "family"; final_text: string | null }[]
         | null) ?? []
     )
       .filter((n) => n.final_text)

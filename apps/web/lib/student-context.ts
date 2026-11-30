@@ -30,15 +30,18 @@ export interface StudentContextBundle {
 
 export interface CompassSignals { version: number; fields: string[]; summary: string[] }
 
+/** Allow-list, so an unknown level is private by default. */
+export const STUDENT_VISIBLE = ["shared", "family"];
+
 export function filterNotesForAudience<T extends { visibility: string }>(notes: T[], audience: ContextAudience): T[] {
-  return audience === "counsellor" ? notes : notes.filter((n) => n.visibility === "shared");
+  return audience === "counsellor" ? notes : notes.filter((n) => STUDENT_VISIBLE.includes(n.visibility));
 }
 
 export async function buildStudentContext(
   supabase: SupabaseClient, studentId: string, audience: ContextAudience,
 ): Promise<StudentContextBundle> {
   let notesQuery = supabase.from("notes").select("id, visibility, type, final_text").eq("student_id", studentId).order("id");
-  if (audience === "student") notesQuery = notesQuery.eq("visibility", "shared");
+  if (audience === "student") notesQuery = notesQuery.in("visibility", STUDENT_VISIBLE);
   const compassQuery = audience === "counsellor"
     ? supabase.from("student_compass").select("version, content:counsellor_content")
     : supabase.from("compass_releases").select("version, content");
@@ -93,7 +96,7 @@ export function ibPredicted(scores: Record<string, string | number> | null | und
 }
 
 export function describeBasis(b: StudentContextBundle, notesRead: boolean): string {
-  const shared = b.notes.filter((n) => n.visibility === "shared").length;
+  const shared = b.notes.filter((n) => STUDENT_VISIBLE.includes(n.visibility)).length;
   const priv = b.notes.length - shared;
   const s = (n: number, w: string) => `${n} ${w} ${n === 1 ? "note" : "notes"}`;
   const parts = [b.audience === "student" ? "your profile" : "student profile"];

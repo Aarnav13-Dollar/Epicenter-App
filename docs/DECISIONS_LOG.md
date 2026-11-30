@@ -123,3 +123,17 @@
 - A student's entry is recalculated daily and when anything behind it changes. AI wording runs only on "Refresh the plan", to protect the quota, and is discarded if it adds a number.
 - `student_profiles.grade` now allows 9 to 12.
 - Monthly refresh and reports are on demand. There is no scheduler.
+
+### 4. Parent dashboard
+- **A parent has no policy on any student table.** Everything comes from `family_view()`, which checks role, link and current consent and returns only the permitted fields. Raw note text, AI wording, Compass details and meeting titles never leave the database for a parent. The student's preview calls the same function.
+- Leaks found in review and closed before any screen used it (0031): a document row pointing at another student's file, and plan reasons that mention the Compass.
+- **Verification of parenthood is the counsellor's invite** for the pilot, sent by the counsellor to an address the school holds. LMS-based verification is a later step and should come before wider use.
+- Invites: 32 random bytes, only the hash stored, shown once, 14 days, one use, tied to the email. The page names no child. Sign-up with a token for a different email fails, and a role in the metadata is ignored.
+- **Consent** is stored with parent, child, text version and time. A new text version needs a new agreement. Withdrawing closes access at once. Before consent a parent sees only the child's first name, so they know whom they are consenting for.
+- The consent text states the paid-tier policy. **It is not true of today's key.** See the launch blocker above. A lawyer has not reviewed it.
+- Notes gain `family`. Existing notes are untouched. Student-facing reads now use an allow-list, so an unknown level is private.
+- Only the student can share or unshare a document. A counsellor cannot.
+- The Compass summary for parents is off by default. Turning it on shows only the released opening lines.
+- Task titles reach parents as deadlines. Counsellors should keep sensitive wording out of titles.
+- Notifications are in-app. Deadline notices are created when the parent opens the page. **Follow-ups:** monthly email digest, LMS verification.
+- `student_profiles` inserts are now restricted to students and the school admin: any account could previously create one for itself.

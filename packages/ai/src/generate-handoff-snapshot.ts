@@ -13,7 +13,7 @@ export interface HandoffContext {
   studentName: string;
   grade: number | null;
   intendedMajor: string | null;
-  recentNotes: { visibility: "shared" | "private"; text: string }[];
+  recentNotes: { visibility: "shared" | "private" | "family"; text: string }[];
   tasks: { title: string; status: string; due: string | null }[];
   shortlist: { university: string; category: string | null; status: string }[];
   applications: { university: string; status: string }[];

@@ -14,6 +14,7 @@ import {
   Puzzle,
   Route,
   User,
+  Users,
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
@@ -40,6 +41,7 @@ const NAV: NavItem[] = [
   { label: "Alumni Network", href: "/student/alumni", icon: UsersRound, tour: "alumni" },
   { label: "My Application", href: "/student/application", icon: ClipboardList, tour: "application" },
   { label: "My Calendar", href: "/student/calendar", icon: Calendar, tour: "calendar" },
+  { label: "Family", href: "/student/family", icon: Users, tour: "family" },
   { label: "My Profile", href: "/student/profile", icon: User, tour: "profile" },
 ];
 
