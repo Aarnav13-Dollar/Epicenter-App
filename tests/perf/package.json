@@ -1,0 +1,1 @@
+{ "name": "@epicenter/perf", "version": "0.0.0", "private": true, "type": "module", "description": "Performance measurement, demo warm-up and soak scripts" }
