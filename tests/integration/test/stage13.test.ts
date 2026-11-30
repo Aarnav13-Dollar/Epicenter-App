@@ -81,3 +81,64 @@ suite("Stage 13: the Epicenter admin reads no student data", () => {
     }
   });
 });
+
+suite("Stage 13 item 2: opportunities", () => {
+  let admin: SupabaseClient, student: SupabaseClient, c1: SupabaseClient, parent: SupabaseClient;
+  const SCHOOL = "5c000000-0000-0000-0000-000000000001";
+  const base = { organiser: "RLS test", type: "competition", subjects: ["economics"], vertical: "academic", effort_hours: 5, registration_url: "https://example.org/a", source_url: "https://example.org/a" };
+  const ensure = async (c: SupabaseClient, row: Record<string, unknown>) => {
+    const { data } = await c.from("opportunities").select("id").eq("title", row.title as string).maybeSingle();
+    const r = data ? await c.from("opportunities").update(row).eq("id", data.id).select("id").single() : await c.from("opportunities").insert({ ...base, ...row }).select("id").single();
+    if (r.error) throw new Error(r.error.message);
+    return r.data.id as string;
+  };
+  beforeAll(async () => { [admin, student, c1, parent] = await Promise.all(["s13-admin", "s13-student", "rls-counsellor1", "s13-parent-other"].map(as)); });
+
+  it("nothing reaches a student or counsellor until it is approved", async () => {
+    const id = await ensure(admin, { title: "RLS pending global", status: "pending", scope: "global" });
+    for (const c of [student, c1, parent]) expect(await rows(c.from("opportunities").select("id").eq("id", id))).toEqual([]);
+    await admin.from("opportunities").update({ status: "approved" }).eq("id", id);
+    expect(await rows(student.from("opportunities").select("id").eq("id", id))).toHaveLength(1);
+    const { data } = await admin.from("opportunities").select("verified_at, verified_by").eq("id", id).single();
+    expect(data!.verified_at).not.toBeNull(); expect(data!.verified_by).toBe("13000000-0000-0000-0000-000000000004");
+    await admin.from("opportunities").update({ status: "rejected" }).eq("id", id);
+    expect(await rows(student.from("opportunities").select("id").eq("id", id))).toEqual([]);
+  });
+  it("a school entry belongs to the school: the admin can't see it, and approval is the school's", async () => {
+    const id = await ensure(c1, { title: "RLS school entry", status: "pending", scope: "school", school_id: SCHOOL });
+    expect(await rows(admin.from("opportunities").select("id").eq("id", id))).toEqual([]);
+    expect(await rows(student.from("opportunities").select("id").eq("id", id))).toEqual([]);
+    await c1.from("opportunities").update({ status: "approved" }).eq("id", id);
+    expect(await rows(student.from("opportunities").select("id").eq("id", id))).toHaveLength(1);
+    await c1.from("opportunities").update({ status: "rejected" }).eq("id", id);
+  });
+  it("hiding a global entry removes it for that school's students only through RLS", async () => {
+    const { data } = await student.from("opportunities").select("id").eq("scope", "global").limit(1).single();
+    await c1.from("opportunity_hides").upsert({ opportunity_id: data!.id, school_id: SCHOOL });
+    expect(await rows(student.from("opportunities").select("id").eq("id", data!.id))).toEqual([]);
+    await c1.from("opportunity_hides").delete().eq("opportunity_id", data!.id);
+    expect(await rows(student.from("opportunities").select("id").eq("id", data!.id))).toHaveLength(1);
+  });
+  it("students and parents can't add, edit, hide or flag; counsellors can't touch the global list", async () => {
+    const { data } = await student.from("opportunities").select("id").eq("scope", "global").limit(1).single();
+    for (const c of [student, parent]) {
+      expect((await c.from("opportunities").insert({ ...base, title: "x injected", scope: "global" })).error).not.toBeNull();
+      expect((await c.from("opportunity_hides").insert({ opportunity_id: data!.id, school_id: SCHOOL })).error).not.toBeNull();
+      expect((await c.from("opportunity_flags").insert({ opportunity_id: data!.id, reason: "other" })).error).not.toBeNull();
+    }
+    expect((await c1.from("opportunities").insert({ ...base, title: "x injected", scope: "global" })).error).not.toBeNull();
+    expect(await rows(c1.from("opportunities").update({ title: "hacked" }).eq("id", data!.id).select())).toEqual([]);
+  });
+  it("a passed deadline rolls to next cycle and the sweep does not count as verification", async () => {
+    const id = await ensure(admin, { title: "RLS expiring", status: "approved", scope: "global", recurring: true, deadline: "2026-01-02" });
+    const before = (await admin.from("opportunities").select("verified_at").eq("id", id).single()).data!.verified_at;
+    await student.rpc("expire_opportunities");
+    const { data } = await admin.from("opportunities").select("deadline, last_deadline, status, verified_at").eq("id", id).single();
+    expect(data).toEqual({ deadline: null, last_deadline: "2026-01-02", status: "approved", verified_at: before });
+    await admin.from("opportunities").update({ status: "rejected" }).eq("id", id);
+  });
+  it("nobody can move themselves to another school", async () => {
+    const { data: { user } } = await c1.auth.getUser();
+    expect((await c1.from("users").update({ school_id: null }).eq("id", user!.id)).error).not.toBeNull();
+  });
+});

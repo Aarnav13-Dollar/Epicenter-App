@@ -66,3 +66,5 @@ export {
   type CompassFacts, type CompassInput, type Scores, type Evidence,
 } from "./compass";
 export { generateCompass, plainCompass, isGroundedClaim, type Claim, type CompassContent } from "./generate-compass";
+export * from "./opportunity-types";
+export { discoverOpportunities, discoveryPrompt, parseCandidates, DISCOVERY_INPUT, type Candidate, type DiscoveryInput } from "./discover-opportunities";

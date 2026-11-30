@@ -1,0 +1,4929 @@
+[
+ {
+  "subject": "economics",
+  "title": "Global Essay Prize",
+  "organiser": "John Locke Institute",
+  "type": "essay_contest",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 30,
+  "dl": "E:2026-05-31",
+  "url": "https://www.johnlockeinstitute.com/essay-competition",
+  "ev": [
+   "Submission deadline: 31 May, 2026",
+   "open to students from any country"
+  ],
+  "value": "A long-form argument in your subject, judged by academics. Widely entered, so the essay itself matters more than taking part.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Entry is free. Late entry and the in-person prize events cost money.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "political_science_sociology",
+   "psychology"
+  ],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Open to students from any country, under 19.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "International Economics Olympiad",
+  "organiser": "IEO",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "?",
+  "hours": 60,
+  "dl": "U",
+  "url": "https://ieo-official.org/",
+  "ev": [
+   "International Economics Olympiad"
+  ],
+  "value": "The main international competition in economics for school students.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Entry is through a national team. Check who runs India's selection this year.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Immerse Essay Competition",
+  "organiser": "Immerse Education",
+  "type": "essay_contest",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 12,
+  "dl": "E:2026-10-25",
+  "url": "https://www.immerse.education/about/programmes/immerse-essay-competition",
+  "ev": [
+   "October 25, 2026 Competition closes",
+   "13-18 year old students worldwide"
+  ],
+  "value": "Good practice at a short academic essay. Modest admissions weight.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enter. The prizes are discounts or scholarships for Immerse's paid summer programmes.",
+  "p2p": true,
+  "format": "online",
+  "subjects": [
+   "business",
+   "psychology",
+   "engineering",
+   "biology_medicine",
+   "computer_science"
+  ],
+  "ib": [],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "International Mathematical Modeling Challenge (IM²C)",
+  "organiser": "IM²C",
+  "type": "competition",
+  "vertical": "co_curricular",
+  "india": "?",
+  "hours": 25,
+  "dl": "U",
+  "url": "https://immchallenge.org/",
+  "ev": [
+   "2027 IM²C Starts February 1",
+   "54 countries"
+  ],
+  "value": "Five days of using mathematics on a real problem, as a team. Strong for quantitative economics.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "engineering",
+   "computer_science"
+  ],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Teams enter through a country or region. Check India's route.",
+  "event": "2027-02-01"
+ },
+ {
+  "subject": "economics",
+  "title": "High School Mathematical Contest in Modeling (HiMCM)",
+  "organiser": "COMAP",
+  "type": "competition",
+  "vertical": "co_curricular",
+  "india": "?",
+  "hours": 30,
+  "dl": "E:2026-11-17",
+  "url": "https://www.contest.comap.com/highschool/contests/himcm/index.html",
+  "ev": [
+   "November 4-17, 2026"
+  ],
+  "value": "A two-week team modelling paper that reads like real applied economics.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Team registration fee: see the site.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "engineering",
+   "ai_engineering"
+  ],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "National High School Journal of Science: original research",
+  "organiser": "NHSJS",
+  "type": "publication",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "R",
+  "url": "https://nhsjs.com/submit-your-work/submit-original-research/",
+  "ev": [
+   "Submit"
+  ],
+  "value": "Peer review by students and scientists. A strong IA or EE can become a submission.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Check the current submission fee before you submit.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "psychology",
+   "biology_medicine",
+   "computer_science",
+   "engineering",
+   "ai_engineering"
+  ],
+  "ib": [
+   "EE",
+   "IA"
+  ],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "The Economy 2.0",
+  "organiser": "CORE Econ",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "R",
+  "url": "https://books.core-econ.org/the-economy/index.html",
+  "ev": [
+   "The Economy 2.0"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Doing Economics",
+  "organiser": "CORE Econ",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 30,
+  "dl": "R",
+  "url": "https://books.core-econ.org/doing-economics/index.html",
+  "ev": [
+   "Doing Economics"
+  ],
+  "value": "Hands-on data projects. A direct route from your IA to a data-based EE.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA",
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Principles of Microeconomics",
+  "organiser": "Marginal Revolution University",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 25,
+  "dl": "R",
+  "url": "https://learn.mru.org/courses/principles-of-microeconomics",
+  "ev": [
+   "Principles of Microeconomics"
+  ],
+  "value": "Builds the theory behind HL microeconomics.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Principles of Macroeconomics",
+  "organiser": "Marginal Revolution University",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 25,
+  "dl": "R",
+  "url": "https://learn.mru.org/courses/principles-of-macroeconomics",
+  "ev": [
+   "Principles of Macroeconomics"
+  ],
+  "value": "Builds the theory behind HL macroeconomics.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Development Economics",
+  "organiser": "Marginal Revolution University",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 20,
+  "dl": "R",
+  "url": "https://learn.mru.org/courses/development-economics",
+  "ev": [
+   "Development Economics"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "political_science_sociology"
+  ],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Principles of Microeconomics (14.01)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/14-01-principles-of-microeconomics-fall-2023/",
+  "ev": [
+   "Principles of Microeconomics"
+  ],
+  "value": "University-level micro, useful evidence of readiness for a quantitative course.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Principles of Macroeconomics (14.02)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/",
+  "ev": [
+   "Principles of Macroeconomics"
+  ],
+  "value": "University-level macro.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "The Challenge of World Poverty (14.73)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/14-73-the-challenge-of-world-poverty-spring-2011/",
+  "ev": [
+   "The Challenge of World Poverty"
+  ],
+  "value": "How economists test what works against poverty.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "political_science_sociology"
+  ],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Econometrics (14.32)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/14-32-econometrics-spring-2007/",
+  "ev": [
+   "Econometrics"
+  ],
+  "value": "For strong HL mathematicians only. Opens up data-based research.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Game Theory",
+  "organiser": "Stanford and UBC (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 20,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/game-theory-1",
+  "ev": [
+   "Game Theory"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "computer_science",
+   "political_science_sociology"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Game Theory II: Advanced Applications",
+  "organiser": "Stanford and UBC (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 20,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/game-theory-2",
+  "ev": [
+   "Game Theory II"
+  ],
+  "value": "Auctions and mechanism design, beyond the first course.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Game Theory (ECON 159)",
+  "organiser": "Open Yale Courses",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 35,
+  "dl": "R",
+  "url": "https://oyc.yale.edu/economics/econ-159",
+  "ev": [
+   "Game Theory"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Behavioral Finance: Understand Markets and Financial Risk",
+  "organiser": "Yale (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 30,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/financial-markets-global",
+  "ev": [
+   "Behavioral Finance"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "business",
+   "psychology"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "economics",
+  "title": "Economics of Money and Banking",
+  "organiser": "Columbia (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/money-banking",
+  "ev": [
+   "Money and Banking"
+  ],
+  "value": "Goes well beyond the syllabus on monetary policy.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "Diamond Challenge",
+  "organiser": "University of Delaware Horn Entrepreneurship",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 25,
+  "dl": "2027-01-14",
+  "url": "https://diamondchallenge.org/competition/",
+  "ev": [
+   "January 14 | Submission Deadline",
+   "Any Country",
+   "aged 14-18"
+  ],
+  "value": "Turn an idea into a business or social venture concept and have it judged.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Open to teams in any country. Teams of 2 to 4, aged 14 to 18, with an adult adviser.",
+  "event": "2027-04-29"
+ },
+ {
+  "subject": "business",
+  "title": "Blue Ocean Student Entrepreneur Competition",
+  "organiser": "Blue Ocean Competition",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 15,
+  "dl": "2027-02-21",
+  "url": "https://blueoceancompetition.org/",
+  "ev": [
+   "February 21, 2027"
+  ],
+  "value": "A virtual pitch using a recognised strategy framework.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "The FAQ says it is open to high school students around the world, aged 14 to 18.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "National Financial Literacy Assessment Test (NFLAT)",
+  "organiser": "NCFE, India",
+  "type": "competition",
+  "vertical": "academic",
+  "india": "y",
+  "hours": 12,
+  "dl": "E:2026-05-31",
+  "url": "https://ncfe.org.in/nflat/",
+  "ev": [
+   "31 st May 2026",
+   "NFLAT Senior"
+  ],
+  "value": "A national test of financial knowledge for Indian students.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Indian national test.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "GENIUS Olympiad: Business",
+  "organiser": "Terra Science and Education",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "E:2026-03-07",
+  "url": "https://geniusolympiad.org/",
+  "ev": [
+   "March 7 at 9:00 AM",
+   "grades 8–12 worldwide"
+  ],
+  "value": "International project competition with a selective finalist round in the US.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "US$75 application fee per project, plus travel if selected.",
+  "p2p": false,
+  "format": "hybrid",
+  "subjects": [
+   "engineering",
+   "biology_medicine"
+  ],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Open to grades 8 to 12 worldwide.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "JA Asia Pacific programmes",
+  "organiser": "Junior Achievement",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 20,
+  "dl": "U",
+  "url": "https://www.jaasiapacific.org/",
+  "ev": [
+   "India"
+  ],
+  "value": "Enterprise and financial literacy challenges run through local members.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "India is a listed member location.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "World Series of Innovation",
+  "organiser": "NFTE",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "?",
+  "hours": 10,
+  "dl": "U",
+  "url": "https://nfte.com/",
+  "ev": [
+   "Network for Teaching Entrepreneurship"
+  ],
+  "value": "Short innovation challenges linked to real problems.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "DECA",
+  "organiser": "DECA Inc.",
+  "type": "competition",
+  "vertical": "co_curricular",
+  "india": "?",
+  "hours": 60,
+  "dl": "U",
+  "url": "https://www.deca.org/",
+  "ev": [
+   "DECA"
+  ],
+  "value": "Business role-play events. Useful only if your school runs a chapter.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Chapter membership and conference fees.",
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Needs a school chapter. Check availability in India.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "TKS (The Knowledge Society)",
+  "organiser": "TKS",
+  "type": "summer_school",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 200,
+  "dl": "U",
+  "url": "https://www.tks.world/",
+  "ev": [
+   "ages 13–17",
+   "$489/month"
+  ],
+  "value": "A long innovation programme. Admissions value comes from what you build, not from attending.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Virtual programme: $489 a month plus a $1,000 deposit, as listed.",
+  "p2p": true,
+  "format": "online",
+  "subjects": [
+   "ai_engineering"
+  ],
+  "ib": [],
+  "indiaNote": "The virtual cohort is global.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "Startup School",
+  "organiser": "Y Combinator",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 15,
+  "dl": "R",
+  "url": "https://www.startupschool.org/",
+  "ev": [
+   "Startup School"
+  ],
+  "value": "The standard free introduction to how startups work.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "Varsity: markets and finance",
+  "organiser": "Zerodha",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://zerodha.com/varsity/",
+  "ev": [
+   "Varsity"
+  ],
+  "value": "Indian markets explained from the ground up.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "economics"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "SEBI investor education",
+  "organiser": "SEBI, India",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 8,
+  "dl": "R",
+  "url": "https://investor.sebi.gov.in/",
+  "ev": [
+   "SEBI Investor"
+  ],
+  "value": "The regulator's own introduction to Indian markets.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "economics"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "Financial Theory (ECON 251)",
+  "organiser": "Open Yale Courses",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://oyc.yale.edu/economics/econ-251",
+  "ev": [
+   "Financial Theory"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "economics"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "New Enterprises (15.390)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 30,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/15-390-new-enterprises-spring-2013/",
+  "ev": [
+   "New Enterprises"
+  ],
+  "value": "How a venture is planned and tested.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "Finance Theory I (15.401)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/",
+  "ev": [
+   "Finance Theory I"
+  ],
+  "value": "For strong mathematicians considering finance.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "Introduction to Financial and Managerial Accounting (15.501)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 30,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/",
+  "ev": [
+   "Managerial Accounting"
+  ],
+  "value": "Reading real company accounts.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "Introduction to Marketing",
+  "organiser": "Wharton (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 11,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/wharton-marketing",
+  "ev": [
+   "Introduction to Marketing"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "Financial Accounting",
+  "organiser": "Wharton (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 14,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/wharton-accounting",
+  "ev": [
+   "Financial Accounting"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "Introduction to Operations Management",
+  "organiser": "Wharton (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 12,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/wharton-operations",
+  "ev": [
+   "Operations Management"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "Corporate Finance",
+  "organiser": "Wharton (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 12,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/wharton-finance",
+  "ev": [
+   "Corporate Finance"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "business",
+  "title": "Brand Management: Aligning Business, Brand and Behaviour",
+  "organiser": "London Business School (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 18,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/brand",
+  "ev": [
+   "Brand Management"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA",
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "Zonal Computing Olympiad (ZCO 2027)",
+  "organiser": "IARCS, Indian Computing Olympiad",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "y",
+  "hours": 60,
+  "dl": "2026-12-01",
+  "url": "https://www.iarcs.org.in/inoi/",
+  "ev": [
+   "Registration for ZCO-2027 is open till 1 December, 2026",
+   "12 December, 2026"
+  ],
+  "value": "India's route to the International Olympiad in Informatics. One of the strongest signals for computer science.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Any student in school up to class 12 in India.",
+  "event": "2026-12-12"
+ },
+ {
+  "subject": "computer_science",
+  "title": "Bebras India Computational Thinking Challenge",
+  "organiser": "Bebras India",
+  "type": "competition",
+  "vertical": "academic",
+  "india": "y",
+  "hours": 3,
+  "dl": "2026-11-30",
+  "url": "https://www.bebras.in/",
+  "ev": [
+   "Registrations will close on 30 November 2026",
+   "age groups 8-18"
+  ],
+  "value": "A light, friendly first competition in computational thinking.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Runs across India, free.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "American Computer Science League",
+  "organiser": "ACSL",
+  "type": "competition",
+  "vertical": "academic",
+  "india": "y",
+  "hours": 20,
+  "dl": "2027-01-10",
+  "url": "https://www.acsl.org/",
+  "ev": [
+   "Contest #1 is underway and must be started by January 10, 2027",
+   "21 countries"
+  ],
+  "value": "Four contests across the year, entered as a school team.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "School team registration fee: see the site.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Students from 21 countries took part last year. Needs a school adviser.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "USA Computing Olympiad (USACO)",
+  "organiser": "USACO",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "?",
+  "hours": 60,
+  "dl": "U",
+  "url": "https://usaco.org/",
+  "ev": [
+   "USACO"
+  ],
+  "value": "Four divisions with public promotion criteria, so progress is easy to show.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online contests. Check the rules for students outside the US; the US team is not open to them.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "Canadian Computing Competition",
+  "organiser": "CEMC, University of Waterloo",
+  "type": "competition",
+  "vertical": "academic",
+  "india": "y",
+  "hours": 15,
+  "dl": "2027-02-11",
+  "url": "https://cemc.uwaterloo.ca/contests",
+  "ev": [
+   "Canadian Computing Competition",
+   "Thursday, February 11, 2027"
+  ],
+  "value": "A recognised contest, ordered and run through your school.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Entry fee paid by the school.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Dates are listed for outside North and South America.",
+  "event": "2027-02-18"
+ },
+ {
+  "subject": "computer_science",
+  "title": "Technovation Challenge",
+  "organiser": "Technovation",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 80,
+  "dl": "2027-03-11",
+  "url": "https://technovationchallenge.org/get-involved/",
+  "ev": [
+   "March 11th, 2027",
+   "free and open to all youth 8-18"
+  ],
+  "value": "Build an app or AI project for a community problem and pitch it.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "ai_engineering",
+   "business"
+  ],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Open to all youth aged 8 to 18.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "Advent of Code 2026",
+  "organiser": "Advent of Code",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 25,
+  "dl": "R",
+  "url": "https://adventofcode.com/",
+  "ev": [
+   "December 1st"
+  ],
+  "value": "Daily puzzles through December. Good for building fluency and a public repository.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": null,
+  "event": "2026-12-01"
+ },
+ {
+  "subject": "computer_science",
+  "title": "Hack Club",
+  "organiser": "Hack Club",
+  "type": "community_project",
+  "vertical": "extracurricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://hackclub.com/",
+  "ev": [
+   "Hack Club"
+  ],
+  "value": "Start or join a student coding club and ship real projects.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Global online community.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "First Contributions: open source",
+  "organiser": "First Contributions",
+  "type": "community_project",
+  "vertical": "community_impact",
+  "india": "y",
+  "hours": 4,
+  "dl": "R",
+  "url": "https://github.com/firstcontributions/first-contributions",
+  "ev": [
+   "beginners"
+  ],
+  "value": "A first accepted open-source contribution, which can lead to real ones.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "CyLab Security Academy (formerly picoCTF)",
+  "organiser": "Carnegie Mellon University",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 30,
+  "dl": "R",
+  "url": "https://picoctf.org/",
+  "ev": [
+   "CyLab Security Academy"
+  ],
+  "value": "Cybersecurity practice problems and competitions.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "CS50x: Introduction to Computer Science",
+  "organiser": "Harvard University",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 100,
+  "dl": "R",
+  "url": "https://cs50.harvard.edu/x/",
+  "ev": [
+   "CS50"
+  ],
+  "value": "Demanding and widely respected. The final project is the part to talk about.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "CS50P: Programming with Python",
+  "organiser": "Harvard University",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "R",
+  "url": "https://cs50.harvard.edu/python/",
+  "ev": [
+   "Programming with Python"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "CS50W: Web Programming with Python and JavaScript",
+  "organiser": "Harvard University",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 90,
+  "dl": "R",
+  "url": "https://cs50.harvard.edu/web/",
+  "ev": [
+   "Web Programming"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "CS50: Introduction to Cybersecurity",
+  "organiser": "Harvard University",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 30,
+  "dl": "R",
+  "url": "https://cs50.harvard.edu/cybersecurity/",
+  "ev": [
+   "Cybersecurity"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "CSES Problem Set",
+  "organiser": "CSES",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 80,
+  "dl": "R",
+  "url": "https://cses.fi/problemset/",
+  "ev": [
+   "Problem Set"
+  ],
+  "value": "The standard preparation for informatics olympiads.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "Project Euler",
+  "organiser": "Project Euler",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://projecteuler.net/",
+  "ev": [
+   "Project Euler"
+  ],
+  "value": "Where mathematics meets programming.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "engineering"
+  ],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "Python Programming MOOC 2026",
+  "organiser": "University of Helsinki",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 100,
+  "dl": "R",
+  "url": "https://programming-26.mooc.fi/",
+  "ev": [
+   "Python Programming MOOC"
+  ],
+  "value": "A full university first course in programming.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "Full Stack Open",
+  "organiser": "University of Helsinki",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 120,
+  "dl": "R",
+  "url": "https://fullstackopen.com/en/",
+  "ev": [
+   "Full stack open"
+  ],
+  "value": "Modern web development, ending in a real application.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "Nand to Tetris",
+  "organiser": "nand2tetris",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "R",
+  "url": "https://www.nand2tetris.org/",
+  "ev": [
+   "nand2tetris"
+  ],
+  "value": "Build a computer from logic gates up. Memorable to discuss at interview.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "engineering"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "computer_science",
+  "title": "Introduction to CS and Programming using Python (6.100L)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 70,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+  "ev": [
+   "Programming using Python"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "International Olympiad in Artificial Intelligence (IOAI 2027)",
+  "organiser": "IOAI",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "?",
+  "hours": 100,
+  "dl": "U",
+  "url": "https://ioai-official.org/",
+  "ev": [
+   "4th until 10th of July",
+   "Singapore"
+  ],
+  "value": "The main international AI olympiad, held in Singapore in July 2027.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Entry is through a national team. Check India's selection dates.",
+  "event": "2027-07-04"
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "International Artificial Intelligence Olympiad (IAIO 2027)",
+  "organiser": "IAIO",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "?",
+  "hours": 80,
+  "dl": "U",
+  "url": "https://iaio-official.org/",
+  "ev": [
+   "25 February to 2 March 2027"
+  ],
+  "value": "A second international AI olympiad, held in Vietnam.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Entry is through member countries. Check India's status.",
+  "event": "2027-02-25"
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "World Robot Olympiad India, season 2027",
+  "organiser": "WRO India",
+  "type": "competition",
+  "vertical": "co_curricular",
+  "india": "y",
+  "hours": 100,
+  "dl": "U",
+  "url": "https://wroindia.org/",
+  "ev": [
+   "15 January 2027"
+  ],
+  "value": "National robotics rounds that lead to the international final.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Team fee and kit costs.",
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [
+   "engineering",
+   "computer_science"
+  ],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Indian national season, launching 15 January 2027.",
+  "event": "2027-01-15"
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "World Artificial Intelligence Competition for Youth (WAICY 2026)",
+  "organiser": "WAICY",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "U",
+  "url": "https://www.waicy.org/",
+  "ev": [
+   "December 4th-6th, 2026"
+  ],
+  "value": "AI projects, art and language models, presented to judges.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "See the site for fees.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Held virtually, with an Asia section.",
+  "event": "2026-12-04"
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "RoboCupJunior 2027",
+  "organiser": "RoboCup Federation",
+  "type": "competition",
+  "vertical": "co_curricular",
+  "india": "?",
+  "hours": 120,
+  "dl": "U",
+  "url": "https://junior.robocup.org/",
+  "ev": [
+   "June 17 to 21, 2027"
+  ],
+  "value": "Team robotics: soccer, rescue and performance.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Regional fees, kit and travel.",
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [
+   "engineering",
+   "computer_science"
+  ],
+  "ib": [],
+  "indiaNote": "Entry is through a regional event.",
+  "event": "2027-06-17"
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "DrivenData competitions",
+  "organiser": "DrivenData",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "?",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://www.drivendata.org/competitions/",
+  "ev": [
+   "Competitions"
+  ],
+  "value": "Real data-science challenges for social good. Some have age limits.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Check each competition's eligibility and age rule.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "Hour of AI",
+  "organiser": "CodeAI (Code.org)",
+  "type": "community_project",
+  "vertical": "community_impact",
+  "india": "y",
+  "hours": 5,
+  "dl": "2026-12-11",
+  "url": "https://hourofai.org/en-US",
+  "ev": [
+   "December 7–11",
+   "any country"
+  ],
+  "value": "Run a free AI session for younger students during CS Education Week.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Learners from any country can take part.",
+  "event": "2026-12-07"
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "Inspirit AI Scholars",
+  "organiser": "Inspirit AI",
+  "type": "summer_school",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 25,
+  "dl": "U",
+  "url": "https://www.inspiritai.com/",
+  "ev": [
+   "Inspirit AI"
+  ],
+  "value": "Structured AI projects with mentors. Free courses cover much of the same ground.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Paid programme: see the site for current fees.",
+  "p2p": true,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "CS50AI: Introduction to AI with Python",
+  "organiser": "Harvard University",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 80,
+  "dl": "R",
+  "url": "https://cs50.harvard.edu/ai/",
+  "ev": [
+   "Artificial Intelligence"
+  ],
+  "value": "Implement search, learning and language models yourself.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "computer_science"
+  ],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "Practical Deep Learning for Coders",
+  "organiser": "fast.ai",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 70,
+  "dl": "R",
+  "url": "https://course.fast.ai/",
+  "ev": [
+   "Practical Deep Learning"
+  ],
+  "value": "Train useful models early, then learn why they work.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "Elements of AI",
+  "organiser": "University of Helsinki and MinnaLearn",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 25,
+  "dl": "R",
+  "url": "https://www.elementsofai.com/",
+  "ev": [
+   "artificial intelligence"
+  ],
+  "value": "The best non-technical starting point.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "Machine Learning Crash Course",
+  "organiser": "Google",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 15,
+  "dl": "R",
+  "url": "https://developers.google.com/machine-learning/crash-course",
+  "ev": [
+   "Machine Learning"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "computer_science"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "AI for Everyone",
+  "organiser": "DeepLearning.AI",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 7,
+  "dl": "R",
+  "url": "https://www.deeplearning.ai/courses/ai-for-everyone",
+  "ev": [
+   "AI for Everyone"
+  ],
+  "value": "What AI can and cannot do, without code.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to take; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "business"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "Machine Learning Specialization",
+  "organiser": "Stanford and DeepLearning.AI (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 90,
+  "dl": "R",
+  "url": "https://www.coursera.org/specializations/machine-learning-introduction",
+  "ev": [
+   "Machine Learning"
+  ],
+  "value": "The classic grounding in machine learning.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Coursera subscription, $49 a month as listed. Financial aid is available.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "LLM Course",
+  "organiser": "Hugging Face",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://huggingface.co/learn/llm-course/chapter1/1",
+  "ev": [
+   "Transformers"
+  ],
+  "value": "How language models work and how to fine-tune one.",
+  "grades": [
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "AI Agents Course",
+  "organiser": "Hugging Face",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 25,
+  "dl": "R",
+  "url": "https://huggingface.co/learn/agents-course/unit0/introduction",
+  "ev": [
+   "AI Agents Course"
+  ],
+  "value": "Build and evaluate an agent.",
+  "grades": [
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "Deep Reinforcement Learning Course",
+  "organiser": "Hugging Face",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 50,
+  "dl": "R",
+  "url": "https://huggingface.co/learn/deep-rl-course/unit0/introduction",
+  "ev": [
+   "Deep Reinforcement Learning"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "Dive into Deep Learning",
+  "organiser": "d2l.ai",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 100,
+  "dl": "R",
+  "url": "https://d2l.ai/",
+  "ev": [
+   "Dive into Deep Learning"
+  ],
+  "value": "A full open textbook with code, for strong mathematicians.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "Introduction to Deep Learning (6.S191)",
+  "organiser": "MIT",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 25,
+  "dl": "R",
+  "url": "https://introtodeeplearning.com/",
+  "ev": [
+   "Deep Learning"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "ai_engineering",
+  "title": "Ethics of AI",
+  "organiser": "University of Helsinki",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 20,
+  "dl": "R",
+  "url": "https://ethics-of-ai.mooc.fi/",
+  "ev": [
+   "Ethics of AI"
+  ],
+  "value": "The questions to raise in an interview or a TOK essay.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "political_science_sociology",
+   "psychology"
+  ],
+  "ib": [
+   "TOK"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "Zero Robotics High School Tournament 2027",
+  "organiser": "MIT",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 80,
+  "dl": "2026-12-16",
+  "url": "https://zerorobotics.mit.edu/tournaments/",
+  "ev": [
+   "Registration is open until Dec 16, 2026",
+   "high school students everywhere"
+  ],
+  "value": "Write code that runs on real free-flying robots.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "computer_science",
+   "ai_engineering"
+  ],
+  "ib": [],
+  "indiaNote": "High school students everywhere are invited.",
+  "event": "2027-03-15"
+ },
+ {
+  "subject": "engineering",
+  "title": "International Young Physicists' Tournament 2027",
+  "organiser": "IYPT",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "?",
+  "hours": 120,
+  "dl": "U",
+  "url": "https://iypt.org/",
+  "ev": [
+   "IYPT 2027"
+  ],
+  "value": "Months of open-ended experimental research, defended in debate. Superb for physics and engineering.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [
+   "IA",
+   "EE"
+  ],
+  "indiaNote": "Students enter through a national team. The pre-registration closing 15 December 2026 is for countries, not individuals.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "The Earth Prize 2027",
+  "organiser": "The Earth Foundation",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "2027-01-10",
+  "url": "https://www.theearthprize.org/competition",
+  "ev": [
+   "10th of January 2027",
+   "worldwide"
+  ],
+  "value": "Design a solution to an environmental problem, with mentoring and real prize money.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "business",
+   "biology_medicine"
+  ],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Open to teenagers aged 13 to 19 worldwide.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "Space Settlement Contest",
+  "organiser": "National Space Society",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "?",
+  "hours": 60,
+  "dl": "U",
+  "url": "https://nss.org/nss-space-settlement-contest/",
+  "ev": [
+   "Space Settlement Contest"
+  ],
+  "value": "A long design report on a space settlement, individually or as a team.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Check the current entry fee.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Check eligibility and this year's closing date on the site.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "Space Settlement Design Competitions",
+  "organiser": "Aerospace Education Competitions",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "?",
+  "hours": 50,
+  "dl": "U",
+  "url": "https://www.aerospaceeducationcompetitions.org/",
+  "ev": [
+   "Space Settlement Design Competitions"
+  ],
+  "value": "Industry-simulation design competition with regional rounds.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "STEM Racing (formerly F1 in Schools)",
+  "organiser": "STEM Racing",
+  "type": "competition",
+  "vertical": "co_curricular",
+  "india": "?",
+  "hours": 120,
+  "dl": "U",
+  "url": "https://www.stemracing.com/",
+  "ev": [
+   "70+ countries",
+   "6–21"
+  ],
+  "value": "Design, make, market and race a miniature car as a team.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Team, materials and travel costs.",
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [
+   "business"
+  ],
+  "ib": [],
+  "indiaNote": "Runs in more than 70 countries through national organisers. Check India's season.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "FIRST Tech Challenge",
+  "organiser": "FIRST",
+  "type": "competition",
+  "vertical": "co_curricular",
+  "india": "?",
+  "hours": 150,
+  "dl": "U",
+  "url": "https://www.firstinspires.org/programs/ftc/",
+  "ev": [
+   "Grades 7-12"
+  ],
+  "value": "A season of building and programming a robot as a team.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Registration and kit costs.",
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [
+   "ai_engineering",
+   "computer_science"
+  ],
+  "ib": [],
+  "indiaNote": "Runs through regional partners.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "FIRST Global Challenge",
+  "organiser": "FIRST Global",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "?",
+  "hours": 150,
+  "dl": "U",
+  "url": "https://first.global/fgc/",
+  "ev": [
+   "190+ countries"
+  ],
+  "value": "One national team per country at an annual robotics event.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "One team represents each country. Check how India selects.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "NASA Space Apps Challenge",
+  "organiser": "NASA",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 20,
+  "dl": "E:2026-11-14",
+  "url": "https://www.spaceappschallenge.org/",
+  "ev": [
+   "NOVEMBER 14-15, 2026"
+  ],
+  "value": "A weekend hackathon using NASA's open data, in cities worldwide and online.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "hybrid",
+  "subjects": [
+   "computer_science",
+   "ai_engineering"
+  ],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Global. Check the age rule of your local event.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "Human Exploration Rover Challenge",
+  "organiser": "NASA",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "?",
+  "hours": 200,
+  "dl": "E:2026-09-17",
+  "url": "https://www.nasa.gov/learning-resources/nasa-human-exploration-rover-challenge/",
+  "ev": [
+   "September 17, 2026",
+   "April 22-24, 2027"
+  ],
+  "value": "Design and build a rover. Proposals are due in September each year.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Build and travel costs.",
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Open to school students across the world. Check international team rules.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "IRIS National Fair",
+  "organiser": "IRIS",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 100,
+  "dl": "E:2026-10-13",
+  "url": "https://iris.exstemplar.com/",
+  "ev": [
+   "13 October 2026",
+   "across India"
+  ],
+  "value": "India's national science fair and the route to Regeneron ISEF.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "hybrid",
+  "subjects": [
+   "biology_medicine",
+   "computer_science",
+   "psychology",
+   "ai_engineering"
+  ],
+  "ib": [
+   "IA",
+   "EE"
+  ],
+  "indiaNote": "Classes 5 to 12 at schools across India.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "National Standard Examination in Physics (NSEP)",
+  "organiser": "IAPT",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "y",
+  "hours": 100,
+  "dl": "E:2026-09-14",
+  "url": "https://iapt.org.in/",
+  "ev": [
+   "Aug 21 to Sept 14, 2026"
+  ],
+  "value": "First stage of the Indian physics olympiad.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Exam fee: see IAPT.",
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Indian students. Enrolment was 21 August to 14 September this year.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "Breakthrough Junior Challenge",
+  "organiser": "Breakthrough Prize Foundation",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 30,
+  "dl": "E:2026-09-15",
+  "url": "https://breakthroughjuniorchallenge.org/rules",
+  "ev": [
+   "September 15, 2026",
+   "ages of 13 and 18"
+  ],
+  "value": "Explain one big scientific idea in a short video. Global, with a major scholarship.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "biology_medicine",
+   "computer_science"
+  ],
+  "ib": [],
+  "indiaNote": "Ages 13 to 18, worldwide except sanctioned countries.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "Purple Comet! Math Meet",
+  "organiser": "Purple Comet",
+  "type": "competition",
+  "vertical": "co_curricular",
+  "india": "y",
+  "hours": 5,
+  "dl": "U",
+  "url": "https://purplecomet.org/",
+  "ev": [
+   "06 April 2027 through Thursday, 15 April 2027"
+  ],
+  "value": "A team maths contest you can sit at school.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "economics",
+   "computer_science"
+  ],
+  "ib": [],
+  "indiaNote": "Online team contest with a school supervisor.",
+  "event": "2027-04-06"
+ },
+ {
+  "subject": "engineering",
+  "title": "YUVIKA Young Scientist Programme",
+  "organiser": "ISRO",
+  "type": "summer_school",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 80,
+  "dl": "U",
+  "url": "https://www.isro.gov.in/YUVIKA.html",
+  "ev": [
+   "YUVIKA"
+  ],
+  "value": "Two weeks at an ISRO centre.",
+  "grades": [
+   9,
+   10
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "An ISRO programme for Indian school students. Check which class it is open to this year.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "TryEngineering activities and camps",
+  "organiser": "IEEE",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "?",
+  "hours": 10,
+  "dl": "R",
+  "url": "https://tryengineering.org/",
+  "ev": [
+   "TryEngineering"
+  ],
+  "value": "Free design activities, useful for starting a school engineering club.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "Bridge Design",
+  "organiser": "Bridge Design Contest",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 10,
+  "dl": "R",
+  "url": "https://www.bridgecontest.org/",
+  "ev": [
+   "Bridge"
+  ],
+  "value": "Free truss-design software with lessons. A good base for a physics IA.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "Exploring Sea, Space, and Earth: Engineering Design (2.00AJ)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 30,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/2-00aj-exploring-sea-space-earth-fundamentals-of-engineering-design-spring-2009/",
+  "ev": [
+   "Fundamentals of Engineering Design"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "Circuits and Electronics (6.002)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/",
+  "ev": [
+   "Circuits and Electronics"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "ai_engineering"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "engineering",
+  "title": "Arduino Education projects",
+  "organiser": "Arduino",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 25,
+  "dl": "R",
+  "url": "https://www.arduino.cc/education",
+  "ev": [
+   "Arduino"
+  ],
+  "value": "Build a working prototype you can show and explain.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Free lessons; the hardware costs money.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "ai_engineering"
+  ],
+  "ib": [
+   "IA",
+   "CAS"
+  ],
+  "indiaNote": "Worldwide.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "R.A. Butler Politics Prize",
+  "organiser": "Trinity College, Cambridge",
+  "type": "essay_contest",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 25,
+  "dl": "E:2026-07-31",
+  "url": "https://www.trin.cam.ac.uk/undergraduate/essay-prizes/politics/",
+  "ev": [
+   "31 July 2026",
+   "any country"
+  ],
+  "value": "A serious politics essay for the year before your final year. Respected and free.",
+  "grades": [
+   11
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Students from any country, in the equivalent of Year 12.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Robson History Prize",
+  "organiser": "Trinity College, Cambridge",
+  "type": "essay_contest",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 25,
+  "dl": "E:2026-07-31",
+  "url": "https://www.trin.cam.ac.uk/undergraduate/essay-prizes/history/",
+  "ev": [
+   "31 July 2026",
+   "any country"
+  ],
+  "value": "As above, for history.",
+  "grades": [
+   11
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Students from any country, in the equivalent of Year 12.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Robert Walker Prize for Essays in Law",
+  "organiser": "Trinity College, Cambridge",
+  "type": "essay_contest",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 20,
+  "dl": "E:2026-04-02",
+  "url": "https://www.trin.cam.ac.uk/undergraduate/essay-prizes/law/",
+  "ev": [
+   "2 April 2026",
+   "International Division"
+  ],
+  "value": "A law essay with its own international division.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Has an international division. Final or penultimate year of school.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "The Concord Review",
+  "organiser": "The Concord Review, Inc.",
+  "type": "publication",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 80,
+  "dl": "2027-02-01",
+  "url": "https://www.tcr.org/submit",
+  "ev": [
+   "February 1 (Summer)"
+  ],
+  "value": "Publishes long history papers by school students. A strong EE in history is a good starting point.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Submission requires a paid membership. Check the current fee.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Open to secondary students around the world.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Queen's Commonwealth Writing Competition",
+  "organiser": "Royal Commonwealth Society",
+  "type": "essay_contest",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 10,
+  "dl": "U",
+  "url": "https://www.royalcwsociety.org/writing-competition",
+  "ev": [
+   "Queen’s Commonwealth Writing Competition"
+  ],
+  "value": "The oldest international schools' writing competition.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "India is a Commonwealth country. The 2026 round has closed.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Viksit Bharat essay competition",
+  "organiser": "MyGov, Government of India",
+  "type": "essay_contest",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 8,
+  "dl": "2026-12-31",
+  "url": "https://www.mygov.in/",
+  "ev": [
+   "Essay Competition on Viksit Bharat",
+   "Nov 20, 2026 - Dec 31, 2026"
+  ],
+  "value": "A national essay on India's development.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Check the age category.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Harvard Model United Nations 2027",
+  "organiser": "Harvard International Relations Council",
+  "type": "competition",
+  "vertical": "co_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "U",
+  "url": "https://www.harvardmun.org/",
+  "ev": [
+   "January 28th, 2027"
+  ],
+  "value": "A long-running conference in Boston. MUN is common, so leadership or committee work matters more than attending.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Delegate fees, flights and hotel.",
+  "p2p": true,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": null,
+  "event": "2027-01-28"
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Harvard Model United Nations India",
+  "organiser": "HMUN India",
+  "type": "competition",
+  "vertical": "co_curricular",
+  "india": "y",
+  "hours": 30,
+  "dl": "U",
+  "url": "https://www.hmunindia.org/",
+  "ev": [
+   "August 2027"
+  ],
+  "value": "The Indian edition, without the international travel.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Delegate fees.",
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Held in India. Only the month has been announced.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "International Geography Olympiad (iGeo 2027)",
+  "organiser": "iGeo",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "?",
+  "hours": 60,
+  "dl": "U",
+  "url": "https://geoolympiad.org/",
+  "ev": [
+   "2-9 August",
+   "Ages 16-1"
+  ],
+  "value": "The international olympiad for geography.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Entry is through a national team.",
+  "event": "2027-08-02"
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "International Philosophy Olympiad",
+  "organiser": "IPO",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "?",
+  "hours": 40,
+  "dl": "U",
+  "url": "https://www.philosophy-olympiad.org/",
+  "ev": [
+   "International Philosophy Olympiad"
+  ],
+  "value": "A four-hour philosophy essay. Excellent preparation for TOK and for politics or law.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [
+   "TOK"
+  ],
+  "indiaNote": "Entry is through a national selection.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "International History Olympiad 2027",
+  "organiser": "International Academic Competitions",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "y",
+  "hours": 40,
+  "dl": "U",
+  "url": "https://www.historyolympiad.com/register-for-the-olympiad-qualifying-exam/",
+  "ev": [
+   "The exam is now open",
+   "$31.50"
+  ],
+  "value": "Qualify with an online exam, then compete in person.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Qualifying exam $31.50; the event and travel cost much more.",
+  "p2p": true,
+  "format": "hybrid",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "World Scholar's Cup",
+  "organiser": "World Scholar's Cup",
+  "type": "competition",
+  "vertical": "co_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "U",
+  "url": "https://www.scholarscup.org/",
+  "ev": [
+   "World Scholar's Cup"
+  ],
+  "value": "Team debate, writing and quizzes across subjects. Best in Grades 9 and 10.",
+  "grades": [
+   9,
+   10,
+   11
+  ],
+  "cost": "paid",
+  "costNote": "Round fees and travel.",
+  "p2p": true,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Yale Young Global Scholars 2027",
+  "organiser": "Yale University",
+  "type": "summer_school",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 80,
+  "dl": "U",
+  "url": "https://globalscholars.yale.edu/",
+  "ev": [
+   "APPLICATION IS NOW OPEN",
+   "Politics of Law & Econo"
+  ],
+  "value": "A selective residential programme. Choose it for the subject, not as a route into Yale.",
+  "grades": [
+   10,
+   11
+  ],
+  "cost": "paid",
+  "costNote": "Tuition and travel, with need-based aid. See the site.",
+  "p2p": true,
+  "format": "in_person",
+  "subjects": [
+   "economics",
+   "engineering",
+   "biology_medicine"
+  ],
+  "ib": [],
+  "indiaNote": "International programme. Check this cycle's closing dates on the site.",
+  "event": "2027-06-20"
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Indian Schools Debating Society programmes",
+  "organiser": "ISDS",
+  "type": "competition",
+  "vertical": "co_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "U",
+  "url": "https://indianschoolsdebatingsociety.com/",
+  "ev": [
+   "Indian Schools Debating Society"
+  ],
+  "value": "Training and the route to India's schools debating team.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Course fees.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "For students in India.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Duke of Edinburgh's International Award",
+  "organiser": "The International Award Foundation",
+  "type": "community_project",
+  "vertical": "community_impact",
+  "india": "y",
+  "hours": 100,
+  "dl": "R",
+  "url": "https://intaward.org/",
+  "ev": [
+   "aged 14 – 24"
+  ],
+  "value": "Service, skills, physical activity and an expedition over months. Maps neatly onto CAS.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Enrolment fee through a licensed centre.",
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "MY Bharat volunteering",
+  "organiser": "Government of India",
+  "type": "community_project",
+  "vertical": "community_impact",
+  "india": "y",
+  "hours": 30,
+  "dl": "R",
+  "url": "https://mybharat.gov.in/",
+  "ev": [
+   "MYBharat"
+  ],
+  "value": "Find and log local volunteering and youth programmes.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Indian government platform.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Bhumi volunteering",
+  "organiser": "Bhumi",
+  "type": "community_project",
+  "vertical": "community_impact",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://www.bhumi.ngo/",
+  "ev": [
+   "Volunteer"
+  ],
+  "value": "Teaching and civic projects in Indian cities. Commit over time and lead something.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Runs in India. Check the minimum age.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Robin Hood Army",
+  "organiser": "Robin Hood Army",
+  "type": "community_project",
+  "vertical": "community_impact",
+  "india": "y",
+  "hours": 30,
+  "dl": "R",
+  "url": "https://robinhoodarmy.com/",
+  "ev": [
+   "Robin Hood Army"
+  ],
+  "value": "Collect surplus food and serve it. Easy to join, strongest when you organise others.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [
+   "business"
+  ],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Active across Indian cities. Check the local age rule.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Introduction to Political Philosophy (PLSC 114)",
+  "organiser": "Open Yale Courses",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 35,
+  "dl": "R",
+  "url": "https://oyc.yale.edu/political-science/plsc-114",
+  "ev": [
+   "Political Philosophy"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "TOK"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Computational Social Science Methods",
+  "organiser": "UC Davis (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 15,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/computational-social-science-methods",
+  "ev": [
+   "Computational Social Science"
+  ],
+  "value": "How data and models are used to study society. A bridge from sociology to data.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "computer_science",
+   "economics"
+  ],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "International Psychology Olympiad",
+  "organiser": "IPO",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "?",
+  "hours": 40,
+  "dl": "U",
+  "url": "https://www.psychologyolympiad.org/",
+  "ev": [
+   "high school students"
+  ],
+  "value": "An international contest in psychology for school students.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Check the current fee.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Described as an international platform. Check this year's dates and rules.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "International Brain Bee",
+  "organiser": "International Brain Bee",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "?",
+  "hours": 50,
+  "dl": "U",
+  "url": "https://www.thebrainbee.org/",
+  "ev": [
+   "Neuroscience Competition for Teens"
+  ],
+  "value": "The neuroscience competition for teenagers, from local rounds to a world final.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "biology_medicine"
+  ],
+  "ib": [],
+  "indiaNote": "Entry is through a local chapter. Check India's chapter.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Brain Awareness Video Contest",
+  "organiser": "Society for Neuroscience",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "?",
+  "hours": 15,
+  "dl": "U",
+  "url": "https://www.brainfacts.org/",
+  "ev": [
+   "short video about any neuroscience topic"
+  ],
+  "value": "Explain a neuroscience idea in a short video.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Check the rules: entries may need a society member's support.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Polygence research mentorship",
+  "organiser": "Polygence",
+  "type": "research",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "2026-12-15",
+  "url": "https://www.polygence.org/",
+  "ev": [
+   "Next Deadline December 15th"
+  ],
+  "value": "One-to-one mentoring towards a paper. A free EE supervisor and a student journal can get you to the same place.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Expensive. See the site for current fees.",
+  "p2p": true,
+  "format": "online",
+  "subjects": [
+   "biology_medicine",
+   "computer_science",
+   "economics",
+   "engineering"
+  ],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Pioneer Research Institute 2027",
+  "organiser": "Pioneer Academics",
+  "type": "research",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 100,
+  "dl": "2026-12-13",
+  "url": "https://pioneeracademics.com/",
+  "ev": [
+   "Dec 13, 2026",
+   "Globally Accessible"
+  ],
+  "value": "University-credit research with a professor. Selective, with need-based scholarships.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Expensive, with need-based scholarships.",
+  "p2p": true,
+  "format": "online",
+  "subjects": [
+   "economics",
+   "biology_medicine",
+   "computer_science",
+   "political_science_sociology"
+  ],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and globally accessible. Grades 9 to 12.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Lumiere Research Scholar Program",
+  "organiser": "Lumiere Education",
+  "type": "research",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "U",
+  "url": "https://www.lumiere-education.com/",
+  "ev": [
+   "Lumiere Education"
+  ],
+  "value": "Paid one-to-one research mentoring. The winter deadline has passed.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Expensive, with some financial aid.",
+  "p2p": true,
+  "format": "online",
+  "subjects": [
+   "economics",
+   "biology_medicine",
+   "computer_science"
+  ],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": null,
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Live Love Laugh: volunteering and campaigns",
+  "organiser": "The Live Love Laugh Foundation",
+  "type": "community_project",
+  "vertical": "community_impact",
+  "india": "y",
+  "hours": 20,
+  "dl": "R",
+  "url": "https://www.thelivelovelaughfoundation.org/",
+  "ev": [
+   "Volunteer"
+  ],
+  "value": "Mental health awareness in India. Work with a teacher, and stay within awareness rather than advice.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Indian foundation. Check the age rule.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Introduction to Psychology",
+  "organiser": "Yale (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 15,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/introduction-psychology",
+  "ev": [
+   "Introduction to Psychology"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Social Psychology",
+  "organiser": "Wesleyan (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/social-psychology",
+  "ev": [
+   "Social Psychology"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "political_science_sociology"
+  ],
+  "ib": [
+   "IA",
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "The Science of Well-Being",
+  "organiser": "Yale (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 19,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/the-science-of-well-being",
+  "ev": [
+   "Science of Well-Being"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Positive Psychology",
+  "organiser": "UNC (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 15,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/positive-psychology",
+  "ev": [
+   "Positive Psychology"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Medical Neuroscience",
+  "organiser": "Duke (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 70,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/medical-neuroscience",
+  "ev": [
+   "Medical Neuroscience"
+  ],
+  "value": "A demanding course, for students serious about neuroscience or medicine.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "biology_medicine"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Learning How to Learn",
+  "organiser": "Deep Teaching Solutions (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 15,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/learning-how-to-learn",
+  "ev": [
+   "Learning How to Learn"
+  ],
+  "value": "Useful for every subject you take.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Research Methods",
+  "organiser": "University of London (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 10,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/research-methods",
+  "ev": [
+   "Research Methods"
+  ],
+  "value": "Plan an EE or an IA properly.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "political_science_sociology",
+   "economics"
+  ],
+  "ib": [
+   "EE",
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "De-Mystifying Mindfulness",
+  "organiser": "Leiden (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 30,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/mindfulness",
+  "ev": [
+   "De-Mystifying Mindfulness"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Schizophrenia",
+  "organiser": "Wesleyan (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 12,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/schizophrenia",
+  "ev": [
+   "Schizophrenia"
+  ],
+  "value": "How a condition is studied across psychology and biology.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "biology_medicine"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "A Life of Happiness and Fulfillment",
+  "organiser": "Indian School of Business (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 20,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/happiness",
+  "ev": [
+   "Happiness and Fulfillment"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Introduction to Psychology (9.00SC)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 50,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/9-00sc-introduction-to-psychology-fall-2011/",
+  "ev": [
+   "Introduction to Psychology"
+  ],
+  "value": "A complete university introduction.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "The Human Brain (9.13)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 35,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/9-13-the-human-brain-spring-2019/",
+  "ev": [
+   "The Human Brain"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "biology_medicine"
+  ],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "psychology",
+  "title": "Introduction to Neural Computation (9.40)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 50,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/9-40-introduction-to-neural-computation-spring-2018/",
+  "ev": [
+   "Neural Computation"
+  ],
+  "value": "Where neuroscience meets mathematics and AI.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "ai_engineering"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "National Standard Examination in Biology (NSEB)",
+  "organiser": "IAPT",
+  "type": "olympiad",
+  "vertical": "academic",
+  "india": "y",
+  "hours": 100,
+  "dl": "E:2026-09-14",
+  "url": "https://iapt.org.in/",
+  "ev": [
+   "Aug 21 to Sept 14, 2026",
+   "NSEB"
+  ],
+  "value": "First stage of the Indian biology olympiad.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "Exam fee: see IAPT.",
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Indian students.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "DNA Day Essay Contest",
+  "organiser": "American Society of Human Genetics",
+  "type": "essay_contest",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 12,
+  "dl": "E:2026-03-04",
+  "url": "https://www.ashg.org/dna-day/",
+  "ev": [
+   "March 4, 2026: Submission site closes",
+   "grades 9-12 worldwide"
+  ],
+  "value": "A short genetics essay read by professional geneticists.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Open to grades 9 to 12 worldwide. A teacher submits.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Research Science Institute (RSI 2027)",
+  "organiser": "Center for Excellence in Education and MIT",
+  "type": "research",
+  "vertical": "super_curricular",
+  "india": "?",
+  "hours": 240,
+  "dl": "2026-12-11",
+  "url": "https://www.cee.org/programs/research-science-institute",
+  "ev": [
+   "December 11, 2026",
+   "cost-free"
+  ],
+  "value": "One of the most selective summer research programmes anywhere, and free.",
+  "grades": [
+   11
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [
+   "computer_science",
+   "engineering",
+   "ai_engineering"
+  ],
+  "ib": [],
+  "indiaNote": "The site lists RSI-India and international partners. Check the route for students in India.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Summer Science Program",
+  "organiser": "SSP International",
+  "type": "research",
+  "vertical": "super_curricular",
+  "india": "?",
+  "hours": 240,
+  "dl": "U",
+  "url": "https://ssp.org/",
+  "ev": [
+   "SSP International"
+  ],
+  "value": "Real research in a residential programme, with need-based aid.",
+  "grades": [
+   11
+  ],
+  "cost": "paid",
+  "costNote": "Programme fee, with need-based aid.",
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [
+   "engineering"
+  ],
+  "ib": [],
+  "indiaNote": "Check eligibility for international students.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Junior Academy",
+  "organiser": "New York Academy of Sciences",
+  "type": "research",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "E:2026-07-02",
+  "url": "https://www.nyas.org/learning/high-school-research-programs/the-junior-academy/",
+  "ev": [
+   "July 2, 2026",
+   "Cost: None"
+  ],
+  "value": "Work with students worldwide on a real-world challenge, with a mentor. Selective and free.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "engineering",
+   "computer_science",
+   "ai_engineering"
+  ],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Ages 13 to 17, from anywhere in the world. Spring entry is by invitation, so apply for autumn.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Journal of Emerging Investigators",
+  "organiser": "JEI",
+  "type": "publication",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "R",
+  "url": "https://emerginginvestigators.org/submissions/guidelines",
+  "ev": [
+   "Submission Guidelines"
+  ],
+  "value": "Scientist-mentored peer review of your own experiment. A biology IA or EE can become a paper.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Check the current submission fee.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "psychology",
+   "engineering",
+   "computer_science"
+  ],
+  "ib": [
+   "EE",
+   "IA"
+  ],
+  "indiaNote": "Check the current fee and guidelines.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Biodesign Challenge 2027",
+  "organiser": "Biodesign Challenge",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "?",
+  "hours": 80,
+  "dl": "U",
+  "url": "https://www.biodesignchallenge.org/",
+  "ev": [
+   "high school and college students"
+  ],
+  "value": "Biotechnology, art and design through a school partnership.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "paid",
+  "costNote": "School participation fee.",
+  "p2p": false,
+  "format": "hybrid",
+  "subjects": [
+   "engineering"
+  ],
+  "ib": [],
+  "indiaNote": "An international programme, entered by schools.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Zooniverse citizen science",
+  "organiser": "Zooniverse",
+  "type": "research",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 10,
+  "dl": "R",
+  "url": "https://www.zooniverse.org/projects",
+  "ev": [
+   "Projects"
+  ],
+  "value": "Contribute to real research, and find a question for an EE.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "psychology"
+  ],
+  "ib": [
+   "EE",
+   "CAS"
+  ],
+  "indiaNote": "Worldwide.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Foldit",
+  "organiser": "University of Washington and partners",
+  "type": "research",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 15,
+  "dl": "R",
+  "url": "https://fold.it/about_foldit",
+  "ev": [
+   "Foldit"
+  ],
+  "value": "Solve protein-folding puzzles that feed into published research.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "computer_science"
+  ],
+  "ib": [],
+  "indiaNote": "Worldwide.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "iNaturalist",
+  "organiser": "iNaturalist",
+  "type": "community_project",
+  "vertical": "community_impact",
+  "india": "y",
+  "hours": 15,
+  "dl": "R",
+  "url": "https://www.inaturalist.org/",
+  "ev": [
+   "iNaturalist"
+  ],
+  "value": "Run a biodiversity survey of your school or neighbourhood.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "CAS",
+   "IA"
+  ],
+  "indiaNote": "Worldwide.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "SeasonWatch",
+  "organiser": "SeasonWatch, India",
+  "type": "community_project",
+  "vertical": "community_impact",
+  "india": "y",
+  "hours": 15,
+  "dl": "R",
+  "url": "https://www.seasonwatch.in/",
+  "ev": [
+   "SeasonWatch"
+  ],
+  "value": "Track trees through the seasons for Indian climate research.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "CAS",
+   "IA"
+  ],
+  "indiaNote": "Indian citizen-science project for schools and individuals.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Bird Count India December challenge",
+  "organiser": "Bird Count India",
+  "type": "community_project",
+  "vertical": "community_impact",
+  "india": "y",
+  "hours": 10,
+  "dl": "2026-12-31",
+  "url": "https://birdcount.in/",
+  "ev": [
+   "31 December 2026",
+   "30 eligible checklists"
+  ],
+  "value": "Thirty bird checklists in a month, for real monitoring data.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "in_person",
+  "subjects": [],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "India.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "EarthEcho Water Challenge",
+  "organiser": "EarthEcho International",
+  "type": "community_project",
+  "vertical": "community_impact",
+  "india": "y",
+  "hours": 15,
+  "dl": "R",
+  "url": "https://www.monitorwater.org/",
+  "ev": [
+   "EarthEcho Water Challenge"
+  ],
+  "value": "Test local water quality and publish the results.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "engineering"
+  ],
+  "ib": [
+   "CAS",
+   "IA"
+  ],
+  "indiaNote": "Worldwide.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Fundamentals of Biology (7.01SC)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/7-01sc-fundamentals-of-biology-fall-2011/",
+  "ev": [
+   "Fundamentals of Biology"
+  ],
+  "value": "A complete first-year university biology course.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Introductory Biology (7.016)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 60,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/7-016-introductory-biology-fall-2018/",
+  "ev": [
+   "Introductory Biology"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Musculoskeletal Anatomy",
+  "organiser": "University of Michigan (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 30,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/anatomy403-1x",
+  "ev": [
+   "Musculoskeletal Anatomy"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Introduction to the Biology of Cancer",
+  "organiser": "Johns Hopkins (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 10,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/cancer",
+  "ev": [
+   "Biology of Cancer"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Introduction to Genomic Technologies",
+  "organiser": "Johns Hopkins (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 8,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/introduction-genomics",
+  "ev": [
+   "Genomic Technologies"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "ai_engineering"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Epidemiology: The Basic Science of Public Health",
+  "organiser": "UNC (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 15,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/epidemiology",
+  "ev": [
+   "Epidemiology"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "political_science_sociology"
+  ],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ },
+ {
+  "subject": "biology_medicine",
+  "title": "Vital Signs",
+  "organiser": "University of Pennsylvania (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 12,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/vital-signs",
+  "ev": [
+   "Vital Signs"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null
+ }
+]

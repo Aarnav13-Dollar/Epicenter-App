@@ -95,3 +95,19 @@
 - Bridge fields feed the Universities engine as interests, at its existing small signals weight. They never replace the stated major. A student run uses only the released Compass.
 - **Role checks now read `users.role`,** not auth metadata, which its owner can edit. Neither new role can be self-assigned, and a trigger refuses it to every API caller.
 - **Still open (pre-existing):** anyone can register as counsellor, head or admin. Close this before real students.
+
+### ⚠️ Launch blocker: the Gemini key is on the free tier
+- A direct call on 30 November returned `generate_content_free_tier_requests, limit: 20`. The Stage 13 brief assumes the paid tier. **Until billing is enabled, do not send real student data to it, and do not show parents the consent screen's paid-tier sentence.** Only fictional students were sent.
+- Every Stage 13 AI feature therefore has a computed, non-AI version, and shows the AI badge only when a model really wrote the text.
+
+### 2. Opportunities
+- **160 seeded, 20 per subject.** Each official page was fetched and the stated evidence text found on it (`packages/db/seed/opportunities/check.mjs`; fake dates, dead links and wrong titles were confirmed to fail). What this proves: the page is live and says the dated or eligibility facts listed as evidence. What it does not prove: that every field was read by a person. **Effort hours and "why it helps" notes are Epicenter's judgement.**
+- 76 of 160 are free online courses, concentrated in Economics, Business and Psychology, where few competitions are verifiably open to India. 16 have a dated deadline still ahead, 16 show "next cycle expected", 36 have no published date and say so, 92 can start any time.
+- India eligibility is null on 26 where the page does not say. Null shows as "Check India eligibility", never as yes.
+- Excluded on verification: `wsdcdebate.org` (now a gambling site), several essay-prize pages that 404, and anything whose site refused to load. Facts first written from memory were audited, and five were corrected.
+- **Schools:** the pilot is single-tenant, so a `schools` table with one row and `users.school_id` were added to make school scope enforceable in RLS. Users cannot change their own.
+- The Epicenter admin cannot see school-scoped entries: those belong to the school.
+- **Discovery** accepts only three fixed vocabulary values (validated), so a student's details cannot be in a query. An answer without search grounding is discarded. Built and unit-tested; **not yet run live, because the quota was exhausted.**
+- Weekly discovery is not scheduled: there is no scheduler, and one would need a service-role key. Expiry runs on page load. It is never counted as verification.
+- Link checks run server-side on links staff typed, so they allow only https on public addresses and re-check each redirect. A name that changes address between the check and the fetch is a small remaining gap, accepted for staff-only use.
+- A dead link blocks approval. A site that refuses automated checks is left to the reviewer.
