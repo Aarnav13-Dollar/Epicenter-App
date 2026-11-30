@@ -12,6 +12,7 @@ export function StudentTabs({ studentId }: { studentId: string }) {
   const tabs = [
     { label: "Overview", href: base, exact: true },
     { label: "Meeting Notes", href: `${base}/notes` },
+    { label: "Compass", href: `${base}/compass` },
     { label: "Roadmap", href: `${base}/roadmap` },
     { label: "Universities", href: `${base}/universities` },
     { label: "Shortlist", href: `${base}/shortlist` },

@@ -5,6 +5,7 @@ import * as Sentry from "@sentry/nextjs";
 import {
   generateMeetingPrep,
   logAiAction,
+  type CompassContent,
   type MeetingPrepContext,
 } from "@epicenter/ai";
 import { createClient } from "@/lib/supabase/server";
@@ -25,7 +26,7 @@ async function assembleContext(
   } = await supabase.auth.getUser();
   const today = new Date().toISOString().slice(0, 10);
 
-  const [profile, userRow, tasks, notes, apps] = await Promise.all([
+  const [profile, userRow, tasks, notes, apps, compass] = await Promise.all([
     supabase
       .from("student_profiles")
       .select("intended_major")
@@ -48,6 +49,8 @@ async function assembleContext(
       .select("deposit_deadline, shortlist_entries(university_name)")
       .eq("student_id", studentId)
       .not("deposit_deadline", "is", null),
+    supabase.from("student_compass").select("content:counsellor_content").eq("student_id", studentId)
+      .order("version", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
   const openTasks =
@@ -55,7 +58,9 @@ async function assembleContext(
       | { title: string; status: string; due_date: string | null }[]
       | null) ?? [];
 
+  const compassContent = compass.data?.content as CompassContent | undefined;
   const ctx: MeetingPrepContext = {
+    compass: compassContent ? { summary: compassContent.summary.map((c) => c.text), starters: compassContent.starters.map((c) => c.text) } : null,
     studentName: (userRow.data?.full_name as string | null) ?? "This student",
     intendedMajor: (profile.data?.intended_major as string | null) ?? null,
     openTasks: openTasks.map((t) => ({

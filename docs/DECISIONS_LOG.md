@@ -75,3 +75,23 @@
 ### Doctrine §56 check (both screens)
 - Met: Satoshi and approved tokens, role shell, shared Dialog/Button/Card/StatusPill, one primary action, privacy wording, loading, empty, error, disabled and success states, keyboard focus, no horizontal overflow at 200% zoom, reduced motion, centred modal, references reopened after the first pass.
 - Not done: an automated WCAG audit and a screen-reader pass.
+
+## Stage 13 (30 November 2026)
+
+### Scope and environment
+- **PO-approved scope additions**, not in the v3 storyboards: Student Compass, Opportunities database and review queue, Profile Builder, Parent dashboard, and the `parent` and `epicenter_admin` roles.
+- **Database:** `nubnpqwmlhawibeoviap`, confirmed as the dev/demo project before the first migration. It holds only fixture, demo and two personal test accounts. Still open from Stage 12: whether `epicenter-architecture.vercel.app` reads this same database. Its public bundle does not say.
+- Migrations 0026 onwards. 0026 recreates two CHECK constraints (`users.role`, `ai_action_log.feature`); every existing value stays valid.
+
+### 1. Student Compass
+- **ICAR is not used.** Its licence is academic-only and its maintainers refuse commercial products. Replaced by original items, keys computed and proved by tests. See `docs/ASSESSMENT_LICENCES.md`.
+- O*NET and IPIP are used whole and verbatim, because changing the O*NET instrument would trigger a validation-study condition.
+- **Answer keys and scoring live in Postgres.** Keys have no read policy for anyone. A student cannot write a result, move the clock, or finish an attempt except through `complete_assessment()`.
+- **Two separate AI runs.** The student version is generated from shared material only, so nothing private can leak by phrasing. Staff drafts are in a table students have no policy on. Release copies the reviewed version to a second table.
+- The student never sees scores or conversation starters. Emotional stability is measured (the instrument is used whole) but shown to nobody: labelling a minor's mood is out of scope for this product.
+- **Every AI claim cites evidence ids.** A claim is dropped if it cites nothing real, adds a number, misquotes the student, or reads as a verdict. The computed line replaces it, so the Compass also works with Gemini down.
+- A "strength" must rest on a score or the student's words, and a theme must have been chosen at least half as often as the top one. Both rules were added after real Gemini output listed an IB prediction as a strength.
+- **Bridges come from a curated map.** The first version linked any two fields sharing an interest letter, which offered Physics to a sociologist.
+- Bridge fields feed the Universities engine as interests, at its existing small signals weight. They never replace the stated major. A student run uses only the released Compass.
+- **Role checks now read `users.role`,** not auth metadata, which its owner can edit. Neither new role can be self-assigned, and a trigger refuses it to every API caller.
+- **Still open (pre-existing):** anyone can register as counsellor, head or admin. Close this before real students.

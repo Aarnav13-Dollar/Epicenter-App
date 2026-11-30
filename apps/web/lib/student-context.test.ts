@@ -10,9 +10,9 @@ const notes = [
 // Deliberately leaky client: ignores every filter, as if RLS were broken.
 const leaky = {
   from: (t: string) => {
-    const r = { data: t === "notes" ? notes : t.startsWith("student_") ? null : [], error: null };
+    const r = { data: t === "notes" ? notes : t.startsWith("student_") || t === "compass_releases" ? null : [], error: null };
     const q: Record<string, unknown> = { then: (ok: (v: unknown) => void) => ok(r), maybeSingle: async () => r };
-    for (const m of ["select", "eq", "order"]) q[m] = () => q;
+    for (const m of ["select", "eq", "order", "limit"]) q[m] = () => q;
     return q;
   },
 } as never;

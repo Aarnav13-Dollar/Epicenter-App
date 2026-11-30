@@ -29,7 +29,9 @@ export function mergePreferences(b: StudentContextBundle, ai: ExtractedPreferenc
     setting: /\b(big )?cit(y|ies)\b|urban/i.test(location) ? "urban" : (ai?.setting ?? null),
     budgetSensitive: Boolean(b.priorities?.financial_aid_needed) || Boolean(ai?.budgetSensitive),
     smallClasses: /small/i.test(b.priorities?.culture_pref ?? "") || Boolean(ai?.smallClasses),
-    noteInterests: ai?.noteInterests ?? [],
+    // Bridge fields from the Compass count as interests (exploration, so they
+    // carry the small signals weight and never replace the stated major).
+    noteInterests: uniq([...(ai?.noteInterests ?? []), ...(b.compass?.fields ?? [])]),
   };
 }
 

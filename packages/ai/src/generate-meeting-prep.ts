@@ -14,6 +14,8 @@ export interface MeetingPrepContext {
   openTasks: { title: string; status: string; due: string | null }[];
   recentNotes: string[];
   upcomingDeadlines: { label: string; date: string }[];
+  /** Student Compass lines and suggested conversation starters, if there are any. */
+  compass?: { summary: string[]; starters: string[] } | null;
 }
 
 const SYSTEM = [
@@ -47,6 +49,7 @@ function fmt(ctx: MeetingPrepContext): string {
     notes,
     "Upcoming deadlines:",
     deadlines,
+    ...(ctx.compass ? ["Student Compass:", ...ctx.compass.summary.map((s) => `  - ${s}`), "Suggested conversation starters:", ...ctx.compass.starters.map((s) => `  - ${s}`)] : []),
   ].join("\n");
 }
 

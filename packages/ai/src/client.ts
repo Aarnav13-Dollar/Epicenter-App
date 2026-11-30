@@ -22,7 +22,11 @@ export type AiFeature =
   | "meeting_prep"
   | "onboarding_extraction"
   | "university_recommendation"
-  | "meeting_transcription";
+  | "meeting_transcription"
+  | "student_compass"
+  | "opportunity_discovery"
+  | "profile_plan"
+  | "monthly_report";
 
 export const GEMINI_MODEL = "gemini-2.5-flash";
 

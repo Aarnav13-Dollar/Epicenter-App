@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { homeFor } from "@/lib/roles";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -7,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 export default async function AppRouterPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  if (user.role !== "student") redirect("/counsellor/dashboard");
+  if (user.role !== "student") redirect(homeFor(user.role));
 
   const supabase = await createClient();
   const { data: profile } = await supabase

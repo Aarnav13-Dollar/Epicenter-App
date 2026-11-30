@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { isStaff } from "@/lib/roles";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/counsellor/sidebar";
@@ -14,7 +15,7 @@ export default async function CounsellorLayout({
   const user = await getSessionUser();
   if (!user) redirect("/login");
   // Staff-only area. Students are routed to their own experience (Stage 3).
-  if (user.role === "student") redirect("/app");
+  if (!isStaff(user.role)) redirect("/app");
 
   const supabase = await createClient();
   const { data: notifications } = await supabase

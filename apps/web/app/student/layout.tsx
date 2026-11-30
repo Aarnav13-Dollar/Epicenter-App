@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { homeFor } from "@/lib/roles";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { StudentSidebar } from "@/components/student/student-sidebar";
@@ -16,7 +17,7 @@ export default async function StudentLayout({
 }) {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  if (user.role !== "student") redirect("/counsellor/dashboard");
+  if (user.role !== "student") redirect(homeFor(user.role));
 
   const supabase = await createClient();
   const { data: notifications } = await supabase

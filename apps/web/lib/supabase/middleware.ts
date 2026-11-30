@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Protected route prefixes (require an authenticated session). Role-specific
 // gating (e.g. students out of /counsellor) happens in the route layouts.
-const PROTECTED_PREFIXES = ["/app", "/counsellor", "/student"];
+const PROTECTED_PREFIXES = ["/app", "/counsellor", "/student", "/parent", "/admin"];
 // Auth pages an already-signed-in user should be bounced away from.
 const AUTH_PAGES = ["/login", "/signup"];
 

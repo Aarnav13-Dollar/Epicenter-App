@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { CompassContent } from "@epicenter/ai";
 
 // StudentContextBundle for the recommendation engine. Always read through the
 // requester's own RLS-scoped client. For a student-facing bundle the visibility
@@ -23,7 +24,11 @@ export interface StudentContextBundle {
   shortlist: { university_name: string; course: string | null; category: string | null; status: string }[];
   applications: { id: string; status: string }[];
   notes: { id: string; visibility: string; type: string; final_text: string | null }[];
+  /** A student bundle only ever carries the RELEASED Compass, never the staff draft. */
+  compass: CompassSignals | null;
 }
+
+export interface CompassSignals { version: number; fields: string[]; summary: string[] }
 
 export function filterNotesForAudience<T extends { visibility: string }>(notes: T[], audience: ContextAudience): T[] {
   return audience === "counsellor" ? notes : notes.filter((n) => n.visibility === "shared");
@@ -34,7 +39,10 @@ export async function buildStudentContext(
 ): Promise<StudentContextBundle> {
   let notesQuery = supabase.from("notes").select("id, visibility, type, final_text").eq("student_id", studentId).order("id");
   if (audience === "student") notesQuery = notesQuery.eq("visibility", "shared");
-  const [profile, priorities, shortlist, applications, notes] = await Promise.all([
+  const compassQuery = audience === "counsellor"
+    ? supabase.from("student_compass").select("version, content:counsellor_content")
+    : supabase.from("compass_releases").select("version, content");
+  const [profile, priorities, shortlist, applications, notes, compass] = await Promise.all([
     supabase.from("student_profiles")
       .select("intended_major, career_interest, subjects, hobbies, extracurriculars, preferred_countries, test_scores")
       .eq("user_id", studentId).maybeSingle(),
@@ -42,8 +50,9 @@ export async function buildStudentContext(
     supabase.from("shortlist_entries").select("university_name, course, category, status").eq("student_id", studentId).order("id"),
     supabase.from("applications").select("id, status").eq("student_id", studentId).order("id"),
     notesQuery,
+    compassQuery.eq("student_id", studentId).order("version", { ascending: false }).limit(1).maybeSingle(),
   ]);
-  for (const r of [profile, priorities, shortlist, applications, notes]) if (r.error) throw new Error(r.error.message);
+  for (const r of [profile, priorities, shortlist, applications, notes, compass]) if (r.error) throw new Error(r.error.message);
   return {
     audience,
     profile: profile.data as StudentContextBundle["profile"],
@@ -51,17 +60,24 @@ export async function buildStudentContext(
     shortlist: (shortlist.data ?? []) as StudentContextBundle["shortlist"],
     applications: (applications.data ?? []) as StudentContextBundle["applications"],
     notes: filterNotesForAudience((notes.data ?? []) as StudentContextBundle["notes"], audience),
+    compass: toCompassSignals(compass.data as { version: number; content: CompassContent } | null),
   };
 }
 
+export function toCompassSignals(row: { version: number; content: CompassContent } | null): CompassSignals | null {
+  if (!row?.content) return null;
+  return { version: row.version, fields: row.content.bridges.map((b) => b.name), summary: row.content.summary.map((c) => c.text) };
+}
+
 export function hashContext(bundle: StudentContextBundle): string {
-  return createHash("sha256").update(JSON.stringify({ v: 2, bundle })).digest("hex");
+  return createHash("sha256").update(JSON.stringify({ v: 3, bundle })).digest("hex");
 }
 
 /** What the extraction step sees. No name, email or id is included. */
 export function contextToText(b: StudentContextBundle): string {
   return JSON.stringify({
     profile: b.profile, priorities: b.priorities, shortlist: b.shortlist,
+    compass: b.compass?.summary ?? [],
     applicationStatuses: b.applications.map((a) => a.status),
     notes: b.notes.map((n) => n.final_text).filter(Boolean),
   });
@@ -83,6 +99,7 @@ export function describeBasis(b: StudentContextBundle, notesRead: boolean): stri
   const parts = [b.audience === "student" ? "your profile" : "student profile"];
   parts.push(ibPredicted(b.profile?.test_scores) !== null ? "IB prediction" : "no IB prediction yet");
   if (b.priorities) parts.push("list priorities");
+  if (b.compass) parts.push(b.audience === "student" ? "your Compass" : "Student Compass");
   if (notesRead && shared) parts.push(s(shared, "shared"));
   if (notesRead && priv) parts.push(s(priv, "private"));
   if (!notesRead && b.notes.length) parts.push("notes not read this time (AI unavailable)");

@@ -11,6 +11,7 @@ import {
   Landmark,
   LogOut,
   NotebookPen,
+  Puzzle,
   User,
   UsersRound,
   type LucideIcon,
@@ -30,6 +31,7 @@ type NavItem = { label: string; href: string; icon: LucideIcon; tour: string };
 const NAV: NavItem[] = [
   { label: "Home", href: "/student/home", icon: Home, tour: "home" },
   { label: "Roadmap", href: "/student/roadmap", icon: Compass, tour: "roadmap" },
+  { label: "Assessments", href: "/student/assessments", icon: Puzzle, tour: "assessments" },
   { label: "Notes", href: "/student/notes", icon: NotebookPen, tour: "notes" },
   { label: "Universities", href: "/student/universities", icon: Landmark, tour: "universities" },
   { label: "College Shortlist", href: "/student/shortlist", icon: GraduationCap, tour: "shortlist" },
@@ -50,7 +52,7 @@ export function StudentSidebar({ email }: { email: string | null }) {
         </p>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1">
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
         {NAV.map(({ label, href, icon: Icon, tour }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (

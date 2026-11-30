@@ -60,3 +60,9 @@ export {
   parseMeetingDraft,
   type MeetingDraft,
 } from "./transcribe-and-summarise-meeting";
+export * from "./compass-fields";
+export {
+  computeCompass, fieldAffinity, scoreRiasec, scoreBigFive, scoreReasoning, RIASEC_LABEL, REASONING_LABEL,
+  type CompassFacts, type CompassInput, type Scores, type Evidence,
+} from "./compass";
+export { generateCompass, plainCompass, isGroundedClaim, type Claim, type CompassContent } from "./generate-compass";
