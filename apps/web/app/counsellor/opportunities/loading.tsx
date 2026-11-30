@@ -1,5 +1,11 @@
 import { Skeleton } from "@epicenter/ui";
 
 export default function Loading() {
-  return <div className="flex flex-col gap-6"><Skeleton className="h-10 w-64" /><div className="grid gap-4 md:grid-cols-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-48 rounded-lg" />)}</div></div>;
+  return (
+    <div role="status" aria-label="Loading" className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2"><Skeleton className="h-9 w-64" /><Skeleton className="h-4 w-96 max-w-full" /></div>
+      <Skeleton className="h-10 w-full" />
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-80 rounded-lg" />)}</div>
+    </div>
+  );
 }

@@ -48,6 +48,11 @@ export async function signIn(
     return { error: error.message };
   }
 
+  // Staff are sent straight to their dashboard. The sign-up role is only a hint
+  // here: every shell checks users.role in Postgres and redirects anyone else.
+  const hint = data.user.user_metadata?.role;
+  if (hint === "counsellor" || hint === "head_of_counselling" || hint === "admin") redirect(homeFor(hint));
+
   // Where this person lives, decided here, so login is one redirect rather than
   // /login to /app to home. Both reads run together.
   const [{ data: me }, { data: profile }] = await Promise.all([
@@ -62,7 +67,6 @@ export async function signIn(
     }
   }
 
-  revalidatePath("/", "layout");
   redirect(role === "student" && !profile?.onboarding_completed_at ? "/onboarding" : homeFor(role));
 }
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import * as Sentry from "@sentry/nextjs";
@@ -15,6 +16,12 @@ export type ReassignState = { error?: string; reassignedAt?: number };
 // student_profiles.assigned_counsellor_id — the field counsels_student() reads
 // everywhere else — needed a matching is_head() grant (migration 0008).
 export async function reassignStudents(
+  _prev: ReassignState,
+  formData: FormData,
+): Promise<ReassignState> {
+  return once("reassignStudents", [formData], () => reassignStudentsOnce(_prev, formData));
+}
+async function reassignStudentsOnce(
   _prev: ReassignState,
   formData: FormData,
 ): Promise<ReassignState> {

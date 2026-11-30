@@ -39,8 +39,8 @@ test("a dated, reasoned plan; accepting puts it on the roadmap as not started", 
   const title = (await add.innerText()).replace(/^Add to my plan\s*:?\s*/, "") || (await add.textContent())!.replace(/^Add to my plan: /, "");
   await add.click();
   await expect(page.getByText("On your roadmap")).toBeVisible({ timeout: 20_000 });
-  const { data } = await c.from("tasks").select("title, status").eq("student_id", S13).not("plan_key", "is", null);
-  expect(data).toEqual([{ title, status: "not_started" }]);
+  // The card updates at once; the row itself must follow.
+  await expect.poll(async () => (await c.from("tasks").select("title, status").eq("student_id", S13).not("plan_key", "is", null)).data).toEqual([{ title, status: "not_started" }]);
   await page.goto("/student/roadmap");
   await expect(page.getByText(title).first()).toBeVisible();
 });

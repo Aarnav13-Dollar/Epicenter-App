@@ -11,8 +11,10 @@ import {
   type CleanUpState,
 } from "@/lib/actions/notes";
 import type { MeetingDraft } from "@epicenter/ai";
-import { VoiceRecorder } from "@/components/counsellor/voice-recorder";
+import dynamic from "next/dynamic";
 import { defaultVisibility } from "@/lib/voice";
+
+const VoiceRecorder = dynamic(() => import("@/components/counsellor/voice-recorder").then((m) => m.VoiceRecorder));
 
 const initialSave: NoteState = {};
 const initialClean: CleanUpState = {};

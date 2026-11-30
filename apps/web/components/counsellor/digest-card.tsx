@@ -18,7 +18,7 @@ export function DigestCard({ lines }: { lines: string[] }) {
   if (dismissed || lines.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-[#F2D9DE] bg-gradient-to-br from-[#FDEEF2] via-[#FBF3F6] to-glass p-6 shadow-glass backdrop-blur-glass">
+    <div className="rounded-lg border border-[#F2D9DE] bg-gradient-to-br from-[#FDEEF2] via-[#FBF3F6] to-glass p-6 shadow-glass">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
           <h2 className="text-base font-bold text-ink">Daily digest</h2>

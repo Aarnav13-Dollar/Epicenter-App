@@ -49,7 +49,7 @@ export default async function StudentDocumentsTab({
     return {
       id: d.id,
       filename,
-      uploadedAtLabel: new Date(d.uploaded_at).toLocaleDateString(undefined, {
+      uploadedAtLabel: new Date(d.uploaded_at).toLocaleDateString("en-GB", {
         month: "short",
         day: "numeric",
         year: "numeric",

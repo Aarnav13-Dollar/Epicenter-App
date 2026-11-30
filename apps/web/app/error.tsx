@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import * as Sentry from "@sentry/nextjs";
+import { reportError } from "@/lib/report-error";
 import { AlertCircle } from "lucide-react";
 import { Button, Card, buttonVariants, cn } from "@epicenter/ui";
 
@@ -22,7 +22,7 @@ export default function Error({
   const pathname = usePathname();
 
   useEffect(() => {
-    Sentry.captureException(error);
+    reportError(error);
   }, [error]);
 
   const home = pathname?.startsWith("/student")

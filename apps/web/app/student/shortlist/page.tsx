@@ -31,7 +31,7 @@ function metaLine(e: Entry): string {
     e.course,
     e.country,
     e.deadline
-      ? new Date(e.deadline).toLocaleDateString(undefined, {
+      ? new Date(e.deadline).toLocaleDateString("en-GB", {
           month: "short",
           day: "numeric",
         })

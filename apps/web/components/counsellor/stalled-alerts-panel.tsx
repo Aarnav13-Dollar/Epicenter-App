@@ -1,4 +1,5 @@
-import { Clock, X } from "lucide-react";
+import { Clock } from "lucide-react";
+import { Dismissible } from "@/components/shared/dismissible";
 import { AiBadge } from "@epicenter/ui";
 import { dismissStalledAlert } from "@/lib/actions/stalled-tasks";
 import type { ActiveStalledAlert } from "@/lib/stalled-tasks";
@@ -17,9 +18,13 @@ export function StalledAlertsPanel({
   return (
     <div className="flex flex-col gap-2">
       {alerts.map((alert) => (
-        <div
+        <Dismissible
           key={alert.id}
+          label="Dismiss alert"
+          action={dismissStalledAlert}
+          fields={{ alertId: alert.id, studentId }}
           className="flex items-start gap-3 rounded-lg border border-pending-border bg-pending-bg px-4 py-3"
+          buttonClassName="rounded-md p-1 text-pending-ink transition-colors hover:bg-pending-border/40"
         >
           <Clock className="mt-0.5 size-4 shrink-0 text-pending-ink" aria-hidden />
           <div className="min-w-0 flex-1">
@@ -31,18 +36,7 @@ export function StalledAlertsPanel({
             </div>
             <p className="text-sm text-ink">{alert.summary}</p>
           </div>
-          <form action={dismissStalledAlert}>
-            <input type="hidden" name="alertId" value={alert.id} />
-            <input type="hidden" name="studentId" value={studentId} />
-            <button
-              type="submit"
-              aria-label="Dismiss alert"
-              className="rounded-md p-1 text-pending-ink transition-colors hover:bg-pending-border/40"
-            >
-              <X className="size-4" aria-hidden />
-            </button>
-          </form>
-        </div>
+        </Dismissible>
       ))}
     </div>
   );

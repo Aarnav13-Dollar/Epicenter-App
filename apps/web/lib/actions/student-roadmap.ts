@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +12,12 @@ export type MarkDoneState = { error?: string; savedAt?: number };
 // task to pending_review (RLS forbids the student setting complete), optionally
 // with an uploaded evidence file + comment. Uses the shared status machine.
 export async function markTaskDone(
+  _prev: MarkDoneState,
+  formData: FormData,
+): Promise<MarkDoneState> {
+  return once("markTaskDone", [formData], () => markTaskDoneOnce(_prev, formData));
+}
+async function markTaskDoneOnce(
   _prev: MarkDoneState,
   formData: FormData,
 ): Promise<MarkDoneState> {

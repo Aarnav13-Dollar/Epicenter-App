@@ -18,13 +18,13 @@ test("Epicenter admin reviews a candidate; a dead link can't be approved", async
   const id = have ? (await admin.from("opportunities").update(row).eq("id", have.id).select("id").single()).data!.id : (await admin.from("opportunities").insert(row).select("id").single()).data!.id;
   try {
     await login(page, "s13-admin@epicenter-test.dev", "/admin/opportunities");
-    const card = page.getByRole("region", { name: "Review queue" }).getByRole("listitem").filter({ hasText: row.title });
+    const card = page.getByRole("region", { name: "Review queue" }).getByRole("listitem").filter({ hasText: row.title }).filter({ hasText: "E2E" }).first();
     await card.getByRole("button", { name: `Approve ${row.title}` }).click();
     await expect(card.getByRole("alert")).toContainText("didn't check out");
     expect((await student.from("opportunities").select("id").eq("id", id)).data).toEqual([]);
     await admin.from("opportunities").update({ source_url: "https://example.com/" }).eq("id", id);
     await card.getByRole("button", { name: `Approve ${row.title}` }).click();
-    await expect(card).toHaveCount(0, { timeout: 20_000 });
+    await expect(card.getByRole("status")).toContainText("Approved", { timeout: 20_000 });
     expect((await student.from("opportunities").select("id").eq("id", id)).data).toHaveLength(1);
   } finally { await admin.from("opportunities").update({ status: "rejected" }).eq("id", id); }
 });

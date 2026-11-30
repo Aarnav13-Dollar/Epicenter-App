@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 import { draftReport, logAiAction, type ReportFacts } from "@epicenter/ai";
@@ -52,6 +53,9 @@ export async function overridePlan(studentId: string, itemKey: string, action: "
 const monthStart = (d: string) => `${d.slice(0, 7)}-01`;
 /** Facts come from confirmed tasks and the plan; AI only phrases them. Saved as a draft. */
 export async function draftMonthlyReport(studentId: string): Promise<PBState> {
+  return once("draftMonthlyReport", [studentId], () => draftMonthlyReportOnce(studentId));
+}
+async function draftMonthlyReportOnce(studentId: string): Promise<PBState> {
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return { error: "Please sign in again." };

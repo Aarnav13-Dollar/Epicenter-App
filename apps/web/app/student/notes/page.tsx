@@ -12,7 +12,7 @@ type Note = {
 };
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
+  return new Date(iso).toLocaleDateString("en-GB", {
     month: "short",
     day: "numeric",
     year: "numeric",

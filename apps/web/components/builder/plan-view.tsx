@@ -21,6 +21,9 @@ function When({ i, today }: { i: Item; today: string }) {
 }
 export function PlanItemCard({ i, today, accepted, studentId, mode }: { i: Item; today: string; accepted?: AcceptedTask; studentId: string; mode: "student" | "staff" | "view" }) {
   const { busy, error, run } = useAction();
+  // Shown as added at once, and put back if the server refuses.
+  const [added, setAdded] = useState(false);
+  const add = async () => { setAdded(true); const r = await run(() => addToMyPlan(i.key)); if (r.error) setAdded(false); };
   return (
     <Card className="flex flex-col p-5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-secondary"><span className="font-semibold">{verticalLabel(i.vertical)}</span><span aria-hidden>·</span><span>{i.kind === "action" ? "Your own work" : typeLabel(i.type)}</span>
@@ -35,7 +38,8 @@ export function PlanItemCard({ i, today, accepted, studentId, mode }: { i: Item;
       {i.note ? <p className="mt-2 text-xs text-ink-secondary">{i.note}</p> : null}
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
         {accepted ? <StatusPill status={accepted.status === "complete" ? "complete" : "pending"} label={accepted.status === "complete" ? "Done" : accepted.status === "pending_review" ? "Waiting for review" : mode === "student" ? "On your roadmap" : "On the roadmap"} />
-          : mode === "student" ? <Button size="sm" variant={i.horizon === "now" ? "primary" : "tertiary"} disabled={busy} onClick={() => run(() => addToMyPlan(i.key))}><Plus aria-hidden />{busy ? "Adding…" : "Add to my plan"}<span className="sr-only">: {i.title}</span></Button> : null}
+          : added ? <StatusPill status="pending" label="On your roadmap" />
+          : mode === "student" ? <Button size="sm" variant={i.horizon === "now" ? "primary" : "tertiary"} disabled={busy} onClick={add}><Plus aria-hidden />{busy ? "Adding…" : "Add to my plan"}<span className="sr-only">: {i.title}</span></Button> : null}
         {mode === "staff" ? <><Button size="sm" variant="tertiary" disabled={busy} aria-pressed={i.pinned} onClick={() => run(() => overridePlan(studentId, i.key, "pin", !i.pinned))}><Pin aria-hidden />{i.pinned ? "Unpin" : "Pin"}<span className="sr-only"> {i.title}</span></Button>
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => run(() => overridePlan(studentId, i.key, "remove", true))}><Trash2 aria-hidden />Remove<span className="sr-only"> {i.title}</span></Button></> : null}
         {i.source ? <a href={i.source} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-ink underline underline-offset-4">Official page<ExternalLink className="size-3" aria-hidden /></a> : null}

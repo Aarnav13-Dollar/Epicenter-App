@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
@@ -55,6 +56,12 @@ export async function cleanUpStudentUpdate(
 // ai_cleaned drives the permanent badge. RLS only lets a student insert a
 // shared student_update for themselves.
 export async function addStudentUpdate(
+  _prev: UpdateState,
+  formData: FormData,
+): Promise<UpdateState> {
+  return once("addStudentUpdate", [formData], () => addStudentUpdateOnce(_prev, formData));
+}
+async function addStudentUpdateOnce(
   _prev: UpdateState,
   formData: FormData,
 ): Promise<UpdateState> {

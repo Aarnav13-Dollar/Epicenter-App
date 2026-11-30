@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
@@ -39,6 +40,12 @@ export async function convertToApplication(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  return once("convertToApplication", [formData], () => convertToApplicationOnce(_prev, formData));
+}
+async function convertToApplicationOnce(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const entryId = String(formData.get("entryId") ?? "");
   const studentId = String(formData.get("studentId") ?? "");
   if (!entryId || !studentId) return { error: "Missing shortlist entry." };
@@ -75,6 +82,12 @@ export async function convertToApplication(
 
 // --- Counsellor: add a requirement manually (AI extraction is Phase 5) -------
 export async function addRequirement(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return once("addRequirement", [formData], () => addRequirementOnce(_prev, formData));
+}
+async function addRequirementOnce(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
@@ -321,6 +334,12 @@ export async function extractChecklist(
 // Save the (edited) extracted checklist as real requirements. ai_extracted=true
 // so the permanent AI badge marks these as AI-extracted (per §1.10).
 export async function saveExtractedRequirements(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return once("saveExtractedRequirements", [formData], () => saveExtractedRequirementsOnce(_prev, formData));
+}
+async function saveExtractedRequirementsOnce(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {

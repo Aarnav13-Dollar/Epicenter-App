@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createNotification } from "@/lib/notifications";
@@ -8,6 +9,9 @@ import { isLinkedInUrl } from "@/lib/alumni";
 export type AlumniState = { error?: string; ok?: boolean };
 
 export async function requestBuddy(alumniId: string, reason: string): Promise<AlumniState> {
+  return once("requestBuddy", [alumniId, reason], () => requestBuddyOnce(alumniId, reason));
+}
+async function requestBuddyOnce(alumniId: string, reason: string): Promise<AlumniState> {
   const text = reason.trim();
   if (!text) return { error: "Tell your counsellor briefly why you'd like this buddy." };
   if (text.length > 500) return { error: "Keep it under 500 characters." };
@@ -41,6 +45,9 @@ export async function decideBuddyRequest(id: string, decision: "approved" | "dec
 }
 
 export async function saveAlumni(id: string | null, fd: FormData): Promise<AlumniState> {
+  return once("saveAlumni", [id, fd], () => saveAlumniOnce(id, fd));
+}
+async function saveAlumniOnce(id: string | null, fd: FormData): Promise<AlumniState> {
   const s = (k: string) => String(fd.get(k) ?? "").trim();
   const grad = Number(s("indus_graduation_year"));
   const cls = Number(s("class_year"));

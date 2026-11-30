@@ -11,7 +11,7 @@ export function HandoffSnapshotCard({
 }) {
   if (!snapshot) return null;
 
-  const when = new Date(snapshot.generatedAt).toLocaleDateString(undefined, {
+  const when = new Date(snapshot.generatedAt).toLocaleDateString("en-GB", {
     year: "numeric",
     month: "short",
     day: "numeric",

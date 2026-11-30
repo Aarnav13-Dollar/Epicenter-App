@@ -22,7 +22,7 @@ type Row = {
 
 function fmt(iso: string | null): string | null {
   if (!iso) return null;
-  return new Date(iso).toLocaleDateString(undefined, {
+  return new Date(iso).toLocaleDateString("en-GB", {
     month: "short",
     day: "numeric",
   });

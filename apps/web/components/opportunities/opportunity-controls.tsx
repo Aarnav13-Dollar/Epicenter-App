@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Eye, EyeOff, Flag, Link2, Search, Sparkles, X } from "lucide-react";
 import { Button, Card, CardDescription, CardTitle, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@epicenter/ui";
@@ -13,21 +13,31 @@ const field = "rounded-md border border-border-strong bg-surface-raised px-3 py-
 /** Runs an action and stays busy until the refreshed page is showing. */
 export function useAction() {
   const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null); const [refreshing, start] = useTransition(); const router = useRouter();
+  // State updates too late to stop the second click of a double click; a ref does not.
+  const running = useRef(false);
   const run = async (fn: () => Promise<OppState>) => {
-    setBusy(true); setError(null);
+    if (running.current) return {};
+    running.current = true; setBusy(true); setError(null);
     const r: OppState = await fn().catch(() => ({ error: "Something went wrong. Please try again." }));
-    setBusy(false); if (r.error) setError(r.error); else start(() => router.refresh());
+    running.current = false; setBusy(false); if (r.error) setError(r.error); else start(() => router.refresh());
     return r;
   };
   return { busy: busy || refreshing, error, run };
 }
 export function ReviewControls({ o }: { o: Opportunity }) {
-  const { busy, error, run } = useAction(); const [link, setLink] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null); const [link, setLink] = useState<string | null>(null); const [decided, setDecided] = useState<"approved" | "rejected" | null>(null); const running = useRef(false);
+  const decide = async (status: "approved" | "rejected") => {
+    if (running.current) return;
+    running.current = true; setBusy(true); setError(null);
+    const r: OppState = await decideOpportunity(o.id, status).catch(() => ({ error: "Something went wrong. Please try again." }));
+    running.current = false; setBusy(false); if (r.error) setError(r.error); else setDecided(status);
+  };
+  if (decided) return <p role="status" className="inline-flex min-h-[34px] items-center gap-2 text-sm font-semibold text-ink">{decided === "approved" ? <Check className="size-4" aria-hidden /> : <X className="size-4" aria-hidden />}{decided === "approved" ? "Approved. Students can now be matched with it." : "Rejected"}</p>;
   return (<>
-    <Button size="sm" disabled={busy} onClick={() => run(() => decideOpportunity(o.id, "approved"))}><Check aria-hidden />{busy ? "Checking…" : "Approve"}<span className="sr-only"> {o.title}</span></Button>
+    <Button size="sm" disabled={busy} onClick={() => void decide("approved")}><Check aria-hidden />{busy ? "Checking…" : "Approve"}<span className="sr-only"> {o.title}</span></Button>
     <OpportunityForm o={o} label="Edit" />
     <Button size="sm" variant="tertiary" onClick={async () => { setLink("Checking…"); const r = await checkOpportunityLink(o.id).catch(() => ({ status: "Couldn't check", ok: false })); setLink(r.status); }}><Link2 aria-hidden />Check link<span className="sr-only"> for {o.title}</span></Button>
-    <Button size="sm" variant="ghost" disabled={busy} onClick={() => run(() => decideOpportunity(o.id, "rejected"))}><X aria-hidden />Reject<span className="sr-only"> {o.title}</span></Button>
+    <Button size="sm" variant="ghost" disabled={busy} onClick={() => void decide("rejected")}><X aria-hidden />Reject<span className="sr-only"> {o.title}</span></Button>
     <span aria-live="polite" className="text-xs text-ink-secondary">{link}</span>{error ? <p role="alert" className="basis-full text-sm text-error-ink">{error}</p> : null}
   </>);
 }

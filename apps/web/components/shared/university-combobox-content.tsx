@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as Sentry from "@sentry/nextjs";
+import { reportError } from "@/lib/report-error";
 import {
   Command,
   CommandEmpty,
@@ -38,7 +38,7 @@ export function UniversityComboboxContent({
   useEffect(() => {
     listUniversityCountries()
       .then(setCountries)
-      .catch((err) => Sentry.captureException(err, { tags: { feature: "university-combobox" } }));
+      .catch((err) => reportError(err, { tags: { feature: "university-combobox" } }));
   }, []);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export function UniversityComboboxContent({
           }
         })
         .catch((err) => {
-          Sentry.captureException(err, { tags: { feature: "university-combobox" } });
+          reportError(err, { tags: { feature: "university-combobox" } });
           if (id === requestId.current) {
             setResults([]);
             setLoading(false);

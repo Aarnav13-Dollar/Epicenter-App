@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import * as Sentry from "@sentry/nextjs";
+import { reportError } from "@/lib/report-error";
 import { Search } from "lucide-react";
 import type { SearchResult } from "@/lib/actions/search";
 
@@ -76,7 +76,7 @@ export function SearchPalette({
         .catch((err) => {
           // Without this, a failed search action left `loading` stuck true
           // forever — "Searching…" with no way out (design-skill review, 6.5.8).
-          Sentry.captureException(err, { tags: { feature: "search" } });
+          reportError(err, { tags: { feature: "search" } });
           if (id === requestId.current) {
             setResults([]);
             setLoading(false);

@@ -40,7 +40,7 @@ export function StudentTabs({ studentId }: { studentId: string }) {
               // in place of fill contrast).
               "relative rounded-pill px-3.5 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow",
               active
-                ? "bg-glass-heavy font-bold text-ink shadow-glass backdrop-blur-glass after:absolute after:inset-x-3 after:bottom-0.5 after:h-[3px] after:rounded-pill after:bg-yellow"
+                ? "bg-glass-heavy font-bold text-ink shadow-glass after:absolute after:inset-x-3 after:bottom-0.5 after:h-[3px] after:rounded-pill after:bg-yellow"
                 : "text-ink-secondary hover:bg-surface-muted hover:text-ink",
             )}
           >

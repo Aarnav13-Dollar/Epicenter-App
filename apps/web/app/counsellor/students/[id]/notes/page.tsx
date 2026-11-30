@@ -14,7 +14,7 @@ type NoteRow = {
 };
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
+  return new Date(iso).toLocaleDateString("en-GB", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -79,7 +79,7 @@ export default async function StudentNotesTab({
                       // place of solid black fill for the private-note badge.
                       "ml-auto inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[11px] font-bold",
                       isPrivate
-                        ? "border border-ink/25 bg-glass-heavy text-ink shadow-glass backdrop-blur-glass"
+                        ? "border border-ink/25 bg-glass-heavy text-ink shadow-glass"
                         : "border border-border-strong bg-surface-muted text-ink-secondary",
                     )}
                   >

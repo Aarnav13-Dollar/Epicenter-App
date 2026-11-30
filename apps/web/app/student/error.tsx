@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import * as Sentry from "@sentry/nextjs";
+import { reportError } from "@/lib/report-error";
 import { AlertCircle } from "lucide-react";
 import { Button, Card, buttonVariants, cn } from "@epicenter/ui";
 
@@ -21,7 +21,7 @@ export default function StudentError({
   reset: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    reportError(error);
   }, [error]);
 
   return (

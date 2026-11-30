@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
@@ -13,6 +14,12 @@ export type ActionState = { error?: string; savedAt?: number };
 // counsellor has push_epicenter_to_google enabled — best-effort: a Google
 // push failure never blocks saving the Epicenter-native event.
 export async function createCalendarEvent(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return once("createCalendarEvent", [formData], () => createCalendarEventOnce(_prev, formData));
+}
+async function createCalendarEventOnce(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {

@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -13,6 +14,12 @@ const CATEGORIES: ShortlistCategory[] = ["reach", "target", "safety"];
 // The student can only SUGGEST — RLS forces suggested_by='student',
 // status='awaiting_review', category=null. The counsellor categorises later.
 export async function suggestUniversity(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return once("suggestUniversity", [formData], () => suggestUniversityOnce(_prev, formData));
+}
+async function suggestUniversityOnce(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
@@ -79,6 +86,12 @@ export async function savePriorities(
 
 // --- Counsellor: add a university to the shortlist (UC4) ----------------------
 export async function addUniversity(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return once("addUniversity", [formData], () => addUniversityOnce(_prev, formData));
+}
+async function addUniversityOnce(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {

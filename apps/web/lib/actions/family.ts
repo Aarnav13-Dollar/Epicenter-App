@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
@@ -12,6 +13,9 @@ const uuid = (s: string) => /^[0-9a-f-]{36}$/.test(s);
 
 /** The token is returned once and only its hash is stored. Nothing is emailed. */
 export async function inviteParent(studentId: string, rawEmail: string): Promise<FamilyState> {
+  return once("inviteParent", [studentId, rawEmail], () => inviteParentOnce(studentId, rawEmail));
+}
+async function inviteParentOnce(studentId: string, rawEmail: string): Promise<FamilyState> {
   const email = rawEmail.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
   const db = await createClient();

@@ -176,3 +176,18 @@
 - Cached in memory for ten minutes: university profiles and test definitions, whose RLS is `using (true)`. **Opportunities are not cached across users**, although the brief lists them: their RLS varies by role, school and what the school has hidden. They are shared within one request only.
 - The expiry sweep runs once a day per process instead of on every page.
 - The digest's facts (SQL) load with the page and fix the card's height; the wording streams in behind it.
+
+### Bundle, fonts and smoothness
+- The Sentry browser SDK loads when the page is idle. Errors before that are buffered and sent. Nothing is dropped from reporting; only the first moments of performance tracing are.
+- `@epicenter/ui` is imported per component. Shared JS 189 to 105 kB.
+- Satoshi is served from the app (`next/font/local`, weights 400, 500, 700; 600 uses 700 as before). The files are Fontshare's own. **TODO(PO):** confirm the ITF Free Font License covers your distribution before the repository is shared outside the team.
+- Visual trade-offs, all where the blur was invisible or costly: no blur on the sidebars (nothing scrolls behind them), AI badges, tab pills and digest card; the page behind a modal is dimmed at 40% instead of blurred at 30%. Dialogs, the notification panel and popovers keep their glass.
+- Dates use a fixed locale (en-GB) instead of the machine's, which differs between server and browser. The calendar renders in the browser only, since it lays out days in the viewer's time zone.
+
+### Zero glitches
+- **Confirm is deliberately not optimistic.** Complete is never shown before the server has recorded who confirmed it. Adding to a plan and dismissing a flag are optimistic, with rollback.
+- Creates are idempotent: the same person sending the same thing within three seconds gets the first result (`lib/once.ts`, keyed by user, in memory, so per server process). Button handlers also hold a synchronous lock.
+- Approving an opportunity leaves the card in place saying Approved. It used to vanish 0.6 s later and shift the list by 0.19.
+- Two specs now wait for a database row instead of reading it in the same instant as the optimistic update; what they assert is unchanged. `opportunities.spec` follows the new Approved state.
+- Error boundaries on every section, inside its shell. Secondary pieces (notifications, digest) fail alone.
+- `tests/e2e/tests/demo.spec.ts` walks the whole demo as every role and fails on any console error or warning, page error, failed request, hydration message, or layout shift of 0.05. `net::ERR_ABORTED` is not counted: Chromium reports it for prefetches dropped by the next click and for consumed streams.

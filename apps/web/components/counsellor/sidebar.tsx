@@ -54,7 +54,7 @@ export function Sidebar({
   const items = navFor(role);
 
   return (
-    <aside className="sticky top-4 flex h-[calc(100vh-2rem)] flex-col rounded-xl border border-black/[0.08] bg-glass p-4 shadow-glass backdrop-blur-glass">
+    <aside className="sticky top-4 flex h-[calc(100vh-2rem)] flex-col rounded-xl border border-black/[0.08] bg-glass p-4 shadow-glass">
       <div className="mb-6 px-2 pt-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
           {ROLE_LABELS[role]}

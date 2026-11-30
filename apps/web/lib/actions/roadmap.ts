@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { canTransition, TASK_MODEL, type TaskStatus } from "@/lib/tick-then-confirm";
@@ -12,6 +13,12 @@ function revalidateRoadmap(studentId: string) {
 }
 
 export async function createMilestone(
+  _prev: RoadmapState,
+  formData: FormData,
+): Promise<RoadmapState> {
+  return once("createMilestone", [formData], () => createMilestoneOnce(_prev, formData));
+}
+async function createMilestoneOnce(
   _prev: RoadmapState,
   formData: FormData,
 ): Promise<RoadmapState> {
@@ -31,6 +38,12 @@ export async function createMilestone(
 }
 
 export async function createTask(
+  _prev: RoadmapState,
+  formData: FormData,
+): Promise<RoadmapState> {
+  return once("createTask", [formData], () => createTaskOnce(_prev, formData));
+}
+async function createTaskOnce(
   _prev: RoadmapState,
   formData: FormData,
 ): Promise<RoadmapState> {
@@ -85,9 +98,9 @@ export async function createTask(
 // Counsellor confirmation — the ONLY path a task reaches `complete`. Validated
 // through the shared tick-then-confirm machine and the DB (RLS + the student
 // policy that forbids students setting complete/confirmed_by).
-export async function confirmTask(formData: FormData): Promise<void> {
+export async function confirmTask(formData: FormData): Promise<boolean> {
   const taskId = String(formData.get("taskId") ?? "");
-  if (!taskId) return;
+  if (!taskId) return false;
 
   const supabase = await createClient();
   const { data: task } = await supabase
@@ -95,24 +108,26 @@ export async function confirmTask(formData: FormData): Promise<void> {
     .select("status, student_id")
     .eq("id", taskId)
     .maybeSingle();
-  if (!task) return;
+  if (!task) return false;
 
   if (!canTransition(TASK_MODEL, task.status as TaskStatus, "complete", "counsellor")) {
-    // Not awaiting confirmation — ignore (button only renders when it is).
-    return;
+    // Already confirmed (a second click) counts as done; anything else is refused.
+    return task.status === "complete";
   }
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  await supabase
+  const { data: saved } = await supabase
     .from("tasks")
     .update({
       status: "complete",
       confirmed_by: user?.id,
       confirmed_at: new Date().toISOString(),
     })
-    .eq("id", taskId);
+    .eq("id", taskId)
+    .select("id");
 
   revalidateRoadmap(task.student_id as string);
+  return Boolean(saved?.length);
 }

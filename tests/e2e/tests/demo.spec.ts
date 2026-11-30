@@ -1,0 +1,111 @@
+/// <reference lib="dom" />
+import { test, expect, type Page } from "@playwright/test";
+import { createHash, randomBytes } from "node:crypto";
+import { clientFor } from "../support/db";
+
+// The management demo, click by click, as every role, on the production build.
+// Fails on any console error or warning, page error, failed request, hydration
+// message, or layout shift of 0.05 or more. Soak: npx playwright test demo.spec.ts --repeat-each=20 --workers=1
+const PW = "Test-Passw0rd!"; const S13 = "13000000-0000-0000-0000-000000000001"; const PARENT = "s13-parent@epicenter-test.dev";
+// DEMO_TZ=Asia/Kolkata runs the browser in another zone and locale: hydration bugs hide there.
+if (process.env.DEMO_TZ) test.use({ timezoneId: process.env.DEMO_TZ, locale: "en-IN" });
+const CLS_MAX = 0.05;
+
+function watch(page: Page) {
+  const problems: string[] = []; let where = "start";
+  page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") problems.push(`[${where}] console ${m.type()}: ${m.text().slice(0, 240)}`); });
+  page.on("pageerror", (e) => problems.push(`[${where}] page error: ${e.message.slice(0, 240)}`));
+  page.on("response", (r) => { if (r.status() >= 400) problems.push(`[${where}] HTTP ${r.status()} ${new URL(r.url()).pathname}`); });
+  page.on("requestfailed", (r) => {
+    const why = r.failure()?.errorText ?? "";
+    // Chromium reports a prefetch or stream dropped by the next navigation, and a consumed RSC stream, as ERR_ABORTED.
+    if (why !== "net::ERR_ABORTED") problems.push(`[${where}] request failed: ${why} ${new URL(r.url()).pathname}`);
+  });
+  return { problems, at: (w: string) => { where = w; } };
+}
+test("the whole demo runs clean, as every role", async ({ page, browserName }) => {
+  test.setTimeout(300_000); test.skip(browserName !== "chromium");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    const w = window as unknown as { __shift: number; __what: string[] }; w.__shift = 0; w.__what = [];
+    new PerformanceObserver((l) => { for (const e of (l as PerformanceObserverEntryList).getEntries() as unknown as { hadRecentInput: boolean; value: number; sources?: { node?: Element }[] }[]) if (!e.hadRecentInput) { w.__shift += e.value; w.__what.push(`${e.value.toFixed(3)} ${e.sources?.map((s) => s.node?.tagName + "." + String(s.node?.className ?? "").slice(0, 40)).join(",")}`); } }).observe({ type: "layout-shift", buffered: true } as PerformanceObserverInit);
+  });
+  const { problems, at } = watch(page);
+  const settle = async (name: string) => {
+    await page.waitForTimeout(350);
+    const s = await page.evaluate(() => { const w = window as unknown as { __shift: number; __what: string[] }; const r = [w.__shift, w.__what.join(" | ")] as const; w.__shift = 0; w.__what = []; return r; });
+    if (s[0] >= CLS_MAX) problems.push(`[${name}] layout shift ${s[0].toFixed(3)}: ${s[1].slice(0, 300)}`);
+  };
+  const c = await clientFor("rls-counsellor1@epicenter-test.dev", PW); const s = await clientFor("s13-student@epicenter-test.dev", PW); const a = await clientFor("s13-admin@epicenter-test.dev", PW); const p = await clientFor(PARENT, PW);
+  const { data: { user: cu } } = await c.auth.getUser(); const month = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 8) + "01";
+  const unlink = async () => { await c.from("parent_links").delete().eq("student_id", S13); await c.from("parent_invites").update({ revoked_at: new Date().toISOString() }).eq("student_id", S13).is("used_at", null); };
+  const login = async (email: string, home: string) => {
+    at(`login ${email}`); await page.context().clearCookies(); await page.goto("/login");
+    await page.fill("#email", email); await page.fill("#password", PW); await page.click('button[type="submit"]');
+    await page.waitForURL(`**${home}`); await expect(page.locator("main h1:visible").first()).toBeVisible(); await settle(`login ${email}`);
+  };
+  const tab = async (link: string, heading: RegExp | string, scope = page.locator("aside nav")) => { at(link); const nav = scope.getByRole("link", { name: link, exact: true }); await nav.click(); await expect(nav).toHaveAttribute("aria-current", "page", { timeout: 15_000 }); await expect(page.locator("main [role=status][aria-label^=Loading]")).toHaveCount(0, { timeout: 15_000 }); await expect(page.locator("main").getByRole("heading", { name: heading }).first()).toBeVisible({ timeout: 15_000 }); await settle(link); };
+  const cand = { title: "Demo walk candidate", organiser: "E2E", type: "competition", subjects: ["economics"], vertical: "academic", effort_hours: 5, registration_url: "https://example.com/", source_url: "https://example.com/", status: "pending", scope: "global", discovered: false };
+  const note = `DEMOWALK private ${Date.now()}`; const familyNote = `DEMOWALK family ${Date.now()}`;
+
+  // Known starting state.
+  await c.from("plan_overrides").delete().eq("student_id", S13); await c.from("tasks").delete().eq("student_id", S13).not("plan_key", "is", null);
+  await c.from("monthly_reports").update({ status: "draft" }).eq("student_id", S13).eq("month", month); await c.from("notes").delete().eq("student_id", S13).like("final_text", "DEMOWALK%");
+  await s.from("documents").delete().eq("owner_id", S13); await s.from("documents").insert({ owner_id: S13, storage_path: `${S13}/demo-essay.pdf` });
+  const { data: have } = await a.from("opportunities").select("id").eq("title", cand.title).maybeSingle();
+  if (have) await a.from("opportunities").update(cand).eq("id", have.id); else await a.from("opportunities").insert(cand);
+  await unlink(); const token = randomBytes(32).toString("base64url");
+  await c.from("parent_invites").insert({ student_id: S13, email: PARENT, token_hash: createHash("sha256").update(token).digest("hex"), created_by: cu!.id }); await p.rpc("accept_parent_invite", { token }); await p.rpc("give_parent_consent", { student: S13, consent_version: "2026-11-v1" });
+  try {
+    // 0:00 Student: assessments, 3:00 Profile Builder.
+    await login("s13-student@epicenter-test.dev", "/student/home");
+    await tab("Assessments", "Assessments");
+    await tab("Profile Builder", "Profile Builder");
+    at("add to plan"); const add = page.getByRole("button", { name: /^Add to my plan/ }).first(); const title = (await add.textContent())!.replace(/^Add to my plan: /, "");
+    await add.dblclick(); // a double click must add one thing, once
+    await expect(page.getByText("On your roadmap").first()).toBeVisible();
+    await expect.poll(async () => (await s.from("tasks").select("title").not("plan_key", "is", null)).data).toEqual([{ title }]);
+    for (const [l, h] of [["Roadmap", "Your roadmap"], ["Notes", "Notes"], ["Universities", /Find universities/], ["College Shortlist", /./], ["Alumni Network", /./], ["My Application", /./], ["My Calendar", /./], ["My Profile", /./], ["Home", /^Hi /]] as const) await tab(l, h);
+
+    // 1:00 Counsellor: Compass, plan, report, notes.
+    await login("rls-counsellor1@epicenter-test.dev", "/counsellor/dashboard");
+    for (const [l, h] of [["Students", "Your caseload"], ["Applications Centre", /./], ["Internal Notes", /./], ["Reports", /./], ["Opportunities", "Opportunities"], ["Alumni Network", /./], ["Forms", "Forms"], ["My Calendar", /./], ["Dashboard", /^Good day/]] as const) await tab(l, h);
+    at("open student"); await page.locator("aside nav").getByRole("link", { name: "Students", exact: true }).click(); await page.locator(`main a[href="/counsellor/students/${S13}"]`).first().click();
+    await expect(page.getByRole("heading", { name: "Compass Tester", level: 1 })).toBeVisible(); await expect(page.getByText("Profile completion")).toBeVisible(); await settle("open student");
+    const tabs = page.locator("main nav").first();
+    await tab("Compass", "Strengths", tabs);
+    at("based on"); await page.locator("main summary").first().click(); await settle("based on");
+    await tab("Plan", "Gap analysis", tabs);
+    at("pin"); const pin = page.getByRole("button", { name: /^Pin / }).first(); const what = (await pin.textContent())!.replace(/^Pin /, ""); await pin.click(); await expect(page.getByRole("button", { name: `Unpin ${what}`, exact: true })).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: `Unpin ${what}`, exact: true }).click(); await expect(page.getByRole("button", { name: `Pin ${what}`, exact: true })).toBeVisible({ timeout: 15_000 });
+    at("report"); await page.getByRole("button", { name: /Draft this month|Redraft/ }).click(); await expect(page.getByRole("button", { name: "Drafting…" })).toBeVisible(); await expect(page.getByRole("button", { name: "Drafting…" })).toHaveCount(0, { timeout: 30_000 });
+    await page.getByLabel("Report text").first().fill("A focused month, reviewed by the counsellor."); await page.getByRole("button", { name: "Release report" }).first().click();
+    await expect.poll(async () => (await s.from("monthly_reports").select("body").eq("month", month)).data?.[0]?.body).toBe("A focused month, reviewed by the counsellor.");
+    await tab("Meeting Notes", /./, tabs).catch(async () => { await expect(page.getByLabel("New meeting note")).toBeVisible(); });
+    at("private note"); await page.getByLabel("New meeting note").fill(note); await page.getByRole("radio", { name: "Counsellor only" }).click(); await page.getByRole("button", { name: "Save note" }).dblclick();
+    await expect(page.getByRole("listitem").filter({ hasText: note })).toHaveCount(1, { timeout: 15_000 });
+    await page.getByLabel("New meeting note").fill(familyNote); await page.getByRole("radio", { name: "Family" }).click(); await page.getByRole("button", { name: "Save note" }).click(); await expect(page.getByRole("listitem").filter({ hasText: familyNote })).toHaveCount(1, { timeout: 15_000 });
+    expect((await c.from("notes").select("id").eq("student_id", S13).eq("final_text", note)).data).toHaveLength(1);
+    for (const l of ["Roadmap", "Universities", "Shortlist", "Applications", "Documents", "Family", "Overview"]) { at(l); await tabs.getByRole("link", { name: l, exact: true }).click(); await expect(tabs.getByRole("link", { name: l, exact: true })).toHaveAttribute("aria-current", "page"); await expect(page.locator("main [role=status][aria-label^=Loading]")).toHaveCount(0, { timeout: 15_000 }); await settle(l); }
+
+    // 6:15 Epicenter admin: review a candidate.
+    await login("s13-admin@epicenter-test.dev", "/admin/opportunities");
+    at("approve"); await page.getByRole("button", { name: `Approve ${cand.title}` }).click(); await expect(page.getByText("Approved. Students can now be matched with it.")).toBeVisible({ timeout: 20_000 }); await settle("approve");
+    at("add dialog"); await page.getByRole("button", { name: "Add opportunity" }).click(); await expect(page.getByRole("dialog")).toBeVisible(); await page.keyboard.press("Escape"); await expect(page.getByRole("dialog")).toHaveCount(0); await settle("add dialog");
+
+    // 7:00 Parent, then the student's exact preview.
+    await login(PARENT, "/parent");
+    await expect(page.getByText(familyNote)).toBeVisible(); expect(await page.content()).not.toContain(note);
+    at("bell"); await page.getByRole("button", { name: /^Notifications/ }).click(); await expect(page.getByRole("dialog", { name: "Notifications" })).toBeVisible(); await page.keyboard.press("Escape"); await settle("bell");
+    await login("s13-student@epicenter-test.dev", "/student/home");
+    await tab("Family", "What my parents see"); await expect(page.getByText(familyNote)).toBeVisible();
+    at("share"); await page.getByRole("checkbox", { name: /demo-essay/ }).click(); await expect(page.getByText("Family can see this")).toBeVisible({ timeout: 15_000 }); await settle("share");
+
+    // Impatient clicking: the last click wins, nothing breaks.
+    at("rapid navigation"); for (const l of ["Roadmap", "Universities", "Assessments", "Notes", "Profile Builder"]) await page.locator("aside nav").getByRole("link", { name: l, exact: true }).click({ noWaitAfter: true });
+    await expect(page.locator("main").getByRole("heading", { name: "Profile Builder", level: 1 })).toBeVisible({ timeout: 15_000 }); await settle("rapid navigation");
+  } finally {
+    await unlink(); await a.from("opportunities").update({ status: "rejected" }).eq("title", cand.title); await c.from("notes").delete().eq("student_id", S13).like("final_text", "DEMOWALK%"); await s.from("documents").delete().eq("owner_id", S13); await c.from("tasks").delete().eq("student_id", S13).not("plan_key", "is", null);
+  }
+  expect(problems, problems.join("\n")).toEqual([]);
+});

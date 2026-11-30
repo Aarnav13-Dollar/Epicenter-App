@@ -1,4 +1,5 @@
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
+import { Dismissible } from "@/components/shared/dismissible";
 import { AiBadge } from "@epicenter/ui";
 import { dismissRiskFlag } from "@/lib/actions/risk-flags";
 import type { ActiveRiskFlag } from "@/lib/risk-flags";
@@ -18,9 +19,13 @@ export function RiskFlagsPanel({
   return (
     <div className="flex flex-col gap-2">
       {flags.map((flag) => (
-        <div
+        <Dismissible
           key={flag.id}
+          label="Dismiss flag"
+          action={dismissRiskFlag}
+          fields={{ flagId: flag.id, studentId }}
           className="flex items-start gap-3 rounded-lg border border-overdue-border bg-overdue-bg px-4 py-3"
+          buttonClassName="rounded-md p-1 text-overdue-ink transition-colors hover:bg-overdue-border/40"
         >
           <AlertTriangle
             className="mt-0.5 size-4 shrink-0 text-overdue-ink"
@@ -35,18 +40,7 @@ export function RiskFlagsPanel({
             </div>
             <p className="text-sm text-ink">{flag.summary}</p>
           </div>
-          <form action={dismissRiskFlag}>
-            <input type="hidden" name="flagId" value={flag.id} />
-            <input type="hidden" name="studentId" value={studentId} />
-            <button
-              type="submit"
-              aria-label="Dismiss flag"
-              className="rounded-md p-1 text-overdue-ink transition-colors hover:bg-overdue-border/40"
-            >
-              <X className="size-4" aria-hidden />
-            </button>
-          </form>
-        </div>
+        </Dismissible>
       ))}
     </div>
   );

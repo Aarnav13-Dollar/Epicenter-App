@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 import { DISCOVERY_INPUT, discoverOpportunities, isDuplicate, logAiAction, OPP_SUBJECTS, OPP_TYPES, VERTICALS, type DiscoveryInput } from "@epicenter/ai";
@@ -13,6 +14,9 @@ const DENIED = "You don't have permission to change that.";
 const isDate = (s: string) => /^20\d\d-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s));
 
 export async function saveOpportunity(id: string | null, fd: FormData): Promise<OppState> {
+  return once("saveOpportunity", [id, fd], () => saveOpportunityOnce(id, fd));
+}
+async function saveOpportunityOnce(id: string | null, fd: FormData): Promise<OppState> {
   const user = await getSessionUser();
   if (!user) return { error: "Please sign in again." };
   const admin = user.role === "epicenter_admin";
@@ -59,7 +63,8 @@ export async function decideOpportunity(id: string, status: "approved" | "reject
   }
   const { data, error } = await db.from("opportunities").update({ status }).eq("id", id).select("id");
   if (error || !data?.length) return { error: DENIED };
-  PATHS();
+  // No revalidation: the card says Approved where it is. Refreshing here pulled
+  // it out of the list half a second after the click and everything jumped.
   return { ok: true };
 }
 
@@ -83,6 +88,9 @@ export async function setHidden(id: string, hidden: boolean): Promise<OppState> 
   return { ok: true };
 }
 export async function flagOpportunity(id: string, reason: string, detail: string): Promise<OppState> {
+  return once("flagOpportunity", [id, reason, detail], () => flagOpportunityOnce(id, reason, detail));
+}
+async function flagOpportunityOnce(id: string, reason: string, detail: string): Promise<OppState> {
   if (!["link_broken", "wrong_deadline", "expired", "not_eligible", "other"].includes(reason)) return { error: "Choose a reason." };
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();

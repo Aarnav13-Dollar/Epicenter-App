@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +18,12 @@ export type Question = {
 // UC10 Screen 2: native form builder. No external OAuth needed — questions are
 // stored as jsonb and rendered/answered entirely inside the app.
 export async function createNativeForm(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return once("createNativeForm", [formData], () => createNativeFormOnce(_prev, formData));
+}
+async function createNativeFormOnce(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
@@ -69,6 +76,12 @@ export async function createEmbedForm(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  return once("createEmbedForm", [formData], () => createEmbedFormOnce(_prev, formData));
+}
+async function createEmbedFormOnce(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const title = String(formData.get("title") ?? "").trim();
   const source = String(formData.get("source") ?? "") as FormSource;
   const url = String(formData.get("url") ?? "").trim();
@@ -112,6 +125,12 @@ export async function submitFormResponse(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  return once("submitFormResponse", [formData], () => submitFormResponseOnce(_prev, formData));
+}
+async function submitFormResponseOnce(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const formId = String(formData.get("formId") ?? "");
   const answers = JSON.parse(String(formData.get("answers") ?? "{}"));
   if (!formId) return { error: "Missing form." };
@@ -141,6 +160,12 @@ export async function submitFormResponse(
 // API access to detect a real Microsoft/Google Forms submission, so the
 // student explicitly confirms they submitted it (SU8 Screen 3's "Complete").
 export async function acknowledgeEmbedForm(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return once("acknowledgeEmbedForm", [formData], () => acknowledgeEmbedFormOnce(_prev, formData));
+}
+async function acknowledgeEmbedFormOnce(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {

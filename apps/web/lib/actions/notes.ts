@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import * as Sentry from "@sentry/nextjs";
@@ -76,6 +77,12 @@ function parseProposedTasks(raw: string): { title: string; category: string }[] 
 // keeps what they originally typed (audit trail per §1.1) and final_text is the
 // approved (possibly edited) cleaned text; ai_cleaned drives the permanent badge.
 export async function createNote(
+  _prev: NoteState,
+  formData: FormData,
+): Promise<NoteState> {
+  return once("createNote", [formData], () => createNoteOnce(_prev, formData));
+}
+async function createNoteOnce(
   _prev: NoteState,
   formData: FormData,
 ): Promise<NoteState> {

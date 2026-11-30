@@ -1,5 +1,6 @@
 "use server";
 
+import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 import { generateCompass, logAiAction } from "@epicenter/ai";
@@ -11,6 +12,9 @@ export type CompassState = { error?: string; ok?: boolean };
 
 /** Staff only: RLS on student_compass refuses everyone else. */
 export async function buildCompass(studentId: string): Promise<CompassState> {
+  return once("buildCompass", [studentId], () => buildCompassOnce(studentId));
+}
+async function buildCompassOnce(studentId: string): Promise<CompassState> {
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return { error: "Please sign in again." };

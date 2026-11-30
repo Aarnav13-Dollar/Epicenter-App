@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Copy } from "lucide-react";
 import { Button, Card, CardDescription, CardTitle, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, StatusPill } from "@epicenter/ui";
@@ -9,9 +9,9 @@ import { fmtDate } from "@/lib/opportunity-view";
 
 const field = "w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-yellow";
 function useRun() {
-  const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null); const [refreshing, start] = useTransition(); const router = useRouter();
+  const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null); const [refreshing, start] = useTransition(); const router = useRouter(); const running = useRef(false);
   // A redirect() inside an action rejects on purpose; let Next handle it.
-  const run = async (fn: () => Promise<FamilyState>) => { setBusy(true); setError(null); try { const r = await fn(); if (r?.error) setError(r.error); else start(() => router.refresh()); return r ?? {}; } catch (e) { if (String((e as { digest?: string })?.digest).startsWith("NEXT_REDIRECT")) throw e; setError("Something went wrong. Please try again."); return { error: "x" }; } finally { setBusy(false); } };
+  const run = async (fn: () => Promise<FamilyState>) => { if (running.current) return {}; running.current = true; setBusy(true); setError(null); try { const r = await fn(); if (r?.error) setError(r.error); else start(() => router.refresh()); return r ?? {}; } catch (e) { if (String((e as { digest?: string })?.digest).startsWith("NEXT_REDIRECT")) throw e; setError("Something went wrong. Please try again."); return { error: "x" }; } finally { running.current = false; setBusy(false); } };
   return { busy: busy || refreshing, error, run };
 }
 export function ConsentForm({ studentId, version, firstName }: { studentId: string; version: string; firstName: string }) {

@@ -1,7 +1,6 @@
 import { after } from "next/server";
 import { Card } from "@epicenter/ui";
 import { createClient } from "@/lib/supabase/server";
-import { confirmTask } from "@/lib/actions/roadmap";
 import {
   runStalledDetection,
   getActiveStalledAlerts,
@@ -9,7 +8,7 @@ import {
 import { StalledAlertsPanel } from "@/components/counsellor/stalled-alerts-panel";
 import { AddMilestoneDialog } from "@/components/counsellor/add-milestone-dialog";
 import { AddTaskDialog } from "@/components/counsellor/add-task-dialog";
-import { TaskStatusBadge } from "@/components/counsellor/task-status-badge";
+import { TaskStatusWithConfirm } from "@/components/counsellor/confirm-task";
 import type { TaskStatus } from "@/lib/tick-then-confirm";
 
 type Milestone = { id: string; title: string };
@@ -23,7 +22,7 @@ type Task = {
 
 function formatDue(iso: string | null): string | null {
   if (!iso) return null;
-  return new Date(iso).toLocaleDateString(undefined, {
+  return new Date(iso).toLocaleDateString("en-GB", {
     month: "short",
     day: "numeric",
   });
@@ -145,18 +144,7 @@ export default async function StudentRoadmapTab({
                           </p>
                         ) : null}
                       </div>
-                      <TaskStatusBadge status={t.status} />
-                      {t.status === "pending_review" ? (
-                        <form action={confirmTask}>
-                          <input type="hidden" name="taskId" value={t.id} />
-                          <button
-                            type="submit"
-                            className="rounded-md bg-yellow px-3 py-1.5 text-sm font-bold text-ink transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
-                          >
-                            Confirm
-                          </button>
-                        </form>
-                      ) : null}
+                      <TaskStatusWithConfirm taskId={t.id} status={t.status} />
                     </li>
                   ))}
                 </ul>
