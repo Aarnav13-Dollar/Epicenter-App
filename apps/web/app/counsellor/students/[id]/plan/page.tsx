@@ -11,11 +11,9 @@ import { ReportsPanel } from "@/components/builder/reports";
 export default async function CounsellorPlanPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const db = await createClient();
-  const { data: profile } = await db.from("student_profiles").select("user_id").eq("user_id", id).maybeSingle();
+  const [{ data: profile }, r, reports, opps] = await Promise.all([db.from("student_profiles").select("user_id").eq("user_id", id).maybeSingle(), loadPlan(db, id), loadReports(db, id), loadOpportunities(db)]);
   if (!profile) notFound();
-  const r = await loadPlan(db, id);
   if (r.locked) return <Card className="py-10 text-center"><h2 className="text-xl font-bold text-ink">The plan opens after one assessment</h2><p className="mx-auto mt-2 max-w-md text-sm text-ink-secondary">Ask the student to finish any one test from their Assessments page.</p></Card>;
-  const [reports, opps] = await Promise.all([loadReports(db, id), loadOpportunities(db)]);
   const inPlan = new Set(r.plan.items.map((i) => i.key));
   const options = opps.filter((o) => o.status === "approved" && !inPlan.has(`opp:${o.id}`)).map((o) => ({ key: `opp:${o.id}`, title: o.title, detail: `${o.organiser} · ${deadlineLabel(o)}` })).sort((a, b) => a.title.localeCompare(b.title));
   const removed = r.overrides.removed.map((key) => ({ key, title: opps.find((o) => `opp:${o.id}` === key)?.title ?? "An action for the student's own work" }));

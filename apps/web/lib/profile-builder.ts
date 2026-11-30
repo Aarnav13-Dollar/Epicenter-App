@@ -47,11 +47,14 @@ export async function planInputs(db: SupabaseClient, studentId: string) {
 
 /** Recomputes when anything it depends on changes (and daily, since it is dated). AI wording only on request. */
 export async function loadPlan(db: SupabaseClient, studentId: string, opts: { ai?: boolean; actorId?: string } = {}): Promise<{ locked: true } | { locked: false; plan: PlanView; accepted: AcceptedTask[]; overrides: PlanOverrides; refreshedAt: string; aiUsed: boolean }> {
-  if (!isBuilderUnlocked(await loadAttempts(db, studentId))) return { locked: true };
-  const { profile, overrides, opps, accepted } = await planInputs(db, studentId);
+  // Everything a plan needs is independent, so it loads together.
+  const [attempts, { profile, overrides, opps, accepted }, { data: prev }] = await Promise.all([
+    loadAttempts(db, studentId), planInputs(db, studentId),
+    db.from("profile_plans").select("context_hash, content, ai_used, refreshed_at").eq("student_id", studentId).maybeSingle(),
+  ]);
+  if (!isBuilderUnlocked(attempts)) return { locked: true };
   const today = todayIST();
   const hash = createHash("sha256").update(JSON.stringify({ v: 2, today, profile, overrides, opps: opps.map((o) => [o.id, o.deadline, o.last_deadline, o.title]).sort() })).digest("hex");
-  const { data: prev } = await db.from("profile_plans").select("context_hash, content, ai_used, refreshed_at").eq("student_id", studentId).maybeSingle();
   const old = prev?.content as PlanView | undefined;
   if (prev && old && prev.context_hash === hash && !opts.ai) return { locked: false, plan: old, accepted, overrides, refreshedAt: prev.refreshed_at as string, aiUsed: prev.ai_used as boolean };
   const plan = buildPlan(profile, opps, overrides, today);

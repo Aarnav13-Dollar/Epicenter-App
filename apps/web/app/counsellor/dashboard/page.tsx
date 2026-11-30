@@ -3,8 +3,8 @@ import { Clock } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@epicenter/ui";
-import { getDigest } from "@/lib/digest";
-import { DigestCard } from "@/components/counsellor/digest-card";
+import { getDigestFacts } from "@/lib/digest";
+import { DigestSlot } from "@/components/counsellor/digest-slot";
 import { AttentionListCard, type AttentionItem } from "@/components/counsellor/attention-list-card";
 import { MiniCalendarCard } from "@/components/counsellor/mini-calendar-card";
 import { ProductTour } from "@/components/shared/product-tour";
@@ -46,7 +46,7 @@ export default async function CounsellorDashboardPage() {
   const startOfNextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString();
 
   const [
-    digest,
+    facts,
     { data: meetingsToday },
     { data: monthEvents },
     { data: riskRows },
@@ -59,7 +59,7 @@ export default async function CounsellorDashboardPage() {
     { data: planRows },
     { data: planTasks },
   ] = await Promise.all([
-    user ? getDigest(user.id) : Promise.resolve([] as string[]),
+    getDigestFacts(),
     supabase
       .from("calendar_events")
       .select("id, title, starts_at, student_id, users:student_id(full_name)")
@@ -224,7 +224,7 @@ export default async function CounsellorDashboardPage() {
       </div>
 
       <div data-tour="dashboard-overview" className="flex flex-col gap-6">
-        <DigestCard lines={digest} />
+        <DigestSlot userId={user!.id} facts={facts} />
 
         <div className="grid gap-4 md:grid-cols-3">
           <Card className="md:col-span-2">

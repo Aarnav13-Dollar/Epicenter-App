@@ -55,18 +55,17 @@ export default async function StudentOverviewPage({
   // the response is already sent, and createClient() needs cookies(), which
   // Next.js doesn't allow reading from inside an after() callback.
   after(() => runRiskDetection(supabase, id));
-  const [riskFlags, handoff] = await Promise.all([
+  const [riskFlags, handoff, { data }] = await Promise.all([
     getActiveRiskFlags(id),
     getHandoffForMe(id),
-  ]);
-
-  const { data } = await supabase
+    supabase
     .from("student_profiles")
     .select(
       "grade, age, intended_major, career_interest, subjects, hobbies, preferred_countries, extracurriculars, test_scores",
     )
     .eq("user_id", id)
-    .maybeSingle();
+    .maybeSingle(),
+  ]);
 
   const p: Profile = {
     grade: data?.grade ?? null,

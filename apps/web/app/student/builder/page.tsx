@@ -12,9 +12,8 @@ export default async function ProfileBuilderPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
   const db = await createClient();
-  const r = await loadPlan(db, user.id);
+  const [r, reports] = await Promise.all([loadPlan(db, user.id), loadReports(db, user.id)]);
   if (r.locked) return <><h1 className="text-3xl font-bold tracking-tight text-ink">Profile Builder</h1><LockedBuilder /></>;
-  const reports = await loadReports(db, user.id);
   const { plan } = r;
   const next = plan.items.filter((i) => i.dateKind === "deadline" && i.date).sort((a, b) => a.date!.localeCompare(b.date!))[0];
   return (

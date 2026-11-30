@@ -1,10 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
+import { cache } from "react";
 import { cookies } from "next/headers";
 
 // Server-side Supabase client (Server Components, Route Handlers, Server Actions).
 // Reads/writes the auth session via the Next.js cookie store. Every query runs
 // through the user's RLS-scoped session — the same guarantee AI features rely on.
-export async function createClient() {
+// One client per request (React cache is request-scoped, never shared between users).
+export const createClient = cache(async () => {
   const cookieStore = await cookies();
 
   return createServerClient(
@@ -28,4 +30,4 @@ export async function createClient() {
       },
     },
   );
-}
+});

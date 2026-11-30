@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { reference } from "./reference-cache";
 
 export type AssessmentKind = "checklist" | "likert" | "timed_choice" | "open_text";
 export interface Assessment { id: string; key: string; kind: AssessmentKind; title: string; summary: string; instructions: string; minutes: number; time_limit_seconds: number | null; attribution: string; attribution_url: string | null }
@@ -9,10 +10,19 @@ export interface Item { id: string; position: number; section: string; prompt: s
 export interface Attempt { id: string; assessment_id: string; status: "in_progress" | "complete"; started_at: string; expires_at: string | null; completed_at: string | null }
 
 export async function loadAssessments(db: SupabaseClient): Promise<Assessment[]> {
-  const { data, error } = await db.from("assessments").select("*").eq("active", true).order("position");
-  if (error) throw new Error(error.message);
-  return (data ?? []) as Assessment[];
+  return reference("assessments", async () => {
+    const { data, error } = await db.from("assessments").select("id, key, kind, title, summary, instructions, minutes, time_limit_seconds, attribution, attribution_url").eq("active", true).order("position");
+    if (error) throw new Error(error.message);
+    return (data ?? []) as Assessment[];
+  });
 }
+/** Definitions only. Answer keys are in another table nobody can read. */
+export const loadItems = (db: SupabaseClient, assessmentId: string): Promise<Item[]> =>
+  reference(`items:${assessmentId}`, async () => {
+    const { data, error } = await db.from("assessment_items").select("id, position, section, prompt, options, figure").eq("assessment_id", assessmentId).order("position");
+    if (error) throw new Error(error.message);
+    return (data ?? []) as Item[];
+  });
 export async function loadAttempts(db: SupabaseClient, studentId: string): Promise<Attempt[]> {
   const { data, error } = await db.from("assessment_attempts").select("id, assessment_id, status, started_at, expires_at, completed_at")
     .eq("student_id", studentId).order("started_at", { ascending: false });

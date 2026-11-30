@@ -68,7 +68,7 @@ export default async function StudentHomePage({
         .order("created_at", { ascending: false })
         .limit(3),
       supabase.from("shortlist_entries").select("id, category"),
-      supabase.from("form_assignments").select("form_id, status").eq("student_id", user!.id),
+      supabase.from("form_assignments").select("form_id, status, forms(id, title, source, questions, external_form_id)").eq("student_id", user!.id),
       supabase
         .from("calendar_events")
         .select("id, title, starts_at")
@@ -90,7 +90,7 @@ export default async function StudentHomePage({
   const notes = (noteRows as Note[]) ?? [];
   const shortlistRows = (shortlist as ShortlistRow[]) ?? [];
   const shortlistCount = shortlistRows.length;
-  const assignments = (assignmentRows as FormAssignment[]) ?? [];
+  const assignments = (assignmentRows as unknown as FormAssignment[]) ?? [];
   const established = tasks.length > 0 || notes.length > 0 || shortlistCount > 0;
 
   const incomplete = tasks.filter((t) => t.status !== "complete");
@@ -123,12 +123,7 @@ export default async function StudentHomePage({
     .filter((t) => t.status !== "complete")
     .map((t) => ({ kind: "task" as const, id: t.id, title: t.title, due: t.due_date }));
   if (assignments.length > 0) {
-    const formIds = assignments.map((a) => a.form_id);
-    const { data: forms } = await supabase
-      .from("forms")
-      .select("id, title, source, questions, external_form_id")
-      .in("id", formIds);
-    const formById = new Map((forms as FormRow[] | null)?.map((f) => [f.id, f]) ?? []);
+    const formById = new Map(((assignmentRows ?? []) as unknown as { forms: FormRow | null }[]).flatMap((a) => (a.forms ? [[a.forms.id, a.forms] as const] : [])));
     todoItems = [
       ...todoItems,
       ...assignments

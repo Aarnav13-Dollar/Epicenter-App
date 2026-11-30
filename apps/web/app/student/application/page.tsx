@@ -46,20 +46,13 @@ export default async function StudentApplicationPage() {
   const { data: appRows } = await supabase
     .from("applications")
     .select(
-      "id, status, decision, offer_conditions, deposit_deadline, shortlist_entries(university_name, course, deadline)",
+      "id, status, decision, offer_conditions, deposit_deadline, shortlist_entries(university_name, course, deadline), application_requirements(id, application_id, title, requirement_type, status, ai_extracted)",
     );
-  const applications = (appRows as Application[] | null) ?? [];
+  const applications = (appRows as unknown as Application[] | null) ?? [];
 
-  const appIds = applications.map((a) => a.id);
-  let requirements: Requirement[] = [];
-  if (appIds.length) {
-    const { data: reqRows } = await supabase
-      .from("application_requirements")
-      .select("id, application_id, title, requirement_type, status, ai_extracted")
-      .in("application_id", appIds)
-      .order("title");
-    requirements = (reqRows as Requirement[]) ?? [];
-  }
+  const requirements = ((appRows ?? []) as unknown as { application_requirements: Requirement[] }[])
+    .flatMap((a) => a.application_requirements)
+    .sort((a, b) => a.title.localeCompare(b.title));
 
   return (
     <div className="flex flex-col gap-6">

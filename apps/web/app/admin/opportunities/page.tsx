@@ -10,8 +10,8 @@ const REASON: Record<string, string> = { link_broken: "Link doesn't work", wrong
 
 export default async function AdminOpportunitiesPage() {
   const db = await createClient();
-  const all = await loadOpportunities(db);
-  const [{ data: flags }, { data: runs }] = await Promise.all([
+  const [all, { data: flags }, { data: runs }] = await Promise.all([
+    loadOpportunities(db),
     db.from("opportunity_flags").select("id, opportunity_id, reason, detail, created_at").is("resolved_at", null).order("created_at"),
     db.from("discovery_runs").select("inserted, candidates, searches, created_at").order("created_at", { ascending: false }).limit(1),
   ]);

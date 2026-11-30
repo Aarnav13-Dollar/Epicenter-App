@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { reference } from "@/lib/reference-cache";
 
 export interface FactSource { url: string; year?: number; note?: string }
 export interface Ranking { publisher: string; rank: string; year: number; url: string }
@@ -22,10 +23,13 @@ export interface UniversityView {
 
 type Row = Record<string, unknown> & { universities: { name: string; country: string } };
 
+/** The same for everyone (RLS on these tables is `using (true)`), so cached. */
 export async function loadUniversities(supabase: SupabaseClient, id?: string): Promise<UniversityView[]> {
-  let q = supabase.from("university_profiles").select("*, universities!inner(name, country)");
-  if (id) q = q.eq("university_id", id);
-  const { data, error } = await q;
+  const all = await reference("universities", () => queryUniversities(supabase));
+  return id ? all.filter((u) => u.id === id) : all;
+}
+async function queryUniversities(supabase: SupabaseClient): Promise<UniversityView[]> {
+  const { data, error } = await supabase.from("university_profiles").select("*, universities!inner(name, country)");
   if (error) throw new Error(error.message);
   const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
   return ((data ?? []) as Row[]).map((r) => ({

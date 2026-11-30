@@ -14,15 +14,13 @@ export default async function CounsellorFormsPage() {
   const [{ data: forms }, { data: assignments }, { data: profiles }] = await Promise.all([
     supabase.from("forms").select("id, title, source").order("id", { ascending: false }),
     supabase.from("form_assignments").select("form_id, status"),
-    supabase.from("student_profiles").select("user_id, grade"),
+    supabase.from("student_profiles").select("user_id, grade, users:user_id(id, full_name, email)"),
   ]);
 
-  const studentIds = (profiles ?? []).map((p) => p.user_id as string);
-  const { data: users } = studentIds.length
-    ? await supabase.from("users").select("id, full_name, email").in("id", studentIds)
-    : { data: [] as { id: string; full_name: string | null; email: string }[] };
+  type Person = { id: string; full_name: string | null; email: string };
+  const users = (profiles ?? []).flatMap((p) => (p.users as unknown as Person | null) ?? []);
   const nameById = new Map(
-    (users ?? []).map((u) => [u.id, u.full_name ?? u.email]),
+    users.map((u) => [u.id, u.full_name ?? u.email]),
   );
   const students = (profiles ?? []).map((p) => ({
     id: p.user_id as string,

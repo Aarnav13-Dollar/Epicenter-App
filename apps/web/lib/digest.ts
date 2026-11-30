@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 import { generateDigest, type DigestItem } from "@epicenter/ai";
@@ -96,24 +97,22 @@ async function detect(): Promise<DigestItem[]> {
   return items;
 }
 
+/** The facts, from SQL only. Fast, and what the card's size depends on. */
+export const getDigestFacts = cache(async (): Promise<DigestItem[]> => {
+  try { return await detect(); } catch (err) { Sentry.captureException(err, { tags: { ai_feature: "digest" } }); return []; }
+});
+
 /**
  * Phrase the digest, cached per counsellor per detected fact-set so Gemini is
  * called at most once per hour for a given caseload state (architecture §4
  * once-per-session rate-limit intent), and re-phrased when the facts change.
- * Best-effort — never throws into the caller (a passive feature must never
- * break the dashboard it's displayed on).
+ * Streamed behind the page: the dashboard never waits for it. Best-effort.
  */
-export async function getDigest(counsellorId: string): Promise<string[]> {
+export async function getDigest(counsellorId: string, items: DigestItem[]): Promise<string[]> {
   try {
-    const items = await detect();
-    const cached = unstable_cache(
-      async (payload: DigestItem[]) => generateDigest(payload),
-      ["counsellor-digest", counsellorId],
-      { revalidate: 3600 },
-    );
-    return await cached(items);
+    return await unstable_cache(async (payload: DigestItem[]) => generateDigest(payload), ["counsellor-digest", counsellorId], { revalidate: 3600 })(items);
   } catch (err) {
     Sentry.captureException(err, { tags: { ai_feature: "digest" } });
-    return [];
+    return items.map((i) => i.fact);
   }
 }

@@ -6,8 +6,7 @@ import { OpportunityForm } from "@/components/opportunities/opportunity-form";
 
 export default async function CounsellorOpportunitiesPage() {
   const db = await createClient();
-  const all = await loadOpportunities(db);
-  const [{ data: hides }, { data: flags }] = await Promise.all([db.from("opportunity_hides").select("opportunity_id"), db.from("opportunity_flags").select("opportunity_id").is("resolved_at", null)]);
+  const [all, { data: hides }, { data: flags }] = await Promise.all([loadOpportunities(db), db.from("opportunity_hides").select("opportunity_id"), db.from("opportunity_flags").select("opportunity_id").is("resolved_at", null)]);
   const pending = all.filter((o) => o.scope === "school" && o.status === "pending");
   const live = all.filter((o) => o.status === "approved" || o.status === "expired");
   return (

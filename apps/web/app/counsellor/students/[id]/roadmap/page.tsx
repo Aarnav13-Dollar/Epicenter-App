@@ -42,10 +42,9 @@ export default async function StudentRoadmapTab({
   // once the response is already sent, and createClient() needs cookies(),
   // which Next.js doesn't allow reading from inside an after() callback.
   after(() => runStalledDetection(supabase, id));
-  const stalledAlerts = await getActiveStalledAlerts(id);
-
-  const [{ data: milestoneRows }, { data: taskRows }, { data: signalRows }] =
+  const [stalledAlerts, { data: milestoneRows }, { data: taskRows }, { data: signalRows }] =
     await Promise.all([
+      getActiveStalledAlerts(id),
       supabase
         .from("roadmap_milestones")
         .select("id, title")
