@@ -56,6 +56,8 @@ export default async function CounsellorDashboardPage() {
     { data: submittedReqs },
     { data: suggestions },
     { data: userRow },
+    { data: planRows },
+    { data: planTasks },
   ] = await Promise.all([
     user ? getDigest(user.id) : Promise.resolve([] as string[]),
     supabase
@@ -103,7 +105,27 @@ export default async function CounsellorDashboardPage() {
       .select("product_tour_completed_at")
       .eq("id", user!.id)
       .maybeSingle(),
+    // Profile Builder: official dates coming up on caseload plans (RLS-scoped).
+    supabase.from("profile_plans").select("student_id, content, users:student_id(full_name)"),
+    supabase.from("tasks").select("student_id, plan_key").not("plan_key", "is", null),
   ]);
+
+  const soon = new Date(now.getTime() + 21 * 86_400_000).toISOString().slice(0, 10);
+  const deadlineItems: AttentionItem[] = (
+    (planRows as (NamedRow & { content: { items: { key: string; title: string; date: string | null; dateKind: string }[] } })[] | null) ?? []
+  )
+    .flatMap((p) =>
+      p.content.items
+        .filter((i) => i.dateKind === "deadline" && i.date && i.date >= todayStr && i.date <= soon)
+        .map((i) => ({ p, i, added: (planTasks ?? []).some((t) => t.student_id === p.student_id && t.plan_key === i.key) })),
+    )
+    .sort((a, b) => a.i.date!.localeCompare(b.i.date!))
+    .map(({ p, i, added }) => ({
+      id: `${p.student_id}-${i.key}`,
+      label: `${studentName(p)}, ${i.title}`,
+      meta: `${new Date(`${i.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}${added ? " · on roadmap" : ""}`,
+      href: `/counsellor/students/${p.student_id}/plan`,
+    }));
 
   const tourCompleted = Boolean(
     (userRow as { product_tour_completed_at: string | null } | null)
@@ -240,6 +262,16 @@ export default async function CounsellorDashboardPage() {
 
           <MiniCalendarCard eventDates={monthEventDates} />
         </div>
+
+        {deadlineItems.length ? (
+          <AttentionListCard
+            title="Plan deadlines"
+            description="Closing in the next three weeks on your students' plans."
+            tone="review"
+            items={deadlineItems}
+            emptyLabel="No plan deadlines in the next three weeks."
+          />
+        ) : null}
 
         <div className="grid gap-4 md:grid-cols-3">
           <AttentionListCard

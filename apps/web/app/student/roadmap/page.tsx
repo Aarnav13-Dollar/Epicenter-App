@@ -15,6 +15,7 @@ type Task = {
   milestone_id: string | null;
   evidence_url: string | null;
   evidence_comment: string | null;
+  link_url: string | null;
 };
 
 const IMAGE_EXT = ["png", "jpg", "jpeg", "webp"];
@@ -35,7 +36,7 @@ export default async function StudentRoadmapPage() {
     supabase
       .from("tasks")
       .select(
-        "id, title, status, due_date, milestone_id, evidence_url, evidence_comment",
+        "id, title, status, due_date, milestone_id, evidence_url, evidence_comment, link_url",
       )
       .order("due_date", { nullsFirst: false }),
   ]);
@@ -109,6 +110,11 @@ export default async function StudentRoadmapPage() {
                             <p className="text-xs text-ink-tertiary">
                               Due {formatDue(t.due_date)}
                             </p>
+                          ) : null}
+                          {t.link_url ? (
+                            <a href={t.link_url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-ink underline underline-offset-4">
+                              Registration page
+                            </a>
                           ) : null}
                         </div>
                         <StudentTaskStatus status={t.status} />

@@ -68,3 +68,5 @@ export {
 export { generateCompass, plainCompass, isGroundedClaim, type Claim, type CompassContent } from "./generate-compass";
 export * from "./opportunity-types";
 export { discoverOpportunities, discoveryPrompt, parseCandidates, DISCOVERY_INPUT, type Candidate, type DiscoveryInput } from "./discover-opportunities";
+export * from "./profile-plan";
+export { explainPlan, draftReport, plainReport, isGroundedText, type ReportFacts } from "./explain-plan";

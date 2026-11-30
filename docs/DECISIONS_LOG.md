@@ -111,3 +111,15 @@
 - Weekly discovery is not scheduled: there is no scheduler, and one would need a service-role key. Expiry runs on page load. It is never counted as verification.
 - Link checks run server-side on links staff typed, so they allow only https on public addresses and re-check each redirect. A name that changes address between the check and the fetch is a small remaining gap, accepted for staff-only use.
 - A dead link blocks approval. A site that refuses automated checks is left to the reviewer.
+
+### 3. Profile Builder
+- **Gate in the database:** no plan row and no accepted item without one finished assessment.
+- **One plan per student, built only from the student bundle** (shared notes, released Compass), whoever triggers it. The counsellor sees exactly the student's plan.
+- Gap levels are 0 to 3 from simple published rules: one point for an activity, one for leading or a result, one for two years. Expectations differ for UK, US and top-20 targets. Nothing on record is always a gap. These thresholds are our judgement and should be reviewed by counsellors.
+- The subject line says "in your subject area", because one area covers history to law. Volunteering never claims to be about a subject.
+- Only an official date is ever called a closing date. Others say "expected" or "aim to finish by". Anything closing after the student applies is left out.
+- UCAS: 15 October and 13 January 2027 read on ucas.com. Later January dates are treated as expected. Common App early deadlines use 1 November.
+- **Accepting** goes through `add_plan_item()`, which takes the title, link and deadline from the verified row, not from the saved plan, and creates a not-started task. Tick-then-confirm is unchanged.
+- A student's entry is recalculated daily and when anything behind it changes. AI wording runs only on "Refresh the plan", to protect the quota, and is discarded if it adds a number.
+- `student_profiles.grade` now allows 9 to 12.
+- Monthly refresh and reports are on demand. There is no scheduler.

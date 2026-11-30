@@ -142,3 +142,46 @@ suite("Stage 13 item 2: opportunities", () => {
     expect((await c1.from("users").update({ school_id: null }).eq("id", user!.id)).error).not.toBeNull();
   });
 });
+
+suite("Stage 13 item 3: Profile Builder", () => {
+  let student: SupabaseClient, locked: SupabaseClient, c1: SupabaseClient, c2: SupabaseClient, parent: SupabaseClient, admin: SupabaseClient;
+  const LOCKED = "11111111-1111-1111-1111-111111111111";
+  const content = (items: unknown[]) => ({ stage: {}, gaps: [], items });
+  beforeAll(async () => { [student, locked, c1, c2, parent, admin] = await Promise.all(["s13-student", "rls-student1", "rls-counsellor1", "rls-counsellor2", "s13-parent-other", "s13-admin"].map(as)); });
+
+  it("is locked in the database until one test is complete", async () => {
+    expect((await locked.from("profile_plans").insert({ student_id: LOCKED, context_hash: "x", content: content([]) })).error).not.toBeNull();
+    expect((await locked.rpc("add_plan_item", { item_key: "act:cas-project" })).error).not.toBeNull();
+  });
+  it("accepting adds one task that is not started, with the verified link, once", async () => {
+    const { data: o } = await student.from("opportunities").select("id, title, registration_url, deadline").not("deadline", "is", null).limit(1).single();
+    const key = `opp:${o!.id}`;
+    await student.from("profile_plans").upsert({ student_id: S13, context_hash: "t", content: content([{ key, title: "forged title", type: "competition", vertical: "academic", date: "2099-01-01", url: "https://evil.example" }]) });
+    const a = await student.rpc("add_plan_item", { item_key: key }); const b = await student.rpc("add_plan_item", { item_key: key });
+    expect(a.error).toBeNull(); expect(b.data).toBe(a.data);
+    const { data: t } = await student.from("tasks").select("title, status, link_url, due_date, confirmed_by").eq("id", a.data).single();
+    expect(t).toEqual({ title: o!.title, status: "not_started", link_url: o!.registration_url, due_date: o!.deadline, confirmed_by: null });
+    expect((await student.from("tasks").update({ status: "complete" }).eq("id", a.data)).error).not.toBeNull();
+    await c1.from("tasks").delete().eq("id", a.data);
+  });
+  it("only what is in the plan can be added, and students still can't insert tasks", async () => {
+    expect((await student.rpc("add_plan_item", { item_key: "act:not-there" })).error).not.toBeNull();
+    expect((await student.from("tasks").insert({ student_id: S13, title: "x" })).error).not.toBeNull();
+  });
+  it("overrides are the counsellor's", async () => {
+    expect((await student.from("plan_overrides").insert({ student_id: S13, item_key: "act:cas-project", action: "pin" })).error).not.toBeNull();
+    expect((await c2.from("plan_overrides").insert({ student_id: S13, item_key: "act:cas-project", action: "pin" })).error).not.toBeNull();
+  });
+  it("a report is invisible to the student until released", async () => {
+    const month = "2020-01-01";
+    await c1.from("monthly_reports").upsert({ student_id: S13, month, facts: {}, body: "Draft body", status: "draft" }, { onConflict: "student_id,month" });
+    expect(await rows(student.from("monthly_reports").select("*").eq("month", month))).toEqual([]);
+    expect((await student.from("monthly_reports").insert({ student_id: S13, month: "2020-02-01", facts: {}, body: "x" })).error).not.toBeNull();
+    await c1.from("monthly_reports").update({ status: "released" }).eq("student_id", S13).eq("month", month);
+    expect(await rows(student.from("monthly_reports").select("*").eq("month", month))).toHaveLength(1);
+    await c1.from("monthly_reports").update({ status: "draft" }).eq("student_id", S13).eq("month", month);
+  });
+  it("other students, other counsellors, unlinked parents and the admin see none of it", async () => {
+    for (const c of [locked, c2, parent, admin]) for (const t of ["profile_plans", "plan_overrides", "monthly_reports"]) expect(await rows(c.from(t).select("*").eq("student_id", S13)), t).toEqual([]);
+  });
+});
