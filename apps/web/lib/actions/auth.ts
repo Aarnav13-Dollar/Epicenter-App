@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { isUserRole } from "@/lib/roles";
+import { homeFor, isUserRole, type UserRole } from "@/lib/roles";
 
 export type AuthState = { error?: string; message?: string };
 
@@ -48,8 +48,14 @@ export async function signIn(
     return { error: error.message };
   }
 
-  const role = data.user?.user_metadata?.role;
-  if (role === "student" && data.user) {
+  // Where this person lives, decided here, so login is one redirect rather than
+  // /login to /app to home. Both reads run together.
+  const [{ data: me }, { data: profile }] = await Promise.all([
+    supabase.from("users").select("role").eq("id", data.user.id).maybeSingle(),
+    supabase.from("student_profiles").select("onboarding_completed_at").eq("user_id", data.user.id).maybeSingle(),
+  ]);
+  const role = (me?.role ?? "student") as UserRole;
+  if (role === "student" && !profile) {
     const { error: profileError } = await ensureStudentProfile(supabase, data.user.id);
     if (profileError) {
       return { error: `Signed in, but profile setup failed: ${profileError}` };
@@ -57,7 +63,7 @@ export async function signIn(
   }
 
   revalidatePath("/", "layout");
-  redirect("/app");
+  redirect(role === "student" && !profile?.onboarding_completed_at ? "/onboarding" : homeFor(role));
 }
 
 export async function signUp(

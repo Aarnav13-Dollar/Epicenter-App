@@ -35,7 +35,7 @@ export async function draftEssayFeedback(
     // second model call (architecture §4 cost guardrail).
     const cached = unstable_cache(
       (text: string) => generateEssayFeedback(text),
-      ["essay-feedback"],
+      ["essay-feedback", user?.id ?? ""],
       { revalidate: 86_400 },
     );
     feedback = await cached(essay);

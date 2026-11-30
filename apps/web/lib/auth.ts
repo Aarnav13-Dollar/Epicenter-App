@@ -23,8 +23,11 @@ export type SessionUser = {
  */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
+  // Local ES256 signature and expiry check (docs/DECISIONS_LOG.md, Stage 14).
+  // The role below still comes from Postgres, under RLS, on every request.
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth) return null;
+  const user = { id: auth.claims.sub, email: auth.claims.email as string | undefined };
   const { data } = await supabase.from("users").select("role").eq("id", user.id).maybeSingle();
   const role = (data?.role ?? "student") as UserRole;
   return { id: user.id, email: user.email ?? null, role };

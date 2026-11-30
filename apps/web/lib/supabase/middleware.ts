@@ -33,26 +33,27 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // IMPORTANT: getUser() revalidates the token with Supabase — do not remove.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() verifies the token's ES256 signature and expiry on this machine,
+  // and refreshes an expired session first, so this costs no round trip. It
+  // falls back to asking the Auth server if the token can't be verified locally.
+  const { data: auth } = await supabase.auth.getClaims();
+  const user = auth?.claims ?? null;
 
   const path = request.nextUrl.pathname;
   const isProtected = PROTECTED_PREFIXES.some((p) => path.startsWith(p));
   const isAuthPage = AUTH_PAGES.includes(path);
 
-  if (!user && isProtected) {
+  const to = (pathname: string) => {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    return NextResponse.redirect(url);
-  }
-
-  if (user && isAuthPage) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/app";
-    return NextResponse.redirect(url);
-  }
+    url.pathname = pathname;
+    const res = NextResponse.redirect(url);
+    // Carry a just-refreshed session across the redirect. Dropping it would
+    // lose the rotated refresh token and sign the person out.
+    supabaseResponse.cookies.getAll().forEach((c) => res.cookies.set(c));
+    return res;
+  };
+  if (!user && isProtected) return to("/login");
+  if (user && isAuthPage) return to("/app");
 
   return supabaseResponse;
 }

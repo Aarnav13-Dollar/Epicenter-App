@@ -5,13 +5,9 @@ export async function middleware(request: NextRequest) {
   return await updateSession(request);
 }
 
+// Only routes that read or guard a session. Static files, images, the landing
+// page, the Sentry tunnel and API routes (which check the session themselves)
+// never pay for it.
 export const config = {
-  matcher: [
-    /*
-     * Run on all paths except static assets, image files, the Sentry tunnel
-     * route, and the Sentry debug route. Keeps the auth session fresh everywhere
-     * a page/route needs it.
-     */
-    "/((?!_next/static|_next/image|favicon.ico|monitoring|api/debug-sentry|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
-  ],
+  matcher: ["/app/:path*", "/counsellor/:path*", "/student/:path*", "/parent/:path*", "/admin/:path*", "/onboarding/:path*", "/invite/:path*", "/login", "/signup"],
 };

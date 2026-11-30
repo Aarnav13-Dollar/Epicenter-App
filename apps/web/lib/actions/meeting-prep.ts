@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 import {
@@ -111,7 +112,9 @@ export async function prepareMeeting(
     // re-opening the same meeting returns the cached briefing (no re-call).
     const cached = unstable_cache(
       (_meetingId: string) => generateMeetingPrep(ctx),
-      ["meeting-prep"],
+      // Who asked, about whom, and exactly what was read are all in the key: a
+      // briefing can rest on counsellor-only notes, and the ids come from a form.
+      ["meeting-prep", actorId ?? "", studentId, createHash("sha256").update(JSON.stringify(ctx)).digest("hex")],
       { revalidate: 86_400 },
     );
     briefing = await cached(meetingId);
