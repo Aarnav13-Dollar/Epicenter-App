@@ -28,6 +28,8 @@ export default defineConfig({
   webServer: {
     command: `./node_modules/.bin/next build && ./node_modules/.bin/next start -p ${PORT}`,
     cwd: webDir,
+    // Never share .next with a running `next dev`.
+    env: { NEXT_DIST_DIR: ".next-demo" },
     url: `http://localhost:${PORT}`,
     timeout: 240_000,
     reuseExistingServer: !process.env.CI,

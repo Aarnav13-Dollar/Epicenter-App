@@ -2,6 +2,9 @@ import { withSentryConfig } from "@sentry/nextjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // A production build must never share a folder with a running `next dev`: each
+  // overwrites the other. `pnpm demo` and the tests set this.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   // The demo runs from `pnpm dev`; the dev badge covers the sidebar and matches "Next" in tests.
   devIndicators: false,

@@ -20,7 +20,10 @@ test("a student takes Interests, resumes part-way, and sees nothing until the co
   await page.waitForURL("**/student/home");
   await page.goto("/student/assessments/interests");
   const start = page.getByRole("button", { name: "Start", exact: true });
-  if (await start.isVisible().catch(() => false)) await start.click();
+  const progress = page.getByRole("progressbar", { name: "Progress" });
+  // Either a fresh start or a resumed attempt: wait for whichever renders.
+  await expect(start.or(progress)).toBeVisible();
+  if (await start.isVisible()) await start.click();
   await expect(page.getByRole("progressbar", { name: "Progress" })).toBeVisible();
   for (const l of LIKES.slice(7)) await page.getByLabel(l, { exact: true }).check();
   await page.getByRole("button", { name: "Next", exact: true }).click();

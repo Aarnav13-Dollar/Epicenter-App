@@ -150,3 +150,23 @@
 - A spent daily quota is no longer retried. It was adding about 4 s to every counsellor dashboard load.
 - The E2E login helper clears cookies instead of racing a "Log out" button.
 - Sentry's test route was triggered. Arrival was not confirmed: no Sentry tool in this session.
+
+## Stage 14 (30 November 2026): performance and stability
+
+### Environment
+- Database: `nubnpqwmlhawibeoviap`, the confirmed dev/demo project. **It is in Singapore (ap-southeast-1).** From the UK a round trip is 193 to 322 ms, median 207 ms. Options, none taken: (a) keep it, and cut sequential trips, which is what this stage does; (b) a Mumbai project (ap-south-1) for Indian users, the likely best home for the pilot and for DPDP comfort; (c) London for a UK demo only. Moving means a new project, migration of auth users and storage, and new keys. **PO decision.**
+- Production builds use `.next-demo`. A running `next dev` shares `.next` with any build, and each overwrites the other. Early Stage 14 and Stage 13 test builds deleted `.next` while the PO's own dev server on port 3000 was using it.
+- "Run the full suite after every commit" needs about six minutes on a production server. Commits that touch only documents or the harness were not given their own run.
+
+### The stuck-form bug (open since 23 November) is found and fixed
+- **Symptom:** in production only, a server action or refresh succeeds but the screen never updates. "Saving…" for ever. Reproduced 10 of 10 on the Profile Builder.
+- **Ruled out by experiment:** Node 22 and 26, Sentry's client (DSN removed at build time; the November test only unset it at runtime, where it is already baked in), `withSentryConfig`, the page fade, link prefetching, Next 15.5.29. All still stuck.
+- **Narrowed:** removing the route's `loading.tsx` gave 0 of 5. Streams were traced and complete normally. React's root showed suspended lanes with nothing pinged. One unrelated state update freed it within about 50 ms, 6 of 6.
+- **Cause:** a lost wake-up in the React canary that Next 15.5 bundles (19.2.0-canary-0bdb9206-20250818, identical in 15.5.20 and 15.5.29), when a transition re-renders through a Suspense boundary already on screen.
+- **Fix:** `components/shared/transition-wake.tsx`. When a server response finishes, it makes one empty state update. 0 of 30 stuck. Next 16 carries a newer React and may fix it properly, but a major upgrade days before a presentation is the wrong risk. Reproduction: `tests/perf/stuck.mjs`.
+
+### Auth
+- Middleware and `getSessionUser()` use `getClaims()`: tokens here are ES256, so the signature and expiry are checked locally, with the Auth server as fallback. **Role still comes from `users.role` in Postgres on every request, and RLS is unchanged.** The one difference: a session revoked elsewhere is noticed when its token expires (up to an hour) rather than at once. The data API already behaves that way, so nothing becomes readable that was not before. Server actions still call `getUser()`.
+- A middleware redirect now carries refreshed cookies. Before, a refresh that coincided with a redirect dropped the rotated token and signed the person out.
+- Login goes straight to the right home, one redirect. Prefetching the dashboard before login is not possible: the server redirects it to /login until there is a session.
+- **Cross-user cache leak closed.** Meeting prep was cached by a meeting id that came from the form, and its text can rest on counsellor-only notes. Another counsellor submitting that id could have received it. The key now includes who asked, which student, and a hash of what was read. Essay feedback is keyed by person too.

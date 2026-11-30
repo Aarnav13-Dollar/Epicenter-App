@@ -51,11 +51,14 @@ test("invite, consent, dashboard, privacy limits and the student's exact preview
     await expect(page.getByTestId("family-dashboard").getByRole("heading", { level: 1 })).toContainText("Compass");
     for (const path of ["/student/home", "/counsellor/students", "/admin/opportunities", `/counsellor/students/${S13}/plan`]) { await page.goto(path); await expect(page).toHaveURL(/\/parent$/); }
     await page.goto("/parent");
+    // Streamed content is in the page before it is shown: wait until it is visible.
+    await expect(page.getByTestId("family-dashboard").getByRole("heading", { level: 1 })).toBeVisible();
     const parentSees = await page.getByTestId("family-dashboard").innerText();
 
     await login(page, "s13-student@epicenter-test.dev", "/student/home");
     await page.goto("/student/family");
     await expect(page.getByText("1 parent is linked to you.")).toBeVisible();
+    await expect(page.getByTestId("family-dashboard").getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.getByTestId("family-dashboard").innerText()).toBe(parentSees);
     await page.getByRole("checkbox", { name: /personal-statement-draft/ }).click();
     await expect(page.getByText("Family can see this")).toBeVisible({ timeout: 20_000 });

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TransitionWake } from "@/components/shared/transition-wake";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +16,10 @@ export default function RootLayout({
   // globals.css and applied through the `font-sans` body style — no second font.
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <TransitionWake />
+      </body>
     </html>
   );
 }
