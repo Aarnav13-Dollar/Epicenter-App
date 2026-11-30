@@ -170,3 +170,9 @@
 - A middleware redirect now carries refreshed cookies. Before, a refresh that coincided with a redirect dropped the rotated token and signed the person out.
 - Login goes straight to the right home, one redirect. Prefetching the dashboard before login is not possible: the server redirects it to /login until there is a session.
 - **Cross-user cache leak closed.** Meeting prep was cached by a meeting id that came from the form, and its text can rest on counsellor-only notes. Another counsellor submitting that id could have received it. The key now includes who asked, which student, and a hash of what was read. Essay feedback is keyed by person too.
+
+### Database and data
+- 0032 rewrites all 140 policies mechanically so helpers run once per statement. **Proof it changed nothing:** every row each of ten accounts (all six roles) can read across 47 tables was hashed before and after: 470 views, 10,281 rows, 0 differences. 47 RLS integration tests pass.
+- Cached in memory for ten minutes: university profiles and test definitions, whose RLS is `using (true)`. **Opportunities are not cached across users**, although the brief lists them: their RLS varies by role, school and what the school has hidden. They are shared within one request only.
+- The expiry sweep runs once a day per process instead of on every page.
+- The digest's facts (SQL) load with the page and fix the card's height; the wording streams in behind it.
