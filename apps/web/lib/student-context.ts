@@ -55,7 +55,7 @@ export async function buildStudentContext(
 }
 
 export function hashContext(bundle: StudentContextBundle): string {
-  return createHash("sha256").update(JSON.stringify({ v: 1, bundle })).digest("hex");
+  return createHash("sha256").update(JSON.stringify({ v: 2, bundle })).digest("hex");
 }
 
 /** What the extraction step sees. No name, email or id is included. */

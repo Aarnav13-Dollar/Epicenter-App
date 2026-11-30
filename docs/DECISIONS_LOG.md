@@ -45,3 +45,20 @@
 - Counsellors are notified by a trigger, since RLS rightly stops students writing to another user's notifications.
 - 1 real and 30 fictional profiles; 21 of the 30 (70%) are open to mentoring. Fictional alumni courses were chosen to be plausible and are not all on the verified course lists.
 - Skipped: the Opportunities stretch tab.
+
+## Stage 12B (30 November 2026)
+
+### A. University detail page
+- References: `University Detail Ref 1` to `4`. Composition followed; Doctrine palette, Satoshi, Stage 10 glass for the selected tab. No campus photo, logo or mascot.
+- **Database:** `nubnpqwmlhawibeoviap`, confirmed dev/demo by the PO on 29 Nov. 0022 only adds nullable or defaulted columns; 0023 fills verified values.
+- **Missing data hides its section, card or whole tab.** The list page still shows "Not yet verified" so the cards stay aligned.
+- **Engine fix (Stage 12 defect):** an IB requirement now counts only for a course matching the student's major. Dhruv's Warwick "Safety" compared a Computer Science applicant with the Economics offer (38); Warwick CS is 39 with 7,6,6, so it is now Target. Cached runs recompute.
+- **Summary card:** Gemini's quota was exhausted (429), so the card shows a sentence assembled in code from verified fields, without the AI badge. `packages/db/seed/generate_university_summaries.mjs` produces the AI version for review later.
+- **"Ask about this university" is hidden:** no student AI assistant exists in the codebase.
+- **College Scorecard would not load** (JavaScript shell), so median salary, popular majors and Scorecard net price are empty. MIT's own published median net price is shown instead, with its exact meaning and the required caveat.
+- **No ranking history** was verified, so "Ranking over time" is built but hidden everywhere. "Past years" shows only for Oxford (5 sourced years).
+- Score bands have no curve. The axis starts part-way up, labelled, as in the reference. The student marker appears only where a composite range exists: MIT and Penn publish sections, so only ACT (MIT) and SAT composite (CMU) can carry it.
+- Rupee figures use the RBI/FBIL reference rates of 27 Nov 2026 for USD, GBP and EUR. Other currencies show no conversion.
+- LSE, Imperial and Cambridge living costs are the university's own monthly or weekly estimate; the basis is stated under each chart. Cambridge shows living costs only, because its international tuition is in a PDF that could not be read.
+- "Private nonprofit" became "Private": nonprofit status was not sourced.
+- "Featured courses" replaces "Flagship courses": they are a selection, not the university's own designation.

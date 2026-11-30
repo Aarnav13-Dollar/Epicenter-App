@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronRight, GraduationCap, MapPin, Search, Sparkles, Trophy, type LucideIcon } from "lucide-react";
 import { AiBadge, Button, Card, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, StatusPill, cn } from "@epicenter/ui";
 import type { UniversityView } from "@/lib/university-data";
@@ -56,6 +56,21 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
   const [compare, setCompare] = useState<string[]>([]);
   const [comparing, setComparing] = useState(false);
   const [listedNames, setListedNames] = useState(new Set(listed));
+
+  // "Back to universities" restores the search, chip and filters.
+  const key = `universities:${audience}:${studentId}`;
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    try {
+      const s = JSON.parse(sessionStorage.getItem(key) ?? "null");
+      if (s) { setDraft(s.query); setQuery(s.query); setMode(initialRun ? s.mode : null); setCountry(s.country); if (s.acceptance in ACCEPTANCE) setAcceptance(s.acceptance); setSchool(s.school); setDegree(s.degree); setSystem(s.system); }
+    } catch { /* unreadable state: start fresh */ }
+    setRestored(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once per list
+  }, [key]);
+  useEffect(() => {
+    if (restored) sessionStorage.setItem(key, JSON.stringify({ query, mode, country, acceptance, school, degree, system }));
+  }, [restored, key, query, mode, country, acceptance, school, degree, system]);
 
   const opts = (any: string, xs: (string | null)[]) => [any, ...[...new Set(xs.filter((x): x is string => Boolean(x)))].sort()];
   const results = useMemo(() => new Map(run?.results.map((r) => [r.universityId, r])), [run]);

@@ -25,6 +25,9 @@ export interface FitUniversity {
   setting: "urban" | "suburban" | "rural" | null;
   acceptanceRate: number | null;
   typicalIbPoints: number | null;
+  /** Requirements by course. When present, only a course matching the student's
+      major counts: an Economics offer says nothing about Computer Science. */
+  ibByCourse?: { course: string; points: number }[];
   qsRank: number | null;
   tuition: number | null;
   currency: string | null;
@@ -189,10 +192,20 @@ function preferenceMatch(p: FitPreferences, u: FitUniversity): { score: number; 
   return { score, reasons };
 }
 
+export function ibReference(majors: string[], u: FitUniversity): { points: number; course: string | null } | null {
+  if (u.ibByCourse?.length) {
+    const hit = u.ibByCourse.map((c) => ({ c, m: courseMatch(majors, [c.course]) ?? 0 })).filter((x) => x.m > 0).sort((a, b) => b.m - a.m)[0];
+    return hit ? { points: hit.c.points, course: hit.c.course } : null;
+  }
+  return u.typicalIbPoints === null ? null : { points: u.typicalIbPoints, course: null };
+}
+
 export function scoreUniversityFit(student: FitStudent, u: FitUniversity): FitResult {
   const { weights, unknown } = FIT_CONFIG;
   const p = student.preferences;
-  const ac = academicMatch(student.ibPredicted, u);
+  const ref = ibReference(p.majors, u);
+  const ac = academicMatch(student.ibPredicted, { ...u, typicalIbPoints: ref?.points ?? null });
+  if (ac.reason.code === "ib_vs_requirement" && ref?.course) ac.reason.text += ` for ${ref.course}`;
   const course = courseMatch(p.majors, u.courses);
   const pref = preferenceMatch(p, u);
   const signals = p.noteInterests.length ? (courseMatch(p.noteInterests, u.courses) ?? unknown) : unknown;

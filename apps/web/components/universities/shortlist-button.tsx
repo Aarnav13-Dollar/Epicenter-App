@@ -18,7 +18,7 @@ export function ShortlistButton({ studentId, audience, name, country, initiallyL
   const [pending, setPending] = useState(false);
   const label = listed
     ? audience === "student" ? "Suggested to your counsellor" : "On the shortlist"
-    : audience === "student" ? "Suggest to my counsellor" : "Add to shortlist";
+    : "Add to list";
   const submit = async () => {
     setPending(true);
     const fd = new FormData();

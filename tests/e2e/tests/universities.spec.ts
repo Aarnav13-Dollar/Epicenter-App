@@ -22,15 +22,41 @@ test("student searches, filters, opens a sourced detail page and suggests a univ
     await page.getByLabel("Search universities, cities, and countries").fill("St Andrews");
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await list.getByRole("link", { name }).click();
+    await page.getByRole("button", { name: "Student body" }).click();
     await expect(page.getByRole("link", { name: "Source" }).first()).toBeVisible();
-    await expect(page.getByText("Not yet verified").first()).toBeVisible();
-    await page.getByRole("button", { name: "Suggest to my counsellor" }).click();
+    // Missing data hides its section: no placeholder, and no Costs for St Andrews.
+    await expect(page.getByText("Not yet verified")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Costs" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Add to list" }).click();
     await expect(page.getByRole("button", { name: "Suggested to your counsellor" })).toBeVisible();
     const { data } = await counsellor.from("shortlist_entries").select("status, category, suggested_by").eq("student_id", STUDENT_ID).eq("university_name", name);
     expect(data).toEqual([{ status: "awaiting_review", category: null, suggested_by: "student" }]);
   } finally {
     await clean();
   }
+});
+
+test("detail tabs deep-link, show real ranges, and hide what isn't verified", async ({ page }) => {
+  const db = await clientFor(CREDS.student.email, CREDS.student.password);
+  const { data } = await db.from("universities").select("id, name").in("name", ["Massachusetts Institute of Technology", "University of Oxford", "University of Melbourne"]);
+  const id = (n: string) => data!.find((u) => u.name.includes(n))!.id as string;
+  await loginAsStudent(page);
+  await page.goto(`/student/universities/${id("Massachusetts")}?tab=costs`);
+  await expect(page.getByRole("heading", { name: "Tuition and living costs" })).toBeVisible();
+  await page.getByRole("button", { name: "After financial aid" }).click();
+  await expect(page.getByText("may not apply to international students")).toBeVisible();
+  await page.getByRole("button", { name: "Admissions" }).click();
+  await expect(page).toHaveURL(/tab=admissions/);
+  await expect(page.getByText("780–800")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ranking over time" })).toHaveCount(0);
+  await page.goto(`/student/universities/${id("Oxford")}`);
+  await page.getByRole("button", { name: "Past years" }).click();
+  await expect(page.getByText("14.6%")).toBeVisible();
+  await page.goto(`/student/universities/${id("Melbourne")}?tab=costs`);
+  await expect(page.getByRole("heading", { name: "Epicenter summary" })).toBeVisible();
+  for (const t of ["Admissions", "Academics", "Costs", "Programs"]) await expect(page.getByRole("button", { name: t, exact: true })).toHaveCount(0);
+  await page.getByRole("link", { name: "Back to universities" }).click();
+  await expect(page.getByTestId("university-list")).toBeVisible();
 });
 
 test("a private note cannot appear in, or change, a student-run result", async ({ page, browser }) => {

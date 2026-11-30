@@ -60,6 +60,20 @@ describe("scoreUniversityFit", () => {
   });
 });
 
+describe("course-specific IB requirements", () => {
+  const u = uni({ qsRank: 68, typicalIbPoints: 38, ibByCourse: [{ course: "Economics", points: 38 }, { course: "Computer Science", points: 39 }] });
+  it("uses the requirement for the student's own course", () => {
+    const cs = scoreUniversityFit(student(43, { majors: ["Computer Science"] }), u);
+    expect(cs.band).toBe("target");
+    expect(cs.reasons[0].text).toContain("39 for Computer Science");
+  });
+  it("never borrows another course's requirement", () => {
+    const bio = scoreUniversityFit(student(45, { majors: ["Biochemistry"] }), u);
+    expect(bio.band).not.toBe("safety");
+    expect(bio.reasons[0].code).not.toBe("ib_vs_requirement");
+  });
+});
+
 describe("rankFits", () => {
   const all = [
     scoreUniversityFit(student(43), uni({ id: "reach", acceptanceRate: 5 })),

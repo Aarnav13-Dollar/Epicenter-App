@@ -1,15 +1,23 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface FactSource { url: string; year?: number; note?: string }
+export interface Ranking { publisher: string; rank: string; year: number; url: string }
+export interface ScoreRange { label: string; min: number; max: number; scaleMin: number; scaleMax: number; url: string; year: number }
+export interface CostYear { year: string; currency: string; lines: { label: string; amount: number }[]; application_fee?: number; note?: string; url: string; partial?: boolean }
 export interface UniversityView {
   id: string; name: string; country: string; city: string | null;
   setting: "urban" | "suburban" | "rural" | null; schoolType: "public" | "private" | null;
   enrolment: number | null; acceptanceRate: number | null; tuition: number | null; currency: string | null;
   qsRank: number | null; qsTied: boolean; studentFacultyRatio: string | null; classSizeNote: string | null;
   applicationSystem: string | null; deadlines: string | null; courses: string[]; flagship: string[];
-  scholarships: { name: string; url: string }[]; ibText: string | null; typicalIbPoints: number | null;
+  scholarships: { name: string; url: string; amount?: string | null; eligibility?: string | null }[]; ibText: string | null; typicalIbPoints: number | null;
   internships: string | null; nearestCity: string | null; nearestCityDistance: string | null;
-  tourUrl: string | null; website: string | null; sources: Record<string, FactSource>;
+  tourUrl: string | null; website: string | null; institutionType: string | null; founded: number | null; graduationRate: number | null;
+  medianSalary: number | null; internationalPct: number | null; rankings: Ranking[]; rankingHistory: { publisher: string; points: { year: number; rank: number }[] }[];
+  acceptanceHistory: { year: number; rate: number; applications: number; offers: number; url: string }[];
+  satRange: ScoreRange[]; actRange: ScoreRange[]; costs: CostYear[]; netPrice: { amount: number; currency: string; year: string; label: string; url: string } | null;
+  popularMajors: { major: string; gradPct: number; salary: string }[]; ibByCourse: { course: string; points: number; text: string; url: string; year: number }[];
+  requiredDocuments: string[]; social: Record<string, string>; aiSummary: string | null; sources: Record<string, FactSource>;
 }
 
 type Row = Record<string, unknown> & { universities: { name: string; country: string } };
@@ -32,6 +40,12 @@ export async function loadUniversities(supabase: SupabaseClient, id?: string): P
     typicalIbPoints: num(r.typical_ib_points), internships: r.internships_industry as string | null,
     nearestCity: r.nearest_major_city as string | null, nearestCityDistance: r.nearest_major_city_distance as string | null,
     tourUrl: r.campus_tour_url as string | null, website: r.website as string | null,
+    institutionType: r.institution_type as string | null, founded: num(r.founded_year), graduationRate: num(r.graduation_rate), medianSalary: num(r.median_salary),
+    internationalPct: num(r.international_pct), rankings: (r.rankings as Ranking[]) ?? [], rankingHistory: (r.ranking_history as UniversityView["rankingHistory"]) ?? [],
+    acceptanceHistory: (r.acceptance_history as UniversityView["acceptanceHistory"]) ?? [], satRange: (r.sat_range as ScoreRange[]) ?? [], actRange: (r.act_range as ScoreRange[]) ?? [],
+    costs: (r.cost_breakdown as CostYear[]) ?? [], netPrice: r.net_price as UniversityView["netPrice"], popularMajors: (r.popular_majors as UniversityView["popularMajors"]) ?? [],
+    ibByCourse: (r.ib_by_course as UniversityView["ibByCourse"]) ?? [], requiredDocuments: (r.required_documents as string[]) ?? [],
+    social: (r.social_links as Record<string, string>) ?? {}, aiSummary: r.ai_summary as string | null,
     sources: (r.sources as Record<string, FactSource>) ?? {},
   })).sort((a, b) => (a.qsRank ?? 9999) - (b.qsRank ?? 9999) || a.name.localeCompare(b.name));
 }
