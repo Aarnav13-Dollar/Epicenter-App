@@ -102,7 +102,7 @@
 
 ### 2. Opportunities
 - **160 seeded, 20 per subject.** Each official page was fetched and the stated evidence text found on it (`packages/db/seed/opportunities/check.mjs`; fake dates, dead links and wrong titles were confirmed to fail). What this proves: the page is live and says the dated or eligibility facts listed as evidence. What it does not prove: that every field was read by a person. **Effort hours and "why it helps" notes are Epicenter's judgement.**
-- 76 of 160 are free online courses, concentrated in Economics, Business and Psychology, where few competitions are verifiably open to India. 16 have a dated deadline still ahead, 16 show "next cycle expected", 36 have no published date and say so, 92 can start any time.
+- 76 of 160 are online courses, nearly all free, concentrated in Economics, Business and Psychology, where few competitions are verifiably open to India. 16 had a dated deadline on 30 November, 16 show "next cycle expected", 36 have no published date and say so, 92 can start any time.
 - India eligibility is null on 26 where the page does not say. Null shows as "Check India eligibility", never as yes.
 - Excluded on verification: `wsdcdebate.org` (now a gambling site), several essay-prize pages that 404, and anything whose site refused to load. Facts first written from memory were audited, and five were corrected.
 - **Schools:** the pilot is single-tenant, so a `schools` table with one row and `users.school_id` were added to make school scope enforceable in RLS. Users cannot change their own.

@@ -21,5 +21,5 @@
 **If asked**
 - *Is this AI?* Scores, matching, dates and eligibility are rules. AI only phrases, and anything that adds a number or a claim is dropped. It works with AI switched off.
 - *Is data used for training?* Not on Google's paid tier. Only fictional students have been used so far. Billing must be on before real ones.
-- *Do all 160 have deadlines?* No. 16 have a published date ahead, 16 are waiting for the next cycle, 36 have no date published, and 92 can start any time. We show which is which.
+- *Do all 160 have deadlines?* No. On 30 November, 16 had a published date, 16 were waiting for the next cycle, 36 had no date published, and 92 can start any time. We show which is which.
 - *Is the test validated?* Interests and working style are established instruments. The reasoning items are ours and have no norms, so we never rank students with them.
