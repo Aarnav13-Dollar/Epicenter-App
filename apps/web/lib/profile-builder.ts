@@ -9,7 +9,7 @@ import { loadAttempts, isBuilderUnlocked } from "@/lib/assessments";
 import { todayIST } from "@/lib/opportunity-view";
 
 export type PlanView = Omit<Plan, "items"> & { items: (PlanItem & { why: string | null })[]; basis?: BasisPart[] };
-export interface AcceptedTask { plan_key: string; id: string; status: string; due_date: string | null; title: string }
+export interface AcceptedTask { plan_key: string; id: string; status: string; due_date: string | null; title: string; vertical?: Vertical | null; description?: string | null; ib_link?: string | null }
 
 /** Always the STUDENT bundle, whoever asks: shared notes only, released Compass only. */
 export async function planInputs(db: SupabaseClient, studentId: string) {
@@ -19,7 +19,7 @@ export async function planInputs(db: SupabaseClient, studentId: string) {
     loadUniversities(db), loadOpportunities(db),
     db.from("opportunity_hides").select("opportunity_id"),
     db.from("plan_overrides").select("item_key, action").eq("student_id", studentId),
-    db.from("tasks").select("id, plan_key, status, due_date, title").eq("student_id", studentId).not("plan_key", "is", null),
+    db.from("tasks").select("id, plan_key, status, due_date, title, vertical, description, ib_link").eq("student_id", studentId).not("plan_key", "is", null),
     db.from("applications").select("status, shortlist_entries(university_name, country)").eq("student_id", studentId),
   ]);
   const hidden = new Set((hides ?? []).map((h) => h.opportunity_id as string));
@@ -39,7 +39,7 @@ export async function planInputs(db: SupabaseClient, studentId: string) {
     applications: ((apps ?? []) as unknown as { status: string; shortlist_entries: { university_name: string; country: string | null } | null }[]).map((a) => ({ status: a.status, uk: /kingdom/i.test(a.shortlist_entries?.country ?? ""), university: a.shortlist_entries?.university_name ?? "university" })).sort((a, b) => a.university.localeCompare(b.university)),
     bridgeFields: ctx.compass?.fields ?? [], hasCompass: Boolean(ctx.compass),
     themes: ctx.compass?.themes ?? [], life: ctx.life ?? null, predicted: ctx.profile?.predicted_grades ?? {}, noteFields: noteFields(ctx), achievements: (ctx.achievements ?? []).map((a) => ({ title: a.title, level: a.level })),
-    completed: accepted.filter((t) => t.status === "complete").map((t) => ({ title: t.title, vertical: (opps.find((o) => `opp:${o.id}` === t.plan_key)?.vertical ?? (t.plan_key === "act:cas-project" ? "community_impact" : "super_curricular")) as Vertical })),
+    completed: accepted.filter((t) => t.status === "complete").map((t) => ({ title: t.title, vertical: (t.vertical ?? opps.find((o) => `opp:${o.id}` === t.plan_key)?.vertical ?? (t.plan_key === "act:cas-project" ? "community_impact" : "super_curricular")) as Vertical })),
   };
   const by = (a: string) => (ov ?? []).filter((o) => o.action === a).map((o) => o.item_key as string);
   const overrides: PlanOverrides = { pinned: by("pin"), removed: by("remove"), added: by("add") };

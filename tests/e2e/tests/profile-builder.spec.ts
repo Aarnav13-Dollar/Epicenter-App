@@ -59,7 +59,7 @@ test("the counsellor pins, removes, restores and adds; the report is released af
   await page.getByText(/^Removed from this plan/).click(); await page.getByRole("button", { name: /^Restore/ }).first().click();
   await expect(page.getByText(/^Removed from this plan/)).toHaveCount(0, { timeout: 20_000 });
   await page.getByRole("button", { name: "Add to plan" }).click();
-  await page.getByRole("dialog").getByLabel("Search").fill("SeasonWatch"); await page.getByRole("button", { name: "Add SeasonWatch" }).click();
+  await page.getByRole("dialog").getByLabel("Search opportunities").fill("SeasonWatch"); await page.getByRole("button", { name: "Add SeasonWatch" }).click();
   await expect(page.getByText("Added by counsellor")).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole("button", { name: /Draft this month|Redraft/ }).click();

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarDays, Check, Clock, ExternalLink, Pin, Plus, RefreshCw, Trash2 } from "lucide-react";
-import { AiBadge, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, StatusPill, buttonVariants } from "@epicenter/ui";
+import { AiBadge, Button, Card, StatusPill, buttonVariants } from "@epicenter/ui";
 import type { PlanItem } from "@epicenter/ai";
 import type { AcceptedTask, PlanView } from "@/lib/profile-builder";
 import { fmtDate, typeLabel, verticalLabel } from "@/lib/opportunity-view";
@@ -69,15 +69,12 @@ export function RefreshPlanButton({ studentId }: { studentId: string }) {
   const { busy, error, run } = useAction();
   return <div><Button size="sm" variant="tertiary" disabled={busy} onClick={() => run(() => refreshPlan(studentId))}><RefreshCw aria-hidden />{busy ? "Refreshing…" : "Refresh the plan"}</Button>{error ? <p role="alert" className="mt-1 text-sm text-error-ink">{error}</p> : null}</div>;
 }
-export function AddToPlanDialog({ studentId, options }: { studentId: string; options: { key: string; title: string; detail: string }[] }) {
-  const [open, setOpen] = useState(false); const [q, setQ] = useState(""); const { busy, error, run } = useAction();
-  const list = options.filter((o) => o.title.toLowerCase().includes(q.toLowerCase())).slice(0, 12);
-  return (<><Button size="sm" onClick={() => setOpen(true)}><Plus aria-hidden />Add to plan</Button>
-    <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[85vh] overflow-auto bg-glass-heavy"><DialogHeader><DialogTitle>Add an opportunity</DialogTitle><DialogDescription>Only verified opportunities appear here. It goes into the student&rsquo;s plan straight away.</DialogDescription></DialogHeader>
-      <label className="text-sm font-medium">Search<input autoFocus value={q} onChange={(e) => setQ(e.target.value)} className="mt-1 w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-yellow" /></label>
-      <ul className="mt-3 flex flex-col divide-y divide-border-soft">{list.map((o) => <li key={o.key} className="flex items-center justify-between gap-3 py-2"><div><p className="text-sm font-semibold text-ink">{o.title}</p><p className="text-xs text-ink-secondary">{o.detail}</p></div><Button size="sm" variant="tertiary" disabled={busy} onClick={async () => { const r = await run(() => overridePlan(studentId, o.key, "add", true)); if (!r.error) setOpen(false); }}>Add<span className="sr-only"> {o.title}</span></Button></li>)}</ul>
-      {list.length ? null : <p className="mt-3 text-sm text-ink-secondary">Nothing matches.</p>}{error ? <p role="alert" className="text-sm text-error-ink">{error}</p> : null}
-      <DialogFooter><Button variant="tertiary" onClick={() => setOpen(false)}>Close</Button></DialogFooter></DialogContent></Dialog></>);
+const LABEL: Record<string, string> = { not_started: "On the roadmap", in_progress: "In progress", pending_review: "Waiting for review", complete: "Done" };
+/** What the counsellor wrote for this student. Lives on the roadmap; listed here so the plan is complete. */
+export function CustomItems({ items }: { items: AcceptedTask[] }) {
+  const mine = items.filter((i) => i.plan_key.startsWith("custom:"));
+  if (!mine.length) return null;
+  return <section aria-label="Added by the counsellor" className="flex flex-col gap-3"><h3 className="text-lg font-bold text-ink">Added by the counsellor</h3><ul className="grid gap-3 md:grid-cols-2">{mine.map((i) => <li key={i.id}><Card className="flex h-full flex-wrap items-start justify-between gap-3 p-4"><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">{i.title}</p>{i.description ? <p className="mt-0.5 text-sm text-ink-secondary">{i.description}</p> : null}<p className="mt-1 text-xs text-ink-secondary">{[i.vertical ? verticalLabel(i.vertical) : null, i.ib_link ? `Counts towards ${i.ib_link}` : null, i.due_date ? `Due ${fmtDate(i.due_date)}` : null].filter(Boolean).join(" · ")}</p></div><StatusPill status={i.status === "complete" ? "complete" : "pending"} label={LABEL[i.status] ?? i.status} /></Card></li>)}</ul></section>;
 }
 export function RestoreRemoved({ studentId, items }: { studentId: string; items: { key: string; title: string }[] }) {
   const { busy, run } = useAction();

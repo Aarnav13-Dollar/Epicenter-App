@@ -262,3 +262,23 @@ test("B4: the counsellor reads who the student is above the scores, in the third
   const [a, b] = await Promise.all([p.boundingBox(), page.getByRole("heading", { name: "Interests", exact: true }).boundingBox()]); expect(a!.y).toBeLessThan(b!.y);
   await expect(page.getByRole("heading", { name: "For your next meeting" })).toBeVisible();
 });
+
+test("B5: a custom item lands on the roadmap with a toast, can be checked, and can be saved for the school", async ({ page }) => {
+  test.setTimeout(90_000);
+  const title = `STAGE15 bottle house ${Date.now()}`; const c = await clientFor(COUNSELLOR, PW); const s = await clientFor(STUDENT, PW);
+  try {
+    await login(page, COUNSELLOR, "/counsellor/dashboard"); await page.goto(`/counsellor/students/${S13}/plan`);
+    await page.getByRole("button", { name: "Add to plan" }).click(); const d = page.getByRole("dialog");
+    await expect(d.getByLabel("Search opportunities")).toBeVisible(); await d.getByRole("tab", { name: "Custom item" }).click();
+    await d.getByLabel("Title").fill(title); await d.getByLabel("Description").fill("Counts towards CAS and community impact."); await d.getByLabel("Counts towards").selectOption("CAS"); await d.getByLabel("Timeframe").selectOption("summer"); await d.getByLabel(/Save to our school/).check();
+    await d.getByRole("button", { name: "Add to roadmap" }).dblclick();
+    await expect(page.getByRole("status", { name: "Confirmation" })).toContainText("Summer before Grade 12", { timeout: 15_000 }); await expect(page.getByRole("status", { name: "Confirmation" })).toContainText("saved to the school list");
+    const { data } = await s.from("tasks").select("title, status, vertical, ib_link, description, roadmap_milestones(title)").eq("title", title);
+    expect(data).toEqual([{ title, status: "not_started", vertical: "community_impact", ib_link: "CAS", description: "Counts towards CAS and community impact.", roadmap_milestones: { title: "Summer before Grade 12" } }]);
+    expect((await s.from("opportunities").select("scope, status, source_url").eq("title", title)).data).toEqual([{ scope: "school", status: "approved", source_url: null }]);
+    await asStudent(page); await page.goto("/student/roadmap"); await expect(page.getByText("Counts towards CAS and community impact.")).toBeVisible();
+    await page.getByRole("button", { name: `Check ${title}` }).click(); await page.getByRole("button", { name: "Submit for review" }).click();
+    await expect.poll(async () => (await s.from("tasks").select("status").eq("title", title).single()).data?.status).toBe("pending_review");
+    const c2 = await clientFor("rls-counsellor2@epicenter-test.dev", PW); expect((await c2.from("tasks").insert({ student_id: S13, title: "x", plan_key: "custom:x", status: "not_started", assignee: "student", category: "ec" })).error).not.toBeNull();
+  } finally { await c.from("tasks").delete().eq("student_id", S13).like("title", "STAGE15 bottle%"); await c.from("roadmap_milestones").delete().eq("student_id", S13).eq("template_source", "profile_builder"); await c.from("opportunities").update({ status: "rejected" }).like("title", "STAGE15 bottle%"); }
+});
