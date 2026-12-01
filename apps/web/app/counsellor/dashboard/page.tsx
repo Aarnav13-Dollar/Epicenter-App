@@ -7,6 +7,8 @@ import { Card } from "@epicenter/ui";
 import { getDigestFacts } from "@/lib/digest";
 import { DigestSlot } from "@/components/counsellor/digest-slot";
 import { AttentionListCard, type AttentionItem } from "@/components/counsellor/attention-list-card";
+import { OverdueCard } from "@/components/counsellor/overdue-card";
+import { groupOverdue } from "@/lib/overdue";
 import { MiniCalendarCard } from "@/components/counsellor/mini-calendar-card";
 import { ProductTour } from "@/components/shared/product-tour";
 import { COUNSELLOR_TOUR_STEPS } from "@/lib/tour-steps";
@@ -156,22 +158,10 @@ export default async function CounsellorDashboardPage() {
     }),
   );
 
-  const overdueItems: AttentionItem[] = ((overdueRows as
-    | { id: string; title: string; due_date: string; student_id: string; users?: { full_name: string | null } | null }[]
-    | null) ?? []).map((t) => {
-    // Calendar-day diff, not wall-clock ms — due_date is a date with no
-    // time-of-day, so comparing it to Date.now() drifts by up to a day
-    // depending what time it is right now.
-    const days = Math.round(
-      (new Date(todayStr).getTime() - new Date(t.due_date).getTime()) / 86_400_000,
-    );
-    return {
-      id: t.id,
-      label: `${studentName(t)}, ${t.title}`,
-      meta: `${days} day${days === 1 ? "" : "s"} overdue`,
-      href: `/counsellor/students/${t.student_id}/roadmap`,
-    };
-  });
+  const overdue = groupOverdue(
+    ((overdueRows as { id: string; title: string; due_date: string; student_id: string; users?: { full_name: string | null } | null }[] | null) ?? []).map((t) => ({ ...t, name: studentName(t) })),
+    todayStr,
+  );
 
   const awaitingItems: AttentionItem[] = [
     ...((pendingTasks as (NamedRow & { id: string; title: string })[] | null) ?? []).map((t) => ({
@@ -267,7 +257,7 @@ export default async function CounsellorDashboardPage() {
           />
         ) : null}
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid items-start gap-4 md:grid-cols-3">
           <AttentionListCard
             title="Requires attention"
             description="Prioritised by risk and stalled progress."
@@ -275,13 +265,7 @@ export default async function CounsellorDashboardPage() {
             items={attentionItems}
             emptyLabel="No students currently flagged."
           />
-          <AttentionListCard
-            title="Overdue"
-            description="Owner and how overdue, before you open it."
-            tone="overdue"
-            items={overdueItems}
-            emptyLabel="Nothing overdue."
-          />
+          <OverdueCard students={overdue} />
           <AttentionListCard
             title="Awaiting your review"
             description="Open the exact task, requirement, or suggestion."

@@ -226,3 +226,17 @@ test("B1: the counsellor is greeted by their full first name", async ({ page }) 
   await login(page, COUNSELLOR, "/counsellor/dashboard");
   await expect(page.getByRole("heading", { level: 1, name: "Good day, Rohan", exact: true })).toBeVisible();
 });
+
+test("B2: each student appears once in Overdue, and opens to their items", async ({ page }) => {
+  const c = await clientFor(COUNSELLOR, PW); const mark = "STAGE15 overdue";
+  await c.from("tasks").delete().eq("student_id", S13).like("title", `${mark}%`);
+  await c.from("tasks").insert([["one", 400], ["two", 390], ["three", 5]].map(([n, d]) => ({ student_id: S13, title: `${mark} ${n}`, due_date: new Date(Date.now() - Number(d) * 86_400_000).toISOString().slice(0, 10), status: "not_started", assignee: "student", category: "other" })));
+  try {
+    await login(page, COUNSELLOR, "/counsellor/dashboard");
+    const card = page.getByRole("region", { name: "Overdue" }); const row = card.locator("summary").filter({ hasText: "Compass Tester" });
+    await expect(row).toHaveCount(1); await expect(row).toContainText("400 days overdue"); await expect(row).toContainText("3");
+    const names = await card.locator("summary > span:first-child").allTextContents(); expect(new Set(names).size).toBe(names.length);
+    await expect(card.getByText(`${mark} two`)).toBeHidden(); await row.click(); await expect(card.getByText(`${mark} two`)).toBeVisible();
+    await card.getByRole("link", { name: new RegExp(`${mark} one`) }).click(); await expect(page).toHaveURL(new RegExp(`/students/${S13}/roadmap`));
+  } finally { await c.from("tasks").delete().eq("student_id", S13).like("title", `${mark}%`); }
+});
