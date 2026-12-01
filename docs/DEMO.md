@@ -36,7 +36,7 @@ Without them, warm-up uses test accounts for those roles. Same pages and code, d
 | Parent | parent.kulkarni@indusdemo.test |
 | Epicenter admin | epicenter.admin@indusdemo.test |
 
-Use one Chrome profile per role, logged in beforehand. What to show and say: `docs/DEMO_SCRIPT_STAGE13.md`.
+Use one Chrome profile per role, logged in beforehand. What to show and say: `docs/DEMO_SCRIPT_STAGE15.md`.
 
 ## Two minutes before
 
@@ -55,6 +55,7 @@ Use one Chrome profile per role, logged in beforehand. What to show and say: `do
 - **A save says it couldn't reach the server:** your text is still there. Press Save again.
 - **AI says it is unavailable:** expected on the free Gemini tier (20 requests a day). Everything already generated still shows. Don't press Clean up, Rebuild or Refresh live unless billing is on.
 - **"Please sign in again" while the Wi-Fi is down:** it means the connection, not your login. Reconnect and retry.
+- **The roadmap draft says "Built from rules":** expected. It appears at once; a tailored version is offered beside it if Gemini answers.
 - **The whole thing is stuck:** Ctrl+C, then `pnpm demo --quick`.
 
 ## Checking it yourself

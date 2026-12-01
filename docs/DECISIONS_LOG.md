@@ -201,3 +201,50 @@
 - Repeated stalls of `pnpm demo` were the laptop sleeping on battery (power log), not the app. The script now holds a full wake, and warns if it slept.
 - **Not done:** task "Due in N days" uses each machine's own day, so it can differ between server and browser if they are in different time zones (not on one laptop). `once` is per process. If the connection drops, some buttons say "Please sign in again".
 - Skill `/verify` was not run before the first Stage 14 commits. The Playwright suite ran per batch of work, so some adjacent commits share one run.
+
+## Stage 15 (1 December 2026): PO feedback, student, counsellor, parent
+
+### Scope and environment
+- **PO-approved scope additions** (not in the v3 storyboards): everything in `../STAGE_15_FEEDBACK_ACTION_PLAN.md`, including University & life, the portrait, opportunity browsing and tracking, the Profile Plan PDF, student voice notes, achievements, AI roadmap drafts, Reports, Graduates Archive and the reduced parent view.
+- **Database:** `nubnpqwmlhawibeoviap`, the URL in `.env.local` and in the Supabase connector, confirmed dev/demo by the PO on 29 November. Migrations 0033 to 0041. 0034, 0035 and 0038 recreate CHECK constraints (every existing value stays valid); 0035 replaces `add_plan_item`; 0041 drops two functions and a trigger and retires a consent text. Supabase asked for a confirmation on 0041; the first expired and the second was confirmed.
+- Nothing was pushed. The PO's own uncommitted files (`CLAUDE.md`, `.mcp.json`, three E2E specs and others) were left alone and are in no commit.
+- `/verify` was loaded before the first commits; its steps (types, lint, unit tests, build, diff scan) ran before every code commit.
+
+### A. Student
+- **A1:** students now see a result per attempt, which Stage 13 withheld. This is the PO's decision. Right or wrong is returned by `attempt_marks()`; the key never leaves the database. Emotional stability is still shown to nobody, and working style has no numbers.
+- **A2:** IPIP items were read on ipip.ori.org, verbatim. Items about recklessness, danger and breaking rules were left out: wrong to ask a minor. Eight items are a subset, so they are a signal and never a scale score. Budget options are in pounds.
+- **A3:** rules plan every sentence and cite its evidence; Gemini may reword one sentence at a time and must keep its "told" or "suggests" label. Told and measured are never mixed in a sentence. The family version is generated from the rules, in the third person, without story quotes, and leaves out any sentence the counsellor reworded.
+- **A4:** reasons come from rules, so "because" works with Gemini off. Fields are read out of notes by pattern, with negation handled; it is approximate. Self-directed entries have no official page, so `source_url` may be null for those three types and for school entries. 24 self-directed and 3 events were added; each event's page was fetched and its evidence found. UCL, Oxford and British Academy event pages refused automated fetches and were not worked around. **Reading lists and project ideas are Epicenter's judgement.**
+- Milestones: an existing one with the same season (and grade) wins, then one matching the area, otherwise a season milestone is made. A toast is bottom-centre and never takes focus, so it is not a modal.
+- "Completed" on an opportunity is the student's own record. If it is on the roadmap it becomes pending review: the counsellor still confirms.
+- **A5:** pdfkit, in our own process. **WOFF2 embeds as unreadable shapes without any error, which passed every test until the page was looked at**, so `fonts/pdf` holds lossless TTF copies of the same Satoshi files. The Satoshi licence question from Stage 14 now covers embedding in PDFs too. Approved copies are snapshots and can't be edited or deleted. Parents can't download one: their view is limited to four pages, so the counsellor or student shares it.
+- **A6:** students record meetings only, for themselves, with consent. No dictation. Sensitive points stay out of the note and are listed once, unsaved. Saved as a shared `student_update`.
+- **A7:** predicted grades per subject were added (`student_profiles.predicted_grades`), because "Economics HL predicted 6" had nowhere to live. Student and counsellor can both edit them.
+- **A8, what was wrong:** notes reached the engine only through Gemini (quota spent), the Compass, activities and achievements never moved the score, and nothing ranked until a click that waited on the model. Now every input is deterministic, each result carries a trace (points with and without that input), and AI only words it afterwards. Weights changed to 34/24/28/14. Climate by country and the size cut-offs are our coarse classifications. **Coverage is limited by the data:** 25 of 30 universities are urban and most have no class-size figure, so some preferences can't separate them yet.
+
+### B. Counsellor
+- **B3:** completeness counts 17 things, not the previous 8, so percentages changed.
+- **B5:** a database item still goes into the plan (as in Stage 13); a custom item goes straight to the roadmap. Saving to the school list is optional and only for that school.
+- **B6:** rules draft at once; Gemini's version is offered beside it and never overwrites edits. A reason resting on counsellor-only material is never pre-filled for the student, and such tasks carry a lock label. **Remaining risk:** a model-written task title could echo a private note without citing it; the counsellor's approval is the wall.
+- **Ghost-writing:** the rule is in every `generate()` call, requests are refused by pattern before any call, and output that reads like the work is dropped. "Clean up" refuses a pasted essay. The pattern check is a heuristic; the other two walls don't depend on it. Opportunity discovery calls Gemini directly and has no student data in it.
+- **Background AI runs in route handlers, not server actions:** Next runs a page's actions one at a time, so a slow model call held up every later click.
+- **B9:** letters of recommendation can never be shared with a student or parent (database constraint). Only sharing can change after upload; there is no delete.
+- **B10:** a brief needs recorded consent (database constraint); withdrawing it puts the brief out of reach. The stored file itself is not deleted.
+
+### C. Parent
+- **Removed:** the plan, this month's priorities, deadlines, shortlist, applications and monthly reports, from the screen and from `family_view()`. Also the report and deadline notifications. Sharing a document is unchanged.
+- **Assessment scores appear only after the counsellor releases the Compass**, although the brief lists them on the dashboard: the consent text has always said results need the counsellor. Interests and reasoning only. A newer Compass needs its own release.
+- **New consent text 2026-12-v1**, because what parents see changed. Every parent is asked again. The demo parent's agreement was recorded by SQL (fictional). A lawyer has not reviewed it, and its paid-tier sentence is still not true of today's key.
+- "Share with family" on a school report shows on the parent's Profile.
+
+### Demo data
+- Aniruddh, Saanvi and Dhruv: University & life answers, predicted grades and achievements (`packages/db/seed/stage15_demo.sql`), Compasses rebuilt and released by the head fixture. Aniruddh's IB total of 38 is new and fictional. Gemini's quota state means the wording is rules-written unless the AI badge shows.
+
+### Test results, 1 December
+- Unit 362 of 362, RLS integration 48 of 48, types (except the five known Stage 12 spec errors), lint and production build clean. Shared JS 105 kB, heaviest route 154 kB.
+- Playwright full suite on a production build: **67 passed, 2 failed, 1 not run**, the same three as Stage 14: note clean-up, checklist extraction (serial, blocked by it), handoff snapshot. A direct call returned 429, free tier, 20 a day.
+- **Because of that quota, no Stage 15 AI wording was seen live** (portrait rewording, roadmap tailoring, fit explanations). Their guards are unit-tested and the rules versions are what the tests and the demo show.
+- `pnpm demo`: READY, 46 pages warmed. The demo counsellor and students were not warmed (their passwords aren't stored); the demo parent and admin were.
+- Soak: 20 runs of the extended walk against that server, retries off. Result in PERFORMANCE.md.
+- The walk found two defects before the soak, both fixed: a 0.73 layout shift when a roadmap draft appeared, and server actions queuing behind a background model call.
+- Not done: page timings were not re-measured for the new screens, no screen-reader pass, no Sentry or Graphify check this stage.

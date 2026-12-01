@@ -55,6 +55,13 @@ Supabase project `nubnpqwmlhawibeoviap` is in **Singapore (ap-southeast-1)**, fo
 - RLS before and after migration 0032: 470 role and table views, 10,281 rows, 0 differences.
 - Failure drills (database unreachable, browser offline, AI refused, wrong password): nothing typed was lost and Try again recovered. Before this, an unreachable database showed an empty roadmap as if it were real.
 
+### Stage 15 (1 December 2026)
+
+- **Soak: 20 of 20**, in a row, 30.2 minutes, retries off, against a server started by `pnpm demo`. The walk is longer: attempt review, browse and search, the PDF, the toast, Reports, Graduates, the custom item dialog, a roadmap refusal and draft, and all four parent pages. Zero console errors or warnings, page errors, failed requests, hydration messages, or layout shifts of 0.05. Test accounts, Chromium, Gemini quota spent.
+- Full suite 67 passed, 2 failed, 1 not run (Gemini quota, as before). Unit 362, integration 48.
+- Shared JS 105 kB, unchanged. Heaviest route `/counsellor/students/[id]/plan`, 154 kB.
+- **Not re-measured:** TTFB, LCP, transitions and INP for the new screens. The table below is Stage 14's.
+
 ## Before and after, per route and role
 
 Before → **after**.
