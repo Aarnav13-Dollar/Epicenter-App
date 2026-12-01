@@ -13,6 +13,7 @@ export function resultLine(kind: Assessment["kind"], key: string, r?: AttemptRes
     const top = [...s].sort((a, b) => b[1].raw - a[1].raw).filter(([, v]) => v.raw > 0).slice(0, 3);
     return top.length ? `Most chosen: ${top.map(([k, v]) => `${THEME[k] ?? k} (${v.raw} of ${v.max})`).join(", ")}` : "No activities chosen";
   }
+  if (key === "university_life") return "Your answers shape your Compass, your plan and your university matches";
   return "Finished";
 }
 export const attemptsFor = (attempts: Attempt[], assessmentId: string) => attempts.filter((a) => a.assessment_id === assessmentId && a.status === "complete" && a.completed_at);

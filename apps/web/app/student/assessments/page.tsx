@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Brain, Check, Compass, Feather, Heart, Puzzle, type LucideIcon } from "lucide-react";
+import { Brain, Check, Compass, Feather, Heart, MapPin, Puzzle, type LucideIcon } from "lucide-react";
 import { Card, StatusPill, buttonVariants, cn } from "@epicenter/ui";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +10,7 @@ import { attemptsFor, resultLine, type AttemptResult } from "@/lib/attempt-revie
 import { fmtDate } from "@/lib/opportunity-view";
 import { CompassView } from "@/components/compass/compass-view";
 
-const ICON: Record<string, LucideIcon> = { interests: Heart, personality: Brain, reasoning: Puzzle, story: Feather };
+const ICON: Record<string, LucideIcon> = { interests: Heart, personality: Brain, reasoning: Puzzle, story: Feather, university_life: MapPin };
 
 export default async function AssessmentsPage() {
   const user = await getSessionUser();
@@ -22,7 +22,7 @@ export default async function AssessmentsPage() {
     <div className="flex flex-col gap-6">
       <div><p className="text-xs font-bold uppercase tracking-wide text-ink-secondary">Student Compass</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">Assessments</h1>
-        <p className="mt-2 max-w-2xl text-sm text-ink-secondary">Four short activities that build one picture of you: what you enjoy, how you work, how you think, and your story in your own words. Take them in any order, at school or at home.</p></div>
+        <p className="mt-2 max-w-2xl text-sm text-ink-secondary">Five short activities that build one picture of you: what you enjoy, how you work, how you think, your story in your own words, and the university life you want. Take them in any order, at school or at home.</p></div>
       <ul className="grid gap-4 md:grid-cols-2">{tests.map((t) => {
         const mine = attempts.filter((a) => a.assessment_id === t.id);
         const open = mine.find((a) => a.status === "in_progress"); const complete = mine.find((a) => a.status === "complete");

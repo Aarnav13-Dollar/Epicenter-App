@@ -89,7 +89,7 @@ export function AssessmentRunner({ assessment: a, items, initial }: {
       <h1 className="text-2xl font-bold tracking-tight text-ink">{a.title}</h1>
       <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-secondary"><Clock className="size-4" aria-hidden />About {a.minutes} minutes · {items.length} questions</p>
       <p className="mt-4 text-sm text-ink">{a.instructions}</p>
-      <p className="mt-3 text-sm text-ink-secondary">{a.time_limit_seconds ? "The clock keeps running once you start, even if you leave the page." : "Your answers save as you go, so you can stop and come back, at school or at home."} Only you and your counsellors can see your answers.</p>
+      <p className="mt-3 text-sm text-ink-secondary">{a.time_limit_seconds ? "The clock keeps running once you start, even if you leave the page." : "Your answers save as you go, so you can stop and come back, at school or at home."} Only you and your counsellors can see your answers. Your counsellor may later share a short summary with your family.</p>
       {error ? <p role="alert" className="mt-3 text-sm text-error-ink">{error}</p> : null}
       <div className="mt-5 flex gap-2"><Button onClick={begin} disabled={busy}>{busy ? "Starting…" : "Start"}</Button><Link href="/student/assessments" className={buttonVariants({ variant: "ghost" })}>Not now</Link></div>
       <Attribution a={a} />
@@ -124,6 +124,13 @@ export function AssessmentRunner({ assessment: a, items, initial }: {
                   <input type="radio" name={i.id} value={o.value} className="sr-only" checked={answers[i.id] === o.value} onChange={() => choose(i.id, o.value)} />{o.label}</label>
               ))}</div></fieldset>
           ))}</div>
+        ) : a.kind === "choice" ? (
+          <div className="flex flex-col divide-y divide-border-soft">{visible.map((i) => { const scale = i.options.length === 5 && /^[1-5]$/.test(i.options[0]!.value); return (
+            <fieldset key={i.id} className="py-5 first:pt-0 last:pb-0"><legend className="mb-3 text-base font-semibold text-ink">{i.prompt}</legend>
+              <div className={cn("grid gap-1.5", scale ? "grid-cols-1 sm:grid-cols-5" : "sm:grid-cols-2")}>{i.options.map((o) => (
+                <label key={o.value} className={cn("flex min-h-[48px] cursor-pointer items-center rounded-md border px-3 py-2 text-ink transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-yellow", scale ? "justify-center text-center text-xs" : "text-sm", answers[i.id] === o.value ? "border-yellow bg-[#FFF8D2] font-semibold" : "border-border-soft hover:bg-surface-subtle")}>
+                  <input type="radio" name={i.id} value={o.value} className="sr-only" checked={answers[i.id] === o.value} onChange={() => choose(i.id, o.value)} />{o.label}</label>
+              ))}</div></fieldset>); })}</div>
         ) : a.kind === "open_text" ? visible.map((i) => (
           <label key={i.id} className="flex flex-col gap-3 text-lg font-semibold text-ink">{i.prompt}
             <textarea rows={7} maxLength={4000} value={answers[i.id] ?? ""} onChange={(e) => setAnswers((x) => ({ ...x, [i.id]: e.target.value }))} onBlur={(e) => e.target.value.trim() && choose(i.id, e.target.value)}

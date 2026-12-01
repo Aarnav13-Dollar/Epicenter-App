@@ -8,6 +8,7 @@ Checked against official sources on 30 November 2026.
 | Working style | IPIP Big-Five Factor Markers, [50-item version](https://ipip.ori.org/new_ipip-50-item-scale.htm) | Public domain. [Official page](https://ipip.ori.org/newPermission.htm): permission "for any purpose, commercial or non-commercial" | All 50 items, verbatim, published order and keying |
 | Reasoning | Epicenter originals | Our own | 16 items, four each: verbal, number and letter series, patterns, 3D rotation |
 | Your story | Epicenter originals | Our own | Seven open questions |
+| University and life (Stage 15) | Ten Epicenter questions, and eight IPIP statements read on 1 December 2026: [TCI Initiative](https://ipip.ori.org/newTCIKey.htm), [NEO Assertiveness and Achievement-striving](https://ipip.ori.org/newNEOKey.htm), [JPI-R Risk-Taking](https://ipip.ori.org/newJPI-RKey.htm) | Ours, and public domain | Statements verbatim, published keying. A subset of each scale, so it is never reported as a scale score. Risk items about recklessness, danger or breaking rules were left out: they are the wrong thing to ask a minor |
 
 ## Why not ICAR
 

@@ -33,3 +33,22 @@ test("A1: a finished attempt can be opened, with the student's own answers and m
   const other = await clientFor("rls-student2@epicenter-test.dev", PW);
   expect((await other.rpc("attempt_marks", { target: id })).data).toEqual([]);
 });
+
+test("A2: University and life is asked directly and saved", async ({ page }) => {
+  test.setTimeout(90_000);
+  await asStudent(page);
+  await page.goto("/student/assessments/university_life");
+  const start = page.getByRole("button", { name: "Start", exact: true }); const progress = page.getByRole("progressbar", { name: "Progress" });
+  await expect(start.or(progress)).toBeVisible(); if (await start.isVisible()) await start.click();
+  await expect(progress).toBeVisible();
+  const pick = async (n: number, label: string) => page.locator("main fieldset").nth(n).getByText(label, { exact: true }).click();
+  for (const [n, l] of [[0, "A big city"], [1, "Large, with lots going on"], [2, "In the UK"], [3, "Mild, with seasons"], [4, "Small classes and discussion"]] as const) await pick(n, l);
+  await page.getByRole("button", { name: "Next", exact: true }).click(); await expect(page.getByText("Page 2 of 4")).toBeVisible();
+  for (const [n, l] of [[0, "One subject in depth, as in the UK"], [1, "Under £30,000"], [2, "Lots of clubs and societies"], [3, "I want to, I haven't yet"], [4, "Yes, internships in my field"]] as const) await pick(n, l);
+  for (const p of [3, 4]) { await page.getByRole("button", { name: "Next", exact: true }).click(); await expect(page.getByText(`Page ${p} of 4`)).toBeVisible(); for (let n = 0; n < (p === 3 ? 5 : 3); n++) await pick(n, "Moderately accurate"); }
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page.getByRole("heading", { name: "Finished. Nice work." })).toBeVisible();
+  const c = await clientFor(COUNSELLOR, PW);
+  const { data } = await c.from("assessment_results").select("scores").eq("student_id", S13).eq("assessment_key", "university_life").order("created_at", { ascending: false }).limit(1).single();
+  expect(Object.keys(data!.scores as object).sort()).toEqual(["initiative", "risk_taking"]);
+});

@@ -210,3 +210,29 @@ export const ASSESSMENTS = [
     attribution: "Original questions written by Epicenter.", attribution_url: null,
     items: STORY.map((prompt) => ({ section: "story", prompt, options: [] })) },
 ];
+
+// ---- University and life (Stage 15) ------------------------------------------
+// Ten direct questions (Epicenter originals) and eight IPIP statements, verbatim,
+// keyed as published: TCI Initiative, NEO Assertiveness and Achievement-striving,
+// JPI-R Risk-Taking. A subset, so it is a signal of direction and never a scale score.
+export const LIFE_QUESTIONS = [
+  ["setting", "Where would you most like to live while you study?", [["big_city", "A big city"], ["mid_city", "A mid-size city"], ["small_town", "A small town"], ["campus_town", "A campus town built around the university"], ["any", "I don't mind"]]],
+  ["size", "What size of university feels right?", [["large", "Large, with lots going on"], ["small", "Small, where people know you"], ["any", "I don't mind"]]],
+  ["region", "How far from home would you like to be?", [["india", "In India"], ["asia", "Elsewhere in Asia"], ["uk", "In the UK"], ["europe", "In Europe"], ["us", "In the US or Canada"], ["anywhere", "Anywhere"]]],
+  ["climate", "What climate would you be happiest in?", [["warm", "Warm all year"], ["mild", "Mild, with seasons"], ["cold", "Cold winters are fine"], ["any", "It doesn't matter to me"]]],
+  ["teaching", "How do you learn best?", [["independent", "Lectures, then working things out on my own"], ["discussion", "Small classes and discussion"], ["mixed", "A mix of both"]]],
+  ["breadth", "Would you rather study one subject in depth, or explore several first?", [["single", "One subject in depth, as in the UK"], ["broad", "Explore broadly first, as in a US liberal arts degree"], ["unsure", "Not sure yet"]]],
+  ["budget", "What is your family comfortable paying for tuition each year?", [["under_15k", "Under £15,000"], ["under_30k", "Under £30,000"], ["under_45k", "Under £45,000"], ["flexible", "Flexible"], ["unsure", "I don't know yet"]]],
+  ["social", "What kind of social life do you want?", [["societies", "Lots of clubs and societies"], ["close", "A close circle and quieter evenings"], ["sport", "Sport and the outdoors"], ["arts", "Music, theatre and the arts"]]],
+  ["venture", "Have you thought about starting something of your own?", [["started", "I have already started something"], ["want", "I want to, I haven't yet"], ["maybe", "Maybe one day"], ["no", "It isn't for me"]]],
+  ["work", "Would you like to work while you study?", [["internships", "Yes, internships in my field"], ["part_time", "Yes, a part-time job"], ["study_only", "I'd rather focus on studying"]]],
+];
+export const LIFE_IPIP = [["Start tasks right away.", "initiative", "+"], ["Take risks.", "risk_taking", "+"], ["Need a push to get started.", "initiative", "-"], ["Am willing to try anything once.", "risk_taking", "+"],
+  ["Take charge.", "initiative", "+"], ["Would never make a high risk investment.", "risk_taking", "-"], ["Turn plans into actions.", "initiative", "+"], ["Seek adventure.", "risk_taking", "+"]];
+export const LIFE = { id: "university_life-v1", key: "university_life", kind: "choice", title: "University and life", minutes: 6, position: 5,
+  summary: "Where you want to live, how you like to learn, and what you want university to be like.",
+  instructions: "Ten questions about the life you want, then eight short statements about how you usually are. There are no right answers, and you can change your mind and retake it.",
+  attribution: "Questions written by Epicenter. Statements from the International Personality Item Pool (IPIP): Initiative, Assertiveness, Achievement-striving and Risk-Taking items. Public domain. ipip.ori.org.",
+  attribution_url: "https://ipip.ori.org/newPermission.htm",
+  items: [...LIFE_QUESTIONS.map(([section, prompt, o]) => ({ section, prompt, options: o.map(([value, label]) => ({ value, label })) })),
+    ...LIFE_IPIP.map(([prompt, scale, k]) => ({ section: scale, prompt, options: LIKERT.map((label, i) => ({ value: String(i + 1), label })), scale, points: Object.fromEntries([1, 2, 3, 4, 5].map((v) => [v, k === "+" ? v : 6 - v])) }))] };
