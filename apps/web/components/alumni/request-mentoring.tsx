@@ -1,5 +1,6 @@
 "use client";
 
+import { firstName } from "@/lib/names";
 import { useState } from "react";
 import { HandHelping } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@epicenter/ui";
@@ -15,7 +16,7 @@ export function RequestMentoring({ id, name, topics, initial }: { id: string; na
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const first = name.split(" ")[0];
+  const first = firstName(name, "them");
   const locked = status === "pending" || status === "approved";
   const send = async (e: React.FormEvent) => {
     e.preventDefault();

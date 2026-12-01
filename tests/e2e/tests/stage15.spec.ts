@@ -221,3 +221,8 @@ test("A8: universities rank on opening, name their sources, and the city prefere
   await take("big_city");
   void c;
 });
+
+test("B1: the counsellor is greeted by their full first name", async ({ page }) => {
+  await login(page, COUNSELLOR, "/counsellor/dashboard");
+  await expect(page.getByRole("heading", { level: 1, name: "Good day, Rohan", exact: true })).toBeVisible();
+});

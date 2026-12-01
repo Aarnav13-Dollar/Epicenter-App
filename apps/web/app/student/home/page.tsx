@@ -10,6 +10,7 @@ import {
   StatusPill,
   cn,
 } from "@epicenter/ui";
+import { firstName } from "@/lib/names";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { TodoPanel, type MeetingItem } from "@/components/student/todo-panel";
@@ -31,11 +32,6 @@ type FormRow = {
 };
 type MeetingRow = { id: string; title: string; starts_at: string | null };
 type ShortlistRow = { id: string; category: string | null };
-
-function firstName(full: string | null): string {
-  if (!full) return "there";
-  return full.split(" ")[0] ?? full;
-}
 
 export default async function StudentHomePage({
   searchParams,

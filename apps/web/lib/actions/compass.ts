@@ -4,6 +4,7 @@ import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 import { forFamily, generateCompass, logAiAction } from "@epicenter/ai";
+import { firstName } from "@/lib/names";
 import { createClient } from "@/lib/supabase/server";
 import { createNotification } from "@/lib/notifications";
 import { compassFacts, latestCompass, toStudentVersion } from "@/lib/compass";
@@ -51,7 +52,7 @@ export async function releaseCompass(studentId: string, version: number, edits: 
   const kept = (d.portrait ?? []).flatMap((s) => { const text = edits.portrait ? edits.portrait[s.id]?.trim() : s.text; return text ? [{ ...s, text, original: text === s.text }] : []; });
   const { data: who } = await db.from("users").select("full_name").eq("id", studentId).maybeSingle();
   const plainById = new Map((row.evidence.portrait ?? []).map((s) => [s.id, s]));
-  const familyPortrait = forFamily(kept.flatMap((s) => (s.original && plainById.has(s.id) ? [plainById.get(s.id)!] : [])), ((who?.full_name as string | null) ?? "Your child").split(" ")[0]!);
+  const familyPortrait = forFamily(kept.flatMap((s) => (s.original && plainById.has(s.id) ? [plainById.get(s.id)!] : [])), firstName(who?.full_name as string | null, "Your child"));
   const portraitEvidence = row.evidence.evidence.filter((e) => /^[IRTOLSP]-/.test(e.id) && kept.some((s) => s.evidence.includes(e.id)));
   const content = {
     ...d, starters: [], portrait: kept.map(({ original: _, ...s }) => s), familyPortrait, portraitEvidence, gap: edits.showGap ? d.gap : null,

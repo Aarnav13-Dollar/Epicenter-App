@@ -1,6 +1,7 @@
 import { CalendarDays, FileText } from "lucide-react";
 import { AiBadge, Card, CardDescription, CardHeader, CardTitle, StatusPill } from "@epicenter/ui";
 import type { FamilyView } from "@/lib/family";
+import { firstName } from "@/lib/names";
 import { fmtDate, verticalLabel } from "@/lib/opportunity-view";
 import { ReportCard } from "@/components/builder/reports";
 import type { ReactNode } from "react";
@@ -15,7 +16,7 @@ const forParent = (reasons: string[]) => reasons.filter((r) => !r.startsWith("Cl
   .replace(/\byour subject area\b/i, "the subject area").replace(/\byour\b/gi, "the").replace(/\byou\b/gi, "the student"));
 /** Read-only. Rendered for the parent and, identically, in the student's preview. */
 export function FamilyDashboard({ view: v, label, phase }: { view: FamilyView; label: string; phase: string }) {
-  const first = v.student.name?.split(" ")[0] ?? "Your child";
+  const first = firstName(v.student.name, "Your child");
   return (
     <div className="flex flex-col gap-6" data-testid="family-dashboard">
       <div><p className="text-sm font-semibold text-ink-secondary">{label}</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">{first} is {phase}</h1>{v.student.major ? <p className="mt-2 text-sm text-ink-secondary">Interested in {v.student.major}</p> : null}</div>

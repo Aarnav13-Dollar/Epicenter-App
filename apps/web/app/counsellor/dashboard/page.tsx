@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Clock } from "lucide-react";
+import { firstName } from "@/lib/names";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@epicenter/ui";
@@ -9,13 +10,6 @@ import { AttentionListCard, type AttentionItem } from "@/components/counsellor/a
 import { MiniCalendarCard } from "@/components/counsellor/mini-calendar-card";
 import { ProductTour } from "@/components/shared/product-tour";
 import { COUNSELLOR_TOUR_STEPS } from "@/lib/tour-steps";
-
-function firstName(email: string | null): string {
-  if (!email) return "there";
-  const handle = email.split("@")[0] ?? "";
-  const name = handle.split(/[._-]/)[0] ?? handle;
-  return name ? name.charAt(0).toUpperCase() + name.slice(1) : "there";
-}
 
 function studentName(row: { users?: { full_name: string | null } | null } | null): string {
   return row?.users?.full_name ?? "Unnamed student";
@@ -102,7 +96,7 @@ export default async function CounsellorDashboardPage() {
       .eq("suggested_by", "student"),
     supabase
       .from("users")
-      .select("product_tour_completed_at")
+      .select("full_name, product_tour_completed_at")
       .eq("id", user!.id)
       .maybeSingle(),
     // Profile Builder: official dates coming up on caseload plans (RLS-scoped).
@@ -219,7 +213,7 @@ export default async function CounsellorDashboardPage() {
           {now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
         </p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">
-          Good day, {firstName(user?.email ?? null)}
+          Good day, {firstName((userRow as { full_name: string | null } | null)?.full_name)}
         </h1>
       </div>
 
