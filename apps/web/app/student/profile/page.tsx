@@ -13,6 +13,7 @@ import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PredictedGrades } from "@/components/shared/achievements-card";
 import { AchievementsSlot } from "@/components/shared/achievements-slot";
+import { SharedReports } from "@/components/student/shared-reports";
 import { EditProfileDialog } from "@/components/counsellor/edit-profile-dialog";
 import { EditExtracurricularsDialog } from "@/components/student/edit-extracurriculars-dialog";
 import { EditSubjectsDialog } from "@/components/student/edit-subjects-dialog";
@@ -227,6 +228,7 @@ export default async function StudentProfilePage() {
             />
           </CardContent>
         </Card>
+        <Suspense fallback={null}><SharedReports studentId={user!.id} /></Suspense>
       </div>
     </div>
   );

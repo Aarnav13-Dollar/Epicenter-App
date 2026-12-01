@@ -335,3 +335,24 @@ test("B8: the Applications Centre shows each student once, with the split, and o
     await expect(page.getByText("STAGE15 Uni B")).toBeHidden(); await row.click(); await expect(page.getByText("STAGE15 Uni B")).toBeVisible();
   } finally { await c.from("applications").delete().in("id", made); await c.from("shortlist_entries").delete().in("id", entries); }
 });
+
+test("B9: reports are uploaded by year with versions, private until shared, and letters never leave the team", async ({ page }) => {
+  test.setTimeout(120_000);
+  const title = `STAGE15 predictions ${Date.now()}`; const c = await clientFor(COUNSELLOR, PW); const s = await clientFor(STUDENT, PW); const other = await clientFor("rls-counsellor2@epicenter-test.dev", PW); const parent = await clientFor("s13-parent-other@epicenter-test.dev", PW);
+  const pdf = { name: "r.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF") };
+  await login(page, COUNSELLOR, "/counsellor/dashboard"); await page.goto("/counsellor/reports");
+  await expect(page.getByText("LMS: Not connected")).toBeVisible(); await page.getByRole("link", { name: /Compass Tester/ }).click();
+  const up = async () => { await page.getByRole("button", { name: "Upload a report" }).click(); const d = page.getByRole("dialog"); await d.getByLabel("Kind").selectOption("predicted_grades"); await d.getByLabel("Title").fill(title); await d.getByLabel(/^File/).setInputFiles(pdf); await d.getByRole("button", { name: "Upload", exact: true }).click(); await expect(d).toHaveCount(0, { timeout: 20_000 }); };
+  await up(); await page.waitForTimeout(3200); await up();
+  await expect(page.getByLabel(`Share with student: ${title}, version 2`)).toBeVisible({ timeout: 15_000 });
+  const { data: rows } = await c.from("student_reports").select("id, version, storage_path").eq("title", title).order("version"); expect(rows!.map((r) => r.version)).toEqual([1, 2]);
+  const reads = async (x: typeof c) => ({ row: ((await x.from("student_reports").select("id").eq("title", title)).data ?? []).length, file: Boolean((await x.storage.from("student-reports").createSignedUrl(rows![1]!.storage_path, 60)).data?.signedUrl) });
+  for (const x of [s, other, parent]) expect(await reads(x)).toEqual({ row: 0, file: false });
+  await page.getByLabel(`Share with student: ${title}, version 2`).check(); await expect.poll(async () => reads(s)).toEqual({ row: 1, file: true }); expect(await reads(other)).toEqual({ row: 0, file: false });
+  expect((await c.from("student_reports").update({ title: "changed" }).eq("id", rows![0]!.id)).error).not.toBeNull();
+  const letter = { student_id: S13, academic_year: "2026-27", kind: "recommendation", title: "STAGE15 letter", storage_path: `${S13}/stage15-${Date.now()}.pdf`, uploaded_by: "33333333-3333-3333-3333-333333333333" };
+  expect((await c.from("student_reports").insert({ ...letter, shared_with_student: true })).error).not.toBeNull();
+  expect((await other.from("student_reports").insert({ ...letter, uploaded_by: "44444444-4444-4444-4444-444444444444" })).error).not.toBeNull();
+  await asStudent(page); await page.goto("/student/profile"); await expect(page.getByText("School reports")).toBeVisible();
+  await c.from("student_reports").update({ shared_with_student: false }).eq("student_id", S13);
+});
