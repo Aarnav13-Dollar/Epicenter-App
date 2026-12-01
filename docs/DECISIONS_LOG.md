@@ -191,3 +191,13 @@
 - Two specs now wait for a database row instead of reading it in the same instant as the optimistic update; what they assert is unchanged. `opportunities.spec` follows the new Approved state.
 - Error boundaries on every section, inside its shell. Secondary pieces (notifications, digest) fail alone.
 - `tests/e2e/tests/demo.spec.ts` walks the whole demo as every role and fails on any console error or warning, page error, failed request, hydration message, or layout shift of 0.05. `net::ERR_ABORTED` is not counted: Chromium reports it for prefetches dropped by the next click and for consumed streams.
+
+### Failure and demo hardening
+- `useSafeActionState` replaces `useActionState` everywhere: a lost connection becomes an inline error, and a failed submit keeps the fields. Until hydration the plain server action is used, so early clicks and no-JavaScript login still work.
+- A read that never reached the database now throws (`lib/supabase/unreachable.ts`) instead of rendering as empty. Status 0 only: permission results and query errors are unchanged. It patches the Supabase query builder, so re-run its unit test when upgrading supabase-js.
+- Try again reloads the page. Next's `reset()` alone replayed the same failed server result.
+- `useEarlyText`: text typed before hydration is kept. `early-typing.spec.ts` fails on the old build and passes on this one.
+- `pnpm demo` builds without the browser Sentry beacon, after it returned 429s (console errors) during measurement. Normal builds still report; a test event was accepted on 1 December.
+- Repeated stalls of `pnpm demo` were the laptop sleeping on battery (power log), not the app. The script now holds a full wake, and warns if it slept.
+- **Not done:** task "Due in N days" uses each machine's own day, so it can differ between server and browser if they are in different time zones (not on one laptop). `once` is per process. If the connection drops, some buttons say "Please sign in again".
+- Skill `/verify` was not run before the first Stage 14 commits. The Playwright suite ran per batch of work, so some adjacent commits share one run.

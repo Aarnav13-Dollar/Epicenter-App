@@ -1,6 +1,6 @@
 # Management demo, about 8 minutes
 
-**Before:** plug in the laptop. Run `caffeinate -i pnpm dev`. Open four browser profiles and log in as Lakshmi, Aniruddh, the parent and the Epicenter admin. Open each page once so it is compiled. If billing is on, press Rebuild on Aniruddh's Compass, release it, and press Refresh the plan.
+**Before:** plug in the laptop. Run `pnpm demo` and wait for READY (see `docs/DEMO.md`). Open four browser profiles and log in as Lakshmi, Aniruddh, the parent and the Epicenter admin. If billing is on, press Rebuild on Aniruddh's Compass, release it, and press Refresh the plan.
 
 **The line to hold:** a recommendation is only useful if it fits this student, is real, and can still be done in time. Pathforge's gap analysis, monthly strategy and recommendations are the right idea. Say only what you have seen of it; ask the panel to compare the same three questions: *why this student, is it verified, and who checked it?*
 
