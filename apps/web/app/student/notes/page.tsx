@@ -1,4 +1,6 @@
 import { AiBadge } from "@epicenter/ui";
+import { redirect } from "next/navigation";
+import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { AddUpdate } from "@/components/student/add-update";
 
@@ -20,6 +22,8 @@ function formatDate(iso: string): string {
 }
 
 export default async function StudentNotesPage() {
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
   const supabase = await createClient();
   // RLS returns only this student's SHARED notes — private notes can never be
   // fetched here (the #1 boundary).
@@ -39,7 +43,7 @@ export default async function StudentNotesPage() {
         <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">Notes</h1>
       </div>
 
-      <AddUpdate />
+      <AddUpdate studentId={user.id} />
 
       {notes.length === 0 ? (
         <p className="text-sm text-ink-tertiary">No notes yet.</p>

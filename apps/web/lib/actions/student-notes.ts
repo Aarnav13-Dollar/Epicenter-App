@@ -68,6 +68,7 @@ async function addStudentUpdateOnce(
   const text = String(formData.get("text") ?? "").trim();
   const aiCleaned = formData.get("ai_cleaned") === "true";
   const rawText = String(formData.get("raw_text") ?? "").trim() || text;
+  const consentAt = String(formData.get("recording_consent_at") ?? "");
   if (!text) return { error: "Write an update first." };
 
   const supabase = await createClient();
@@ -86,6 +87,7 @@ async function addStudentUpdateOnce(
       raw_text: rawText,
       final_text: text,
       ai_cleaned: aiCleaned,
+      ...(consentAt && !Number.isNaN(Date.parse(consentAt)) ? { recording_consent_at: new Date(consentAt).toISOString(), recording_consent_by: user.id } : {}),
     })
     .select("id")
     .single();

@@ -8,9 +8,11 @@ import { AUDIO_BITS_PER_SECOND, AUDIO_TYPES, MAX_SECONDS, elapsed } from "@/lib/
 
 type Phase = "idle" | "recording" | "paused" | "processing" | "failed";
 
-export function VoiceRecorder({ studentId, consentAt, onConsent, onDraft, onDictation }: {
+/** Shared by the counsellor composer and the student Notes page. Students record meetings only. */
+export function VoiceRecorder({ studentId, consentAt, onConsent, onDraft, onDictation, who = "counsellor" }: {
+  who?: "counsellor" | "student";
   studentId: string; consentAt: string | null; onConsent: (iso: string) => void;
-  onDraft: (draft: MeetingDraft, note: string) => void; onDictation: (text: string) => void;
+  onDraft: (draft: MeetingDraft, note: string) => void; onDictation?: (text: string) => void;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [mode, setMode] = useState<"meeting" | "dictate">("meeting");
@@ -49,7 +51,7 @@ export function VoiceRecorder({ studentId, consentAt, onConsent, onDraft, onDict
       if (!res.ok) throw new Error(body.error);
       blob.current = null;
       setPhase("idle");
-      if (m === "dictate") onDictation(body.text);
+      if (m === "dictate") onDictation?.(body.text);
       else onDraft(body.draft, body.note);
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : "We couldn't reach the server. Your recording is still here.");
@@ -120,12 +122,12 @@ export function VoiceRecorder({ studentId, consentAt, onConsent, onDraft, onDict
         ) : (
           <>
             {!live ? <Button type="button" size="sm" variant="secondary" onClick={() => (consentAt ? void begin("meeting") : setAsking(true))}><Mic aria-hidden />Record meeting</Button> : null}
-            <Button type="button" size="sm" variant="tertiary" aria-pressed={live} className="touch-none"
+            {onDictation ? <Button type="button" size="sm" variant="tertiary" aria-pressed={live} className="touch-none"
               onPointerDown={hold} onPointerUp={letGo} onPointerLeave={letGo} onPointerCancel={letGo}
               onKeyDown={(e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); hold(); } }}
               onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") letGo(); }}>
               <Mic aria-hidden />{live ? `Listening ${elapsed(seconds)}` : "Hold to dictate"}
-            </Button>
+            </Button> : null}
           </>
         )}
       </div>
@@ -138,7 +140,7 @@ export function VoiceRecorder({ studentId, consentAt, onConsent, onDraft, onDict
           </DialogHeader>
           <DialogFooter>
             <Button type="button" variant="tertiary" onClick={() => setAsking(false)}>Cancel</Button>
-            <Button type="button" onClick={() => { onConsent(new Date().toISOString()); setAsking(false); void begin("meeting"); }}>I&rsquo;ve told the student and they agree</Button>
+            <Button type="button" onClick={() => { onConsent(new Date().toISOString()); setAsking(false); void begin("meeting"); }}>{who === "student" ? "I've told my counsellor and they agree" : "I've told the student and they agree"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

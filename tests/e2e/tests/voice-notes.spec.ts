@@ -63,7 +63,7 @@ test("consent, record, private-by-default draft, nothing saved until Save", asyn
   }
 });
 
-test("a student cannot call the voice endpoint", async ({ page }) => {
+test("a student cannot dictate through the voice endpoint", async ({ page }) => {
   await loginAsStudent(page);
   const res = await page.request.post("/api/voice", { multipart: { studentId: STUDENT_ID, mode: "dictate", audio: { name: "a.webm", mimeType: "audio/webm", buffer: Buffer.from("x") } } });
   expect(res.status()).toBe(403);

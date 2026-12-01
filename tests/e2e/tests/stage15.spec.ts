@@ -147,3 +147,30 @@ test("A5: the student previews, the counsellor approves, then the approved PDF d
     }
   } finally { await c.from("student_profiles").update({ hobbies: p!.hobbies }).eq("user_id", S13); }
 });
+
+test("A6: a student records a meeting with consent, edits the draft, and shares it", async ({ page }) => {
+  test.setTimeout(90_000);
+  const summary = `STAGE15 voice ${Date.now()}`; const c = await clientFor(COUNSELLOR, PW);
+  await page.route("**/api/voice", (r) => r.fulfill({ json: { draft: { transcript: "t", summary, decisions: [], actionItems: [], sensitive: ["A family matter"] }, note: summary } }));
+  await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { const ctx = new AudioContext(); const osc = ctx.createOscillator(); const out = ctx.createMediaStreamDestination(); osc.connect(out); osc.start(); return out.stream; }; });
+  try {
+    await asStudent(page); await page.goto("/student/notes");
+    await expect(page.getByRole("button", { name: /Hold to dictate/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "Record meeting" }).click();
+    await expect(page.getByRole("dialog")).toContainText("never store");
+    await page.getByRole("button", { name: /told my counsellor/ }).click();
+    await expect(page.getByText("Recording", { exact: false }).first()).toBeVisible(); await page.waitForTimeout(600);
+    await page.getByRole("button", { name: "Stop and summarise" }).click();
+    await expect(page.getByLabel("Add an update")).toHaveValue(summary);
+    await expect(page.getByText("A family matter")).toBeVisible();
+    expect((await c.from("notes").select("id").eq("final_text", summary)).data).toEqual([]); // nothing saved yet
+    await page.getByRole("button", { name: "Share update" }).click();
+    await expect(page.getByLabel("Add an update")).toHaveValue("", { timeout: 15_000 });
+    const { data } = await c.from("notes").select("visibility, type, ai_cleaned, raw_text, recording_consent_at").eq("final_text", summary).single();
+    expect(data).toMatchObject({ visibility: "shared", type: "student_update", ai_cleaned: true }); expect(data!.recording_consent_at).not.toBeNull(); expect(data!.raw_text).not.toContain("family matter");
+    await page.unrouteAll();
+    const post = (multipart: Record<string, unknown>) => page.request.post("/api/voice", { multipart: { mode: "meeting", consent: "true", audio: { name: "a.webm", mimeType: "audio/webm", buffer: Buffer.from("x") }, ...multipart } as never });
+    expect((await post({ studentId: "60000000-0000-0000-0000-000000000001" })).status()).toBe(403); // not their meeting
+    expect((await post({ studentId: S13, consent: "false" })).status()).toBe(400); // no consent, no processing
+  } finally { await c.from("notes").delete().eq("student_id", S13).like("final_text", "STAGE15 voice%"); }
+});

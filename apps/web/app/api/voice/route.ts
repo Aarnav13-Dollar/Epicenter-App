@@ -15,16 +15,19 @@ export async function POST(req: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return fail("Please sign in again.", 401);
   const { data: me } = await supabase.from("users").select("role").eq("id", user.id).maybeSingle();
-  if (!me || (me.role !== "counsellor" && me.role !== "head_of_counselling")) return fail("Only counsellors can record meetings.", 403);
+  const isStudent = me?.role === "student";
+  if (!me || (me.role !== "counsellor" && me.role !== "head_of_counselling" && !isStudent)) return fail("Only counsellors and students can record meetings.", 403);
 
   const form = await req.formData().catch(() => null);
   const file = form?.get("audio");
   const studentId = String(form?.get("studentId") ?? "");
   const mode = form?.get("mode") === "dictate" ? "dictate" : "meeting";
+  // A student records only their own meeting, never anyone else's, and has no dictation.
+  if (isStudent && (studentId !== user.id || mode !== "meeting")) return fail("You can only record your own meetings.", 403);
   if (!(file instanceof File) || file.size === 0) return fail("No audio was received.", 400);
   if (file.size > MAX_AUDIO_BYTES) return fail("That recording is too long. Keep it under 45 minutes.", 413);
   if (!isAllowedAudioType(file.type)) return fail("That audio format isn't supported.", 415);
-  if (mode === "meeting" && form?.get("consent") !== "true") return fail("Confirm the student agreed to be recorded first.", 400);
+  if (mode === "meeting" && form?.get("consent") !== "true") return fail("Confirm everyone agreed to be recorded first.", 400);
   // RLS: only a student on this counsellor's caseload is visible.
   const { data: student } = await supabase.from("student_profiles").select("user_id").eq("user_id", studentId).maybeSingle();
   if (!student) return fail("This student isn't on your caseload.", 403);
