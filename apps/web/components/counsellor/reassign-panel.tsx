@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
   Dialog,
@@ -33,7 +34,7 @@ export function ReassignPanel({
   const [step, setStep] = useState<"select" | "confirm">("select");
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [toCounsellorId, setToCounsellorId] = useState(destinations[0]?.id ?? "");
-  const [state, formAction, pending] = useActionState(reassignStudents, initial);
+  const [state, formAction, pending] = useSafeActionState(reassignStudents, initial);
 
   // Reset to a clean slate whenever the panel opens for a (possibly new) source.
   useEffect(() => {

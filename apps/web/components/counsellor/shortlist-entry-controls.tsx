@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
   Dialog,
@@ -40,11 +41,11 @@ export function ShortlistEntryControls({
   category: ShortlistCategory | null;
   converted: boolean;
 }) {
-  const [review, reviewAction, reviewing] = useActionState(
+  const [review, reviewAction, reviewing] = useSafeActionState(
     reviewShortlistEntry,
     initial,
   );
-  const [convert, convertAction, converting] = useActionState(
+  const [convert, convertAction, converting] = useSafeActionState(
     convertToApplication,
     initial,
   );
@@ -133,7 +134,7 @@ function DeleteEntryButton({
   entryId: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useSafeActionState(
     deleteShortlistEntry,
     initial,
   );

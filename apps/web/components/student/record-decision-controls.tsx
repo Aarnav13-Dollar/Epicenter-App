@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
   Dialog,
@@ -26,7 +27,7 @@ export function RecordDecisionControls({
 }) {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<"accepted" | "declined" | "">("");
-  const [state, formAction, pending] = useActionState(recordDecision, initial);
+  const [state, formAction, pending] = useSafeActionState(recordDecision, initial);
 
   useEffect(() => {
     if (state.savedAt) setOpen(false);

@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEarlyText } from "@/lib/use-early-text";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import { Sparkles } from "lucide-react";
 import { AiBadge, Button, Card } from "@epicenter/ui";
 import {
@@ -20,15 +22,15 @@ const fieldClass =
 // editable feedback field. Counsellor-side only — the AI badge here is never
 // shown to the student on the saved feedback.
 export function EssayReviewPanel({ studentId }: { studentId: string }) {
-  const [essay, setEssay] = useState("");
+  const [essay, setEssay] = useState(""); const early = useEarlyText<HTMLTextAreaElement>(setEssay);
   const [feedback, setFeedback] = useState("");
   const [aiDraft, setAiDraft] = useState<string | null>(null);
 
-  const [draftState, draftAction, drafting] = useActionState(
+  const [draftState, draftAction, drafting] = useSafeActionState(
     draftEssayFeedback,
     initialDraft,
   );
-  const [saveState, saveAction, saving] = useActionState(
+  const [saveState, saveAction, saving] = useSafeActionState(
     saveEssayFeedback,
     initialSave,
   );
@@ -56,7 +58,7 @@ export function EssayReviewPanel({ studentId }: { studentId: string }) {
         <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
           Essay draft
           <textarea
-            value={essay}
+            ref={early} value={essay}
             onChange={(e) => setEssay(e.target.value)}
             rows={6}
             placeholder="Paste the draft here…"

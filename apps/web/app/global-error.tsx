@@ -4,7 +4,7 @@
 import { useEffect } from "react";
 import { reportError } from "@/lib/report-error";
 
-export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ error }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => reportError(error), [error]);
   return (
     <html lang="en">
@@ -12,7 +12,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         <div>
           <h1 style={{ fontSize: 22 }}>Epicenter did not load.</h1>
           <p style={{ color: "#5F5F59" }}>This was not your fault, and nothing was lost.</p>
-          <button type="button" onClick={() => reset()} style={{ border: 0, borderRadius: 12, padding: "12px 20px", background: "#EDC001", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>Try again</button>
+          <button type="button" onClick={() => window.location.reload()} style={{ border: 0, borderRadius: 12, padding: "12px 20px", background: "#EDC001", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>Try again</button>
         </div>
       </body>
     </html>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
   Dialog,
@@ -21,7 +22,7 @@ const initial: ProfileState = {};
 // previously display-only.
 export function EditSubjectsDialog({ subjects }: { subjects: string[] }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(updateSubjects, initial);
+  const [state, formAction, pending] = useSafeActionState(updateSubjects, initial);
 
   useEffect(() => {
     if (state.savedAt) setOpen(false);

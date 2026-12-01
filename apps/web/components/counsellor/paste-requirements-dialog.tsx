@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import { Sparkles, X } from "lucide-react";
 import {
   AiBadge,
@@ -47,11 +48,11 @@ export function PasteRequirementsDialog({
   const [text, setText] = useState("");
   const [items, setItems] = useState<Item[] | null>(null);
 
-  const [extractState, extractAction, extracting] = useActionState(
+  const [extractState, extractAction, extracting] = useSafeActionState(
     extractChecklist,
     initialExtract,
   );
-  const [saveState, saveAction, saving] = useActionState(
+  const [saveState, saveAction, saving] = useSafeActionState(
     saveExtractedRequirements,
     initialSave,
   );

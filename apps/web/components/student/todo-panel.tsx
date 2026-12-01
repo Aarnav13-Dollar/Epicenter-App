@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CalendarClock, ClipboardList, ListTodo } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, StatusPill, cn } from "@epicenter/ui";
@@ -38,6 +38,13 @@ function formatMeetingWhen(startsAt: string): string {
   if (diffDays <= 0) return `Today at ${time}`;
   if (diffDays === 1) return `Tomorrow at ${time}`;
   return `${start.toLocaleDateString("en-US", { weekday: "long" })} at ${time}`;
+}
+
+// The server and the browser can be in different time zones. Both render an
+// empty label first, then the browser fills in its own local time: no mismatch.
+const never = () => () => {};
+function MeetingWhen({ startsAt }: { startsAt: string }) {
+  return useSyncExternalStore(never, () => formatMeetingWhen(startsAt), () => "");
 }
 
 // SU8: forms sit alongside ordinary tasks in one To Do list, not a separate
@@ -104,8 +111,8 @@ export function TodoPanel({
                   </p>
                   <p className="text-sm font-semibold text-ink">{meeting.title}</p>
                 </div>
-                <span className="shrink-0 text-xs font-medium text-ink-secondary">
-                  {formatMeetingWhen(meeting.startsAt)}
+                <span className="min-w-28 shrink-0 text-right text-xs font-medium text-ink-secondary">
+                  <MeetingWhen startsAt={meeting.startsAt} />
                 </span>
               </Link>
             </li>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
   Dialog,
@@ -30,7 +31,7 @@ export function EditExtracurricularsDialog({
   extracurriculars: Activity[];
 }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useSafeActionState(
     updateExtracurriculars,
     initial,
   );

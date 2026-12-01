@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
   Dialog,
@@ -53,7 +54,7 @@ export function AdvanceApplicationControls({
   studentId: string;
   status: ApplicationStatus;
 }) {
-  const [state, formAction, pending] = useActionState(advanceApplication, initial);
+  const [state, formAction, pending] = useSafeActionState(advanceApplication, initial);
   const steps = NEXT[status];
 
   if (steps.length === 0) return null;
@@ -103,7 +104,7 @@ function OfferDialog({
   studentId: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(advanceApplication, initial);
+  const [state, formAction, pending] = useSafeActionState(advanceApplication, initial);
 
   useEffect(() => {
     if (state.savedAt) setOpen(false);

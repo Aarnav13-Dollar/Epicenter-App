@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
   Dialog,
@@ -23,7 +24,7 @@ const fieldClass =
 // reach/target/safety selector — categorisation is the counsellor's call.
 export function SuggestUniversityDialog() {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(suggestUniversity, initial);
+  const [state, formAction, pending] = useSafeActionState(suggestUniversity, initial);
   const [country, setCountry] = useState("");
 
   useEffect(() => {

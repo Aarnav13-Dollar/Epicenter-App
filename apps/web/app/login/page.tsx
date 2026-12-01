@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import { Button } from "@epicenter/ui";
 import { signIn, type AuthState } from "@/lib/actions/auth";
 import { AuthPanel } from "@/components/auth/auth-panel";
@@ -11,7 +11,7 @@ const fieldClass =
   "w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2.5 text-ink outline-none placeholder:text-ink-tertiary focus-visible:ring-2 focus-visible:ring-yellow";
 
 export default function LoginPage() {
-  const [state, formAction, pending] = useActionState(signIn, initialState);
+  const [state, formAction, pending] = useSafeActionState(signIn, initialState);
 
   return (
     <AuthPanel

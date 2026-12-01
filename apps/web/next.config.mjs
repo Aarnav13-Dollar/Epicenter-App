@@ -6,7 +6,7 @@ const nextConfig = {
   // overwrites the other. `pnpm demo` and the tests set this.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
-  // The demo runs from `pnpm dev`; the dev badge covers the sidebar and matches "Next" in tests.
+  // The dev badge covers the sidebar and matches "Next" in tests.
   devIndicators: false,
   // Import only the components a page uses, not the whole library.
   experimental: { optimizePackageImports: ["@epicenter/ui"] },

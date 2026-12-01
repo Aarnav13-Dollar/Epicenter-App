@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
   Dialog,
@@ -19,7 +20,7 @@ const fieldClass =
 
 export function AddMilestoneDialog({ studentId }: { studentId: string }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(createMilestone, initial);
+  const [state, formAction, pending] = useSafeActionState(createMilestone, initial);
 
   useEffect(() => {
     if (state.savedAt) setOpen(false);

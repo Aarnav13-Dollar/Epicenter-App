@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import { X } from "lucide-react";
 import {
   Button,
@@ -53,11 +54,11 @@ export function CreateFormDialog({ students }: { students: StudentRow[] }) {
   const [grade, setGrade] = useState<11 | 12>(11);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
 
-  const [nativeState, nativeAction, nativePending] = useActionState(
+  const [nativeState, nativeAction, nativePending] = useSafeActionState(
     createNativeForm,
     initial,
   );
-  const [embedState, embedAction, embedPending] = useActionState(
+  const [embedState, embedAction, embedPending] = useSafeActionState(
     createEmbedForm,
     initial,
   );

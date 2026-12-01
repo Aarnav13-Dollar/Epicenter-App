@@ -1,5 +1,6 @@
 "use client";
 
+import { useEarlyText } from "@/lib/use-early-text";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Eye, EyeOff, Flag, Link2, Search, Sparkles, X } from "lucide-react";
@@ -71,13 +72,13 @@ export function DiscoveryPanel() {
 }
 /** Search and filter over the approved list. mode "staff" adds hide and flag, "admin" adds edit. */
 export function OpportunityBrowser({ items, mode, hidden = [], flagged = [] }: { items: Opportunity[]; mode: "staff" | "admin"; hidden?: string[]; flagged?: string[] }) {
-  const [q, setQ] = useState(""); const [subject, setSubject] = useState(""); const [type, setType] = useState(""); const [when, setWhen] = useState(""); const [shown, setShown] = useState(24);
+  const [q, setQ] = useState(""); const early = useEarlyText<HTMLInputElement>(setQ); const [subject, setSubject] = useState(""); const [type, setType] = useState(""); const [when, setWhen] = useState(""); const [shown, setShown] = useState(24);
   const list = items.filter((o) => (!q || `${o.title} ${o.organiser}`.toLowerCase().includes(q.toLowerCase())) && (!subject || o.subjects.includes(subject)) && (!type || o.type === type) && (!when || (when === "dated" ? o.deadline : when === "any" ? o.self_paced : !o.deadline && !o.self_paced)))
     .sort((a, b) => (a.deadline ?? "9").localeCompare(b.deadline ?? "9") || a.title.localeCompare(b.title));
   return (
     <section aria-label="Opportunities" className="flex flex-col gap-4">
       <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_200px_180px_180px]">
-        <label className="relative"><span className="sr-only">Search opportunities</span><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-tertiary" aria-hidden /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search opportunities" className={`${field} w-full pl-9`} /></label>
+        <label className="relative"><span className="sr-only">Search opportunities</span><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-tertiary" aria-hidden /><input ref={early} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search opportunities" className={`${field} w-full pl-9`} /></label>
         <select aria-label="Subject" className={field} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">All subjects</option>{Object.keys(OPP_SUBJECTS).map((s) => <option key={s} value={s}>{subjectLabel(s)}</option>)}</select>
         <select aria-label="Type" className={field} value={type} onChange={(e) => setType(e.target.value)}><option value="">All types</option>{Object.entries(OPP_TYPES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <select aria-label="Timing" className={field} value={when} onChange={(e) => setWhen(e.target.value)}><option value="">Any timing</option><option value="dated">Has a deadline</option><option value="any">Start any time</option><option value="next">Next cycle</option></select>

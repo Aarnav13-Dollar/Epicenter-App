@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
   Dialog,
@@ -46,11 +47,11 @@ export function FormResponseDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [submitState, submitAction, submitPending] = useActionState(
+  const [submitState, submitAction, submitPending] = useSafeActionState(
     submitFormResponse,
     initial,
   );
-  const [ackState, ackAction, ackPending] = useActionState(
+  const [ackState, ackAction, ackPending] = useSafeActionState(
     acknowledgeEmbedForm,
     initial,
   );

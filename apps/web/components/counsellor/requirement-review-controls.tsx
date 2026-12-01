@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import { Button } from "@epicenter/ui";
 import { reviewRequirement, type ActionState } from "@/lib/actions/applications";
 
@@ -16,7 +16,7 @@ export function RequirementReviewControls({
   requirementId: string;
   studentId: string;
 }) {
-  const [state, formAction, pending] = useActionState(reviewRequirement, initial);
+  const [state, formAction, pending] = useSafeActionState(reviewRequirement, initial);
 
   return (
     <div className="flex flex-col items-end gap-1">

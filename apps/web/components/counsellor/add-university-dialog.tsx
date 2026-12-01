@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
   Dialog,
@@ -21,7 +22,7 @@ const fieldClass =
 // UC4 Screen 3: the counsellor adds a university directly (either side can add).
 export function AddUniversityDialog({ studentId }: { studentId: string }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(addUniversity, initial);
+  const [state, formAction, pending] = useSafeActionState(addUniversity, initial);
   const [country, setCountry] = useState("");
 
   useEffect(() => {

@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEarlyText } from "@/lib/use-early-text";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import { useRouter } from "next/navigation";
 import { Eye, Lock, Sparkles, Users } from "lucide-react";
 import { AiBadge, Button, Card, cn } from "@epicenter/ui";
@@ -20,7 +22,7 @@ const initialSave: NoteState = {};
 const initialClean: CleanUpState = {};
 
 export function NoteComposer({ studentId }: { studentId: string }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(""); const early = useEarlyText<HTMLTextAreaElement>(setText);
   const [visibility, setVisibility] = useState<"shared" | "private" | "family">("shared");
   // Draft-then-approve state: `aiCleaned` marks the current text as an AI draft;
   // `rawOriginal` preserves what the counsellor typed (audit trail per §1.1).
@@ -44,7 +46,7 @@ export function NoteComposer({ studentId }: { studentId: string }) {
     setSaving(true);
     try {
       const result = await createNote(initialSave, formData);
-      setSaveState(result);
+      setSaveState(result.error && /fetch failed/i.test(result.error) ? { error: "We couldn't save that. Your note is still here." } : result);
       // Pull the new note into the list even when revalidation is not applied.
       if (result.savedId) router.refresh();
     } catch {
@@ -52,7 +54,7 @@ export function NoteComposer({ studentId }: { studentId: string }) {
     }
     setSaving(false);
   };
-  const [cleanState, cleanAction, cleaning] = useActionState(
+  const [cleanState, cleanAction, cleaning] = useSafeActionState(
     cleanUpMeetingNote,
     initialClean,
   );
@@ -132,7 +134,7 @@ export function NoteComposer({ studentId }: { studentId: string }) {
 
         <textarea
           id="note-text"
-          value={text}
+          ref={early} value={text}
           onChange={(e) => setText(e.target.value)}
           rows={4}
           placeholder="Type the session up in your own words…"

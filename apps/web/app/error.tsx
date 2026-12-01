@@ -14,7 +14,6 @@ import { Button, Card, buttonVariants, cn } from "@epicenter/ui";
 // raw error message or stack trace; the real error goes to Sentry only.
 export default function Error({
   error,
-  reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
@@ -45,7 +44,7 @@ export default function Error({
           back to where you were.
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-          <Button size="sm" onClick={() => reset()}>
+          <Button size="sm" onClick={() => window.location.reload()}>
             Try again
           </Button>
           <Link href={home.href} className={cn(buttonVariants({ variant: "tertiary", size: "sm" }))}>

@@ -15,7 +15,6 @@ import { Button, Card, buttonVariants, cn } from "@epicenter/ui";
 // the student section), so no URL guessing like the root boundary needs.
 export default function StudentError({
   error,
-  reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
@@ -38,7 +37,7 @@ export default function StudentError({
           back to Home.
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-          <Button size="sm" onClick={() => reset()}>
+          <Button size="sm" onClick={() => window.location.reload()}>
             Try again
           </Button>
           <Link

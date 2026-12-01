@@ -1,5 +1,6 @@
 "use client";
 
+import { useEarlyText } from "@/lib/use-early-text";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronRight, GraduationCap, MapPin, Search, Sparkles, Trophy, type LucideIcon } from "lucide-react";
@@ -42,7 +43,7 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
   universities: UniversityView[]; studentId: string; audience: "student" | "counsellor";
   initialRun: RecommendationRun | null; listed: string[]; basePath: string;
 }) {
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(""); const early = useEarlyText<HTMLInputElement>(setDraft);
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<Mode | null>(null);
   const [run, setRun] = useState(initialRun);
@@ -117,7 +118,7 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
           <label className="relative flex-1">
             <span className="sr-only">Search universities, cities, and countries</span>
             <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-tertiary" aria-hidden />
-            <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Search universities, cities, and countries"
+            <input ref={early} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Search universities, cities, and countries"
               className="w-full rounded-lg bg-surface-muted py-3.5 pl-12 pr-4 text-ink outline-none placeholder:text-ink-tertiary focus-visible:ring-2 focus-visible:ring-yellow" />
           </label>
           <Button type="submit" className="min-h-[52px] px-6">Search</Button>

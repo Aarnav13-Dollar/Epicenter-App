@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import { Button } from "@epicenter/ui";
 import { submitRequirement, type ActionState } from "@/lib/actions/applications";
 
@@ -15,7 +15,7 @@ export function SubmitRequirementButton({
   requirementId: string;
   label: string;
 }) {
-  const [state, formAction, pending] = useActionState(submitRequirement, initial);
+  const [state, formAction, pending] = useSafeActionState(submitRequirement, initial);
 
   return (
     <div className="flex flex-col items-end gap-1">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import { Sparkles } from "lucide-react";
 import { AiBadge, Button, Card } from "@epicenter/ui";
 import { prepareMeeting, type PrepState } from "@/lib/actions/meeting-prep";
@@ -18,7 +18,7 @@ export function MeetingPrepPanel({
   studentId: string;
   meetingId: string;
 }) {
-  const [state, action, pending] = useActionState(prepareMeeting, initial);
+  const [state, action, pending] = useSafeActionState(prepareMeeting, initial);
 
   return (
     <Card>

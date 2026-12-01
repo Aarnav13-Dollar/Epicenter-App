@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
   Dialog,
@@ -29,7 +30,7 @@ export function AddEventDialog({
   onOpenChange: (open: boolean) => void;
   students: { id: string; name: string }[];
 }) {
-  const [state, formAction, pending] = useActionState(createCalendarEvent, initial);
+  const [state, formAction, pending] = useSafeActionState(createCalendarEvent, initial);
 
   useEffect(() => {
     if (state.savedAt) onOpenChange(false);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import { Button } from "@epicenter/ui";
 import { savePriorities, type ActionState } from "@/lib/actions/shortlist";
 
@@ -18,7 +18,7 @@ const fieldClass =
 // SU4 Screen 5: "What Do I Want Out of My List?" — a preferences worksheet, not
 // a suggester. The counsellor still makes every reach/target/safety call.
 export function PrioritiesForm({ priorities }: { priorities: Priorities }) {
-  const [state, formAction, pending] = useActionState(savePriorities, initial);
+  const [state, formAction, pending] = useSafeActionState(savePriorities, initial);
 
   return (
     <form action={formAction} className="flex flex-col gap-4">

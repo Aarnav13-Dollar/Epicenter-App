@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEarlyText } from "@/lib/use-early-text";
+import { useEffect, useState } from "react";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 import { Sparkles } from "lucide-react";
 import { Button, Card } from "@epicenter/ui";
 import {
@@ -14,15 +16,15 @@ const initialSave: UpdateState = {};
 const initialClean: CleanUpState = {};
 
 export function AddUpdate() {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(""); const early = useEarlyText<HTMLTextAreaElement>(setText);
   const [aiCleaned, setAiCleaned] = useState(false);
   const [rawOriginal, setRawOriginal] = useState("");
 
-  const [saveState, saveAction, saving] = useActionState(
+  const [saveState, saveAction, saving] = useSafeActionState(
     addStudentUpdate,
     initialSave,
   );
-  const [cleanState, cleanAction, cleaning] = useActionState(
+  const [cleanState, cleanAction, cleaning] = useSafeActionState(
     cleanUpStudentUpdate,
     initialClean,
   );
@@ -70,7 +72,7 @@ export function AddUpdate() {
 
         <textarea
           id="update-text"
-          value={text}
+          ref={early} value={text}
           onChange={(e) => setText(e.target.value)}
           rows={3}
           placeholder="Share progress or a question with your counsellor…"

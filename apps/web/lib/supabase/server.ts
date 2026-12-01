@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { throwWhenUnreachable } from "./unreachable";
 
 // Server-side Supabase client (Server Components, Route Handlers, Server Actions).
 // Reads/writes the auth session via the Next.js cookie store. Every query runs
@@ -9,7 +10,7 @@ import { cookies } from "next/headers";
 export const createClient = cache(async () => {
   const cookieStore = await cookies();
 
-  return createServerClient(
+  const client = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -30,4 +31,6 @@ export const createClient = cache(async () => {
       },
     },
   );
+  throwWhenUnreachable(client);
+  return client;
 });
