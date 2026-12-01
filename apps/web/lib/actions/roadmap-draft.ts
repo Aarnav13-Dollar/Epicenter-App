@@ -2,7 +2,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
-import { generateRoadmap, isGhostwritingRequest, lifeClause, logAiAction, REFUSAL, ROADMAP_CATEGORIES, VERTICALS, type LifeKey, type RoadmapDraft, type RoadmapInput } from "@epicenter/ai";
+import { generateRoadmap, isGhostwritingRequest, lifeClause, logAiAction, planRoadmap, REFUSAL, ROADMAP_CATEGORIES, VERTICALS, type LifeKey, type RoadmapDraft, type RoadmapInput } from "@epicenter/ai";
 import { once } from "@/lib/once";
 import { createClient } from "@/lib/supabase/server";
 import { createNotification } from "@/lib/notifications";
@@ -39,16 +39,42 @@ export async function draftRoadmap(studentId: string, request: string): Promise<
     const [{ data: me }, { data: mine }] = await Promise.all([db.from("users").select("role").eq("id", user.id).maybeSingle(), db.from("student_profiles").select("user_id").eq("user_id", studentId).maybeSingle()]);
     if (!mine || (me?.role !== "counsellor" && me?.role !== "head_of_counselling")) return { error: "This student isn't on your caseload." };
     try {
-      const { draft, aiUsed } = await generateRoadmap(await inputFor(db, studentId), text);
+      const draft = planRoadmap(await inputFor(db, studentId), text);
       if (!draft.milestones.length) return { error: "There wasn't enough on record to draft from. Add a major or target countries first." };
       await db.from("roadmap_drafts").update({ status: "discarded", decided_by: user.id, decided_at: new Date().toISOString() }).eq("student_id", studentId).eq("status", "draft");
-      const { data, error } = await db.from("roadmap_drafts").insert({ student_id: studentId, request: text, draft, ai_used: aiUsed, created_by: user.id }).select("id").single();
-      if (error) return { error: "We couldn't save that draft." };
-      if (aiUsed) await logAiAction(db, { feature: "roadmap_generation", studentId, actorId: user.id, inputRef: data.id as string, outputText: JSON.stringify(draft.milestones) }).catch((e) => Sentry.captureException(e));
+      const { data, error } = await db.from("roadmap_drafts").insert({ student_id: studentId, request: text, draft, ai_used: false, created_by: user.id }).select("id").single();
+      if (error || !data) return { error: "We couldn't save that draft." };
     } catch (err) { Sentry.captureException(err, { tags: { ai_feature: "roadmap_generation" } }); return { error: "We couldn't draft that just now. Please try again." }; }
     path(studentId);
     return { ok: true };
   });
+}
+type Stored = RoadmapDraft & { refined?: RoadmapDraft | null };
+/** Second pass, after the draft is already on screen. Tried once. It never replaces anything by itself. */
+export async function refineRoadmap(draftId: string): Promise<{ ready: boolean }> {
+  return once("refineRoadmap", [draftId], async () => {
+    const db = await createClient(); const { data: { user } } = await db.auth.getUser();
+    const { data: d } = await db.from("roadmap_drafts").select("student_id, request, draft").eq("id", draftId).eq("status", "draft").maybeSingle();
+    if (!user || !d) return { ready: false };
+    const stored = d.draft as Stored; if (stored.refined !== undefined) return { ready: Boolean(stored.refined) };
+    try {
+      const { draft, aiUsed } = await generateRoadmap(await inputFor(db, d.student_id as string), d.request as string);
+      await db.from("roadmap_drafts").update({ draft: { ...stored, refined: aiUsed ? draft : null } }).eq("id", draftId).eq("status", "draft");
+      if (aiUsed) await logAiAction(db, { feature: "roadmap_generation", studentId: d.student_id as string, actorId: user.id, inputRef: draftId, outputText: JSON.stringify(draft.milestones) }).catch((e) => Sentry.captureException(e));
+      return { ready: aiUsed };
+    } catch (err) { Sentry.captureException(err, { tags: { ai_feature: "roadmap_generation" } }); return { ready: false }; }
+  });
+}
+/** The counsellor chose the AI version. */
+export async function adoptRefined(draftId: string): Promise<DraftState> {
+  const db = await createClient();
+  const { data: d } = await db.from("roadmap_drafts").select("student_id, draft").eq("id", draftId).eq("status", "draft").maybeSingle();
+  const refined = (d?.draft as Stored | undefined)?.refined;
+  if (!d || !refined) return { error: "That version isn't available any more." };
+  const { error } = await db.from("roadmap_drafts").update({ draft: { ...refined, refined: null }, ai_used: true }).eq("id", draftId).eq("status", "draft");
+  if (error) return { error: "We couldn't switch to that version." };
+  path(d.student_id as string);
+  return { ok: true };
 }
 export interface ApprovedTask { id: string; title: string; due: string; note: string; category: string; vertical: string | null }
 /** Only what the counsellor kept, in their words. Tasks start as not started: tick-then-confirm is unchanged. */

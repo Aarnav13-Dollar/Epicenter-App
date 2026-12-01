@@ -114,7 +114,7 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
     else { setRun(res.run); setMode(m); }
     setPending(false);
     // Wording arrives afterwards, on the same ranking. If it doesn't, nothing is missing.
-    if (res.run && !res.run.aiUsed) void findRecommendations(studentId, true).then((r) => { if (r.run?.aiUsed) setRun(r.run); }).catch(() => undefined);
+    if (res.run && !res.run.aiUsed) void fetch("/api/ai/universities", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: studentId }) }).then((r) => r.json() as ReturnType<typeof findRecommendations>).then((r) => { if (r.run?.aiUsed) setRun(r.run); }).catch(() => undefined);
   };
 
   const chips: { m: Mode; label: string; Icon: LucideIcon }[] = [

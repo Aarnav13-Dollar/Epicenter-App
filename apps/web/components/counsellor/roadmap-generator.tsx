@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Lock, Sparkles, Trash2 } from "lucide-react";
 import { AiBadge, Button, Card, CardDescription, CardTitle, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@epicenter/ui";
 import type { RoadmapDraft } from "@epicenter/ai";
 import { useAction } from "@/components/opportunities/opportunity-controls";
 import { useToast } from "@/components/shared/toast";
-import { approveRoadmap, discardRoadmap, draftRoadmap } from "@/lib/actions/roadmap-draft";
+import { adoptRefined, approveRoadmap, discardRoadmap, draftRoadmap } from "@/lib/actions/roadmap-draft";
 import { fmtDate } from "@/lib/opportunity-view";
 
 const field = "rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-yellow";
@@ -15,7 +15,7 @@ export function GenerateRoadmap({ studentId, hasDraft }: { studentId: string; ha
   const [open, setOpen] = useState(false); const [text, setText] = useState(""); const { busy, error, run } = useAction();
   return (<><Button size="sm" variant="secondary" onClick={() => setOpen(true)}><Sparkles aria-hidden />Help me generate a roadmap</Button>
     <Dialog open={open} onOpenChange={setOpen}><DialogContent className="bg-glass-heavy"><DialogHeader><DialogTitle>Generate a roadmap</DialogTitle><DialogDescription>Say what you need in your own words. You get a draft to edit. Nothing reaches the student until you approve it.{hasDraft ? " This replaces the draft you have open." : ""}</DialogDescription></DialogHeader>
-      <form onSubmit={async (e) => { e.preventDefault(); const r = await run(() => draftRoadmap(studentId, text)); if (!r.error) { setOpen(false); setText(""); } }} className="flex flex-col gap-3">
+      <form onSubmit={async (e) => { e.preventDefault(); const r = await run(() => draftRoadmap(studentId, text)); if (!r.error) { setOpen(false); setText(""); reveal(); } }} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">What should it cover?<textarea rows={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} placeholder={IDEAS[0]} className={field} /></label>
         <div className="flex flex-wrap gap-2">{IDEAS.map((i) => <button key={i} type="button" onClick={() => setText(i)} className="rounded-pill border border-border-strong bg-surface-raised px-3 py-1.5 text-xs text-ink-secondary hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow">{i}</button>)}</div>
         <p className="text-xs text-ink-secondary">Reads the profile, grades, Compass, University &amp; life answers, activities, achievements, plan, roadmap and all notes, including counsellor-only ones. It plans writing, and never does it.</p>
@@ -23,6 +23,8 @@ export function GenerateRoadmap({ studentId, hasDraft }: { studentId: string; ha
         <DialogFooter><Button type="button" variant="tertiary" onClick={() => setOpen(false)}>Cancel</Button><Button type="submit" disabled={busy || text.trim().length < 4}>{busy ? "Drafting…" : "Draft it"}</Button></DialogFooter>
       </form></DialogContent></Dialog></>);
 }
+/** The draft arrives with the refreshed page, below the milestones. Bring it into view once it is there. */
+function reveal(tries = 40) { const el = document.getElementById("roadmap-draft"); if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); else if (tries) setTimeout(() => reveal(tries - 1), 150); }
 interface Edit { title: string; due: string; note: string; on: boolean }
 export function RoadmapDraftPanel({ draftId, request, draft, aiUsed, firstName }: { draftId: string; request: string; draft: RoadmapDraft; aiUsed: boolean; firstName: string }) {
   const fact = (id: string) => draft.facts.find((f) => f.id === id)?.text ?? id; const secret = (e: string[]) => e.some((x) => x.startsWith("X-") || x.startsWith("C-"));
@@ -30,14 +32,16 @@ export function RoadmapDraftPanel({ draftId, request, draft, aiUsed, firstName }
   // A reason that rests on counsellor-only material is never pre-filled for the student.
   const [edits, setEdits] = useState<Record<string, Edit>>(() => Object.fromEntries(draft.milestones.flatMap((m) => m.tasks.map((t) => [t.id, { title: t.title, due: t.due, note: secret(t.evidence) ? "" : t.why, on: true }]))));
   const set = (id: string, p: Partial<Edit>) => setEdits((x) => ({ ...x, [id]: { ...x[id]!, ...p } })); const [asking, setAsking] = useState(false); const { busy, error, run } = useAction(); const toast = useToast();
+  const [refine, setRefine] = useState<"working" | "ready" | "none">(aiUsed ? "none" : "working");
+  useEffect(() => { if (aiUsed) return; let live = true; fetch("/api/ai/roadmap", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: draftId }) }).then((r) => r.json()).then((r: { ready?: boolean }) => live && setRefine(r.ready ? "ready" : "none")).catch(() => live && setRefine("none")); return () => { live = false; }; }, [draftId, aiUsed]);
   const count = Object.values(edits).filter((e) => e.on).length;
   const approve = async () => {
     const r = await run(() => approveRoadmap(draftId, draft.milestones.map((m) => ({ title: titles[m.id] ?? m.title, tasks: m.tasks.filter((t) => edits[t.id]!.on).map((t) => ({ id: t.id, title: edits[t.id]!.title, due: edits[t.id]!.due, note: edits[t.id]!.note, category: t.category, vertical: t.vertical })) }))));
     if (!r.error) { setAsking(false); toast({ text: `${count} ${count === 1 ? "task" : "tasks"} added to ${firstName}'s roadmap` }); }
   };
   return (
-    <Card className="border-t-4 border-t-yellow" data-testid="roadmap-draft">
-      <div className="flex flex-wrap items-start justify-between gap-3"><div><CardTitle>Draft roadmap: {draft.window.label}</CardTitle><CardDescription>&ldquo;{request}&rdquo;. {fmtDate(draft.window.from)} to {fmtDate(draft.window.to)}. {firstName} can&rsquo;t see this draft.</CardDescription></div>{aiUsed ? <AiBadge label="AI-generated" /> : <span className="text-xs text-ink-secondary">Built from rules. AI was unavailable.</span>}</div>
+    <Card id="roadmap-draft" className="scroll-mt-6 border-t-4 border-t-yellow" data-testid="roadmap-draft">
+      <div className="flex flex-wrap items-start justify-between gap-3"><div><CardTitle>Draft roadmap: {draft.window.label}</CardTitle><CardDescription>&ldquo;{request}&rdquo;. {fmtDate(draft.window.from)} to {fmtDate(draft.window.to)}. {firstName} can&rsquo;t see this draft.</CardDescription></div><div className="flex min-h-9 items-center gap-2" aria-live="polite">{aiUsed ? <AiBadge label="AI-generated" /> : refine === "ready" ? <><AiBadge label="AI-generated" /><Button size="sm" variant="tertiary" disabled={busy} onClick={() => run(() => adoptRefined(draftId))}>Use the tailored version</Button></> : <span className="text-xs text-ink-secondary">{refine === "working" ? "Built from rules. Looking for a more tailored version…" : "Built from rules and the student's record."}</span>}</div></div>
       <div className="mt-5 flex flex-col gap-6">{draft.milestones.map((m) => <section key={m.id}><input aria-label="Milestone name" value={titles[m.id]} onChange={(e) => setTitles((x) => ({ ...x, [m.id]: e.target.value }))} className={`${field} w-full max-w-lg font-bold`} />
         <ul className="mt-2 flex flex-col divide-y divide-border-soft">{m.tasks.map((t) => { const e = edits[t.id]!; return <li key={t.id} className="flex gap-3 py-3"><input type="checkbox" aria-label={`Include ${t.title}`} checked={e.on} onChange={(x) => set(t.id, { on: x.target.checked })} className="mt-2.5 size-4 shrink-0 accent-yellow" />
           <div className={`flex min-w-0 flex-1 flex-col gap-2 ${e.on ? "" : "opacity-50"}`}><div className="flex flex-wrap gap-2"><input aria-label="Task" value={e.title} disabled={!e.on} onChange={(x) => set(t.id, { title: x.target.value })} className={`${field} min-w-60 flex-1`} /><input aria-label="Due date" type="date" value={e.due} disabled={!e.on} onChange={(x) => set(t.id, { due: x.target.value })} className={field} /></div>

@@ -97,6 +97,7 @@ export default async function StudentRoadmapTab({
       <StalledAlertsPanel alerts={stalledAlerts} studentId={id} />
 
       <div className="flex flex-wrap items-center justify-end gap-2">
+        <span className="mr-auto">{draft ? <a href="#roadmap-draft" className="text-sm font-semibold text-ink underline underline-offset-4">A draft is waiting for you</a> : null}</span>
         <GenerateRoadmap studentId={id} hasDraft={Boolean(draft)} />
         <AddMilestoneDialog studentId={id} />
         <AddTaskDialog
@@ -105,8 +106,6 @@ export default async function StudentRoadmapTab({
           signalsByCategory={signalsByCategory}
         />
       </div>
-
-      {draft ? <RoadmapDraftPanel key={draft.id as string} draftId={draft.id as string} request={draft.request as string} draft={draft.draft as RoadmapDraft} aiUsed={draft.ai_used as boolean} firstName={firstName(who?.full_name as string | null, "the student")} /> : null}
 
       {groups.length === 0 ? (
         <p className="text-sm text-ink-tertiary">
@@ -162,6 +161,9 @@ export default async function StudentRoadmapTab({
           );
         })
       )}
+
+      {/* Last on the page, so a new draft never moves the milestones. */}
+      {draft ? <RoadmapDraftPanel key={`${draft.id}:${draft.ai_used}`} draftId={draft.id as string} request={draft.request as string} draft={draft.draft as RoadmapDraft} aiUsed={draft.ai_used as boolean} firstName={firstName(who?.full_name as string | null, "the student")} /> : null}
     </div>
   );
 }
