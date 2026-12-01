@@ -11,6 +11,9 @@ const nextConfig = {
   // Import only the components a page uses, not the whole library.
   experimental: { optimizePackageImports: ["@epicenter/ui"] },
   poweredByHeader: false,
+  // The Profile Plan PDF is drawn in-process from the local Satoshi files.
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: { "/api/profile-plan/[studentId]": ["./app/fonts/pdf/*.ttf"] },
   // Transpile shared workspace packages.
   transpilePackages: ["@epicenter/ui"],
 };

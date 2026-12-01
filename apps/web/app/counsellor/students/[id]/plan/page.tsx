@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { Card } from "@epicenter/ui";
+import { Suspense } from "react";
+import { Card, Skeleton } from "@epicenter/ui";
 import { createClient } from "@/lib/supabase/server";
 import { loadPlan, loadReports } from "@/lib/profile-builder";
 import { loadOpportunities } from "@/lib/opportunities";
@@ -7,6 +8,7 @@ import { deadlineLabel, todayIST } from "@/lib/opportunity-view";
 import { BasedOn } from "@/components/shared/based-on";
 import { GapView } from "@/components/builder/gap-view";
 import { AddToPlanDialog, PlanBoard, RefreshPlanButton, RestoreRemoved } from "@/components/builder/plan-view";
+import { PlanPdfSlot } from "@/components/builder/plan-pdf-slot";
 import { ReportsPanel } from "@/components/builder/reports";
 
 export default async function CounsellorPlanPage({ params }: { params: Promise<{ id: string }> }) {
@@ -26,6 +28,7 @@ export default async function CounsellorPlanPage({ params }: { params: Promise<{
       <GapView gaps={r.plan.gaps} />
       <PlanBoard plan={r.plan} accepted={r.accepted} studentId={id} mode="staff" today={todayIST()} />
       <RestoreRemoved studentId={id} items={removed} />
+      <Suspense fallback={<Skeleton className="h-[106px] rounded-lg" />}><PlanPdfSlot studentId={id} mode="staff" /></Suspense>
       <ReportsPanel studentId={id} reports={reports} />
     </div>
   );

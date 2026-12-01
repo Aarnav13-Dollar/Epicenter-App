@@ -117,3 +117,33 @@ test("A4: the filter finds only what it says, and a registered entry links out",
   await page.getByLabel("Open to students in India").check();
   await expect(page.getByRole("heading", { name: "LSE public events" })).toHaveCount(0);
 });
+
+test("A5: the student previews, the counsellor approves, then the approved PDF downloads", async ({ page }) => {
+  test.setTimeout(150_000);
+  const c = await clientFor(COUNSELLOR, PW); const s = await clientFor(STUDENT, PW); const url = `/api/profile-plan/${S13}`;
+  await asStudent(page);
+  const preview = await page.request.get(url);
+  expect(preview.status()).toBe(200); expect((await preview.body()).subarray(0, 5).toString()).toBe("%PDF-"); expect(preview.headers()["content-disposition"]).toContain("preview");
+  // A student cannot approve their own plan.
+  expect((await s.from("profile_plan_versions").insert({ student_id: S13, term: "Autumn 2026", snapshot: {}, content_hash: "x", approved_by: S13 })).error).not.toBeNull();
+  // Something in the plan changes, so there is always a version left to approve.
+  const { data: p } = await c.from("student_profiles").select("hobbies").eq("user_id", S13).single();
+  await c.from("student_profiles").update({ hobbies: ["Chess", `Run ${Date.now()}`] }).eq("user_id", S13);
+  try {
+    await login(page, COUNSELLOR, "/counsellor/dashboard"); await page.goto(`/counsellor/students/${S13}/plan`);
+    await page.getByRole("button", { name: "Approve this version" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(page.getByText("Approved, up to date")).toBeVisible({ timeout: 20_000 });
+    const { data: v } = await s.from("profile_plan_versions").select("id, term, snapshot").order("approved_at", { ascending: false }).limit(1).single();
+    expect(JSON.stringify(v!.snapshot)).not.toMatch(/QUOKKA|counsellor-only/i);
+    expect((await c.from("profile_plan_versions").update({ term: "x" }).eq("id", v!.id).select("id")).data ?? []).toEqual([]); // dated copies never change
+    await asStudent(page); await page.goto("/student/builder");
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download my Profile Plan" }).click()]);
+    expect(dl.suggestedFilename()).toMatch(/^Compass-Tester-Profile-Plan-.*\d\.pdf$/);
+    // Someone else's plan, approved or not, does not exist for another student or a parent.
+    for (const [who, home] of [["rls-student2@epicenter-test.dev", "/student/**"], ["s13-parent-other@epicenter-test.dev", "/parent"]] as const) {
+      await page.context().clearCookies(); await page.goto("/login"); await page.fill("#email", who); await page.fill("#password", PW); await page.click('button[type="submit"]'); await page.waitForURL(home.startsWith("/student") ? /student|onboarding/ : /parent/);
+      expect((await page.request.get(url)).status()).toBe(404); expect((await page.request.get(`${url}?version=${v!.id}`)).status()).toBe(404);
+    }
+  } finally { await c.from("student_profiles").update({ hobbies: p!.hobbies }).eq("user_id", S13); }
+});

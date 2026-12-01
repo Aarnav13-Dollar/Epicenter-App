@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { Card } from "@epicenter/ui";
+import { Suspense } from "react";
+import { Card, Skeleton } from "@epicenter/ui";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { loadPlan, loadReports } from "@/lib/profile-builder";
@@ -9,6 +10,7 @@ import { LockedBuilder, PlanBoard, RefreshPlanButton } from "@/components/builde
 import { BasedOn } from "@/components/shared/based-on";
 import { BuilderTabs } from "@/components/builder/builder-tabs";
 import type { TrackStatus } from "@/components/builder/builder-browse";
+import { PlanPdfSlot } from "@/components/builder/plan-pdf-slot";
 import { ReportCard } from "@/components/builder/reports";
 
 export default async function ProfileBuilderPage() {
@@ -29,6 +31,7 @@ export default async function ProfileBuilderPage() {
       <BasedOn parts={plan.basis} />
       <GapView gaps={plan.gaps} student />
       <PlanBoard plan={plan} accepted={r.accepted} studentId={user.id} mode="student" today={todayIST()} placing={placing} />
+      <Suspense fallback={<Skeleton className="h-[106px] rounded-lg" />}><PlanPdfSlot studentId={user.id} mode="student" /></Suspense>
       <p className="text-xs text-ink-secondary">Dates marked &ldquo;closes&rdquo; come from the organiser&rsquo;s official page. Others are expectations or our suggestions, and say so. Hours are estimates. Your counsellor can see this plan.</p>
       <section id="reports" aria-label="Monthly reports" className="flex scroll-mt-6 flex-col gap-3"><h2 className="text-xl font-bold text-ink">Monthly reports</h2>{reports.length ? reports.map((x) => <ReportCard key={x.id} r={x} />) : <Card className="p-5"><p className="text-sm text-ink-secondary">Your counsellor shares a short report here each month.</p></Card>}</section>
     </div>
