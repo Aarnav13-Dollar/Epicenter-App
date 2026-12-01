@@ -7,6 +7,7 @@
 // there is deliberately no generic "call the LLM" surface exposed to the UI.
 
 import { GoogleGenAI } from "@google/genai";
+import { NO_GHOSTWRITING } from "./academic-integrity";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 // The ten AI features, matching the ai_action_log.feature CHECK constraint.
@@ -26,7 +27,8 @@ export type AiFeature =
   | "student_compass"
   | "opportunity_discovery"
   | "profile_plan"
-  | "monthly_report";
+  | "monthly_report"
+  | "roadmap_generation";
 
 export const GEMINI_MODEL = "gemini-2.5-flash";
 
@@ -111,7 +113,8 @@ export async function generate({
           ? [{ role: "user", parts: [{ inlineData: { data: audio.base64, mimeType: audio.mimeType } }, { text: prompt }] }]
           : prompt,
         config: {
-          ...(system ? { systemInstruction: system } : {}),
+          // Every call carries the rule, so no feature can forget it.
+          systemInstruction: system ? `${system}\n${NO_GHOSTWRITING}` : NO_GHOSTWRITING,
           ...(temperature !== undefined ? { temperature } : {}),
           ...(json ? { responseMimeType: "application/json" } : {}),
         },

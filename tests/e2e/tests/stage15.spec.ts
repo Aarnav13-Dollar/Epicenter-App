@@ -282,3 +282,33 @@ test("B5: a custom item lands on the roadmap with a toast, can be checked, and c
     const c2 = await clientFor("rls-counsellor2@epicenter-test.dev", PW); expect((await c2.from("tasks").insert({ student_id: S13, title: "x", plan_key: "custom:x", status: "not_started", assignee: "student", category: "ec" })).error).not.toBeNull();
   } finally { await c.from("tasks").delete().eq("student_id", S13).like("title", "STAGE15 bottle%"); await c.from("roadmap_milestones").delete().eq("student_id", S13).eq("template_source", "profile_builder"); await c.from("opportunities").update({ status: "rejected" }).like("title", "STAGE15 bottle%"); }
 });
+
+test("B6: the counsellor drafts a roadmap, edits it, and only the approved tasks reach the student", async ({ page }) => {
+  test.setTimeout(150_000);
+  const c = await clientFor(COUNSELLOR, PW); const s = await clientFor(STUDENT, PW); const SECRET = "QUOKKAPRIVATE finances are fragile";
+  const clean = async () => { await c.from("tasks").delete().eq("student_id", S13).like("plan_key", "draft:%"); await c.from("roadmap_milestones").delete().eq("student_id", S13).like("title", "Summer before Grade 12%"); await c.from("roadmap_drafts").update({ status: "discarded" }).eq("student_id", S13).eq("status", "draft"); };
+  await clean(); const { data: note } = await c.from("notes").insert({ student_id: S13, visibility: "private", type: "meeting", final_text: SECRET, raw_text: SECRET }).select("id").single();
+  try {
+    await login(page, COUNSELLOR, "/counsellor/dashboard"); await page.goto(`/counsellor/students/${S13}/roadmap`);
+    await page.getByRole("button", { name: "Help me generate a roadmap" }).click(); const d = page.getByRole("dialog");
+    await d.getByLabel("What should it cover?").fill("Generate a roadmap for this student's summer"); await d.getByRole("button", { name: "Draft it" }).click();
+    const panel = page.getByTestId("roadmap-draft"); await expect(panel).toBeVisible({ timeout: 60_000 }); await expect(panel).toContainText("Summer before Grade 12");
+    expect((await s.from("roadmap_drafts").select("id")).data).toEqual([]); expect((await s.from("tasks").select("id").like("plan_key", "draft:%")).data).toEqual([]);
+    const { data: row } = await c.from("roadmap_drafts").select("draft").eq("student_id", S13).eq("status", "draft").single(); expect(JSON.stringify(row!.draft)).toContain("QUOKKAPRIVATE"); // the counsellor's own context
+    const tasks = panel.getByLabel("Task", { exact: true }); const n = await tasks.count(); expect(n).toBeGreaterThanOrEqual(3);
+    await tasks.first().fill("STAGE15 edited by the counsellor"); await panel.getByRole("checkbox").last().uncheck();
+    await panel.getByRole("button", { name: `Review and approve ${n - 1}` }).click(); await page.getByRole("button", { name: "Approve and add" }).dblclick();
+    await expect(panel).toHaveCount(0, { timeout: 20_000 });
+    const { data: got } = await s.from("tasks").select("title, status, description").like("plan_key", "draft:%");
+    expect(got).toHaveLength(n - 1); expect(got!.every((t) => t.status === "not_started")).toBe(true); expect(got!.map((t) => t.title)).toContain("STAGE15 edited by the counsellor"); expect(JSON.stringify(got)).not.toContain("QUOKKA");
+    await asStudent(page); await page.goto("/student/roadmap"); await expect(page.getByText("STAGE15 edited by the counsellor").first()).toBeVisible(); expect(await page.content()).not.toContain("QUOKKA");
+  } finally { await c.from("notes").delete().eq("id", note!.id); await clean(); }
+});
+test("B6: it refuses to write a student's work, before any AI is called", async ({ page }) => {
+  const c = await clientFor(COUNSELLOR, PW); const count = async () => (await c.from("roadmap_drafts").select("id", { count: "exact", head: true }).eq("student_id", S13)).count;
+  const before = await count(); await login(page, COUNSELLOR, "/counsellor/dashboard"); await page.goto(`/counsellor/students/${S13}/roadmap`);
+  await page.getByRole("button", { name: "Help me generate a roadmap" }).click(); const d = page.getByRole("dialog");
+  for (const ask of ["Write the UCAS personal statement for this student", "Make a roadmap, then write the first paragraph of the Common App essay"]) { await d.getByLabel("What should it cover?").fill(ask); await d.getByRole("button", { name: "Draft it" }).click(); await expect(d.getByRole("alert")).toContainText("can't write essays, personal statements or papers"); }
+  expect(await count()).toBe(before);
+  const s = await clientFor(STUDENT, PW); expect((await s.from("roadmap_drafts").insert({ student_id: S13, request: "x", draft: {}, created_by: S13 })).error).not.toBeNull();
+});

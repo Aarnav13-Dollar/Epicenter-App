@@ -6,6 +6,9 @@ import {
   getActiveStalledAlerts,
 } from "@/lib/stalled-tasks";
 import { StalledAlertsPanel } from "@/components/counsellor/stalled-alerts-panel";
+import type { RoadmapDraft } from "@epicenter/ai";
+import { firstName } from "@/lib/names";
+import { GenerateRoadmap, RoadmapDraftPanel } from "@/components/counsellor/roadmap-generator";
 import { AddMilestoneDialog } from "@/components/counsellor/add-milestone-dialog";
 import { AddTaskDialog } from "@/components/counsellor/add-task-dialog";
 import { TaskStatusWithConfirm } from "@/components/counsellor/confirm-task";
@@ -41,7 +44,7 @@ export default async function StudentRoadmapTab({
   // once the response is already sent, and createClient() needs cookies(),
   // which Next.js doesn't allow reading from inside an after() callback.
   after(() => runStalledDetection(supabase, id));
-  const [stalledAlerts, { data: milestoneRows }, { data: taskRows }, { data: signalRows }] =
+  const [stalledAlerts, { data: milestoneRows }, { data: taskRows }, { data: signalRows }, { data: draft }, { data: who }] =
     await Promise.all([
       getActiveStalledAlerts(id),
       supabase
@@ -61,6 +64,8 @@ export default async function StudentRoadmapTab({
         .select("category, tag_text")
         .eq("student_id", id)
         .order("extracted_at", { ascending: false }),
+      supabase.from("roadmap_drafts").select("id, request, draft, ai_used").eq("student_id", id).eq("status", "draft").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      supabase.from("users").select("full_name").eq("id", id).maybeSingle(),
     ]);
 
   const milestones = (milestoneRows as Milestone[]) ?? [];
@@ -92,6 +97,7 @@ export default async function StudentRoadmapTab({
       <StalledAlertsPanel alerts={stalledAlerts} studentId={id} />
 
       <div className="flex flex-wrap items-center justify-end gap-2">
+        <GenerateRoadmap studentId={id} hasDraft={Boolean(draft)} />
         <AddMilestoneDialog studentId={id} />
         <AddTaskDialog
           studentId={id}
@@ -99,6 +105,8 @@ export default async function StudentRoadmapTab({
           signalsByCategory={signalsByCategory}
         />
       </div>
+
+      {draft ? <RoadmapDraftPanel key={draft.id as string} draftId={draft.id as string} request={draft.request as string} draft={draft.draft as RoadmapDraft} aiUsed={draft.ai_used as boolean} firstName={firstName(who?.full_name as string | null, "the student")} /> : null}
 
       {groups.length === 0 ? (
         <p className="text-sm text-ink-tertiary">

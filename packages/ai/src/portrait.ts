@@ -13,7 +13,8 @@ export type PortraitVoice = { audience: "student" } | { audience: "counsellor" |
 export interface PortraitInput {
   themes: Riasec[]; traits: Record<string, number> | null; strongest: string[]; story: { question: string; answer: string }[];
   life: UniversityLife | null; orientation: Orientation; stated: { name: string; about: string } | null; major: string | null;
-  topFields: { id: string; name: string }[]; statedId: string | null; aligned: boolean | null;
+  /** The curated bridges, when there are any: never a field that merely scores well. */
+  bridgeNames: string[]; topFields: { id: string; name: string }[]; statedId: string | null; aligned: boolean | null;
   has: (evidenceId: string) => boolean;
 }
 const DOING: Record<Riasec, string> = { R: "making and fixing real things", I: "working out why things are the way they are", A: "creating and expressing ideas", S: "helping people learn and get on", E: "leading, persuading and getting things going", C: "bringing order to information and systems" };
@@ -76,9 +77,14 @@ export function planPortrait(p: PortraitInput): PortraitSentence[] {
   if (p.major) {
     add("aim", "aim", "told", `You told us you are aiming for ${p.major}.`, ["P-major"]);
     tell("where", "aim", ["region", "budget"], "For that, you ");
-    const t = p.topFields.filter((f) => f.id !== p.statedId).slice(0, 2).map((f) => f.name.toLowerCase());
+    const t = p.bridgeNames.slice(0, 2).map((f) => (/^AI\b/.test(f) ? f : f.toLowerCase()));
     if (p.aligned === true && p.stated && top.length) add("compare", "aim", "suggests", `Your answers suggest that fits who you are: it ${p.stated.about}, which is close to what you enjoy most.`, ["P-major", ...top.map((k) => `I-${k}`)]);
     else if (p.aligned === false && top.length && t.length) add("compare", "aim", "suggests", `Your answers suggest something worth holding beside it: what you enjoy most, ${join(top.map((k) => DOING[k]))}, also runs through ${join(t)}. Your plan stays yours; this is a reason to look closely at how each course is taught.`, ["P-major", ...top.map((k) => `I-${k}`)]);
+  }
+  // In reading order, a second sentence of the same kind doesn't repeat its opening.
+  for (const [parts] of PARTS) {
+    const xs = parts.flatMap((q) => out.filter((s) => s.part === q));
+    xs.forEach((s, i) => { if (i && xs[i - 1]!.kind === s.kind) s.text = s.text.replace(/^Your answers suggest (?!that fits|the same|one thing|something)/, "They also suggest ").replace(/^You told us you (?=learn|want to start|have already|might)/, "You also said you "); });
   }
   return out;
 }
@@ -90,7 +96,7 @@ export function inVoice(s: PortraitSentence, v: PortraitVoice): string {
   const quoted: string[] = [];
   const held = s.text.replace(/"[^"]*"/g, (q) => { quoted.push(q); return `"${quoted.length - 1}"`; });
   const t = held
-    .replace(/^You (also )?told us you /, (_, a) => `${v.name} ${a ?? ""}told us they `).replace(/^You told us/, `${v.name} told us`).replace(/^Your answers suggest you /, `${v.name}'s answers suggest they `).replace(/^Your answers/, `${v.name}'s answers`)
+    .replace(/^You also said you /, `${v.name} also said they `).replace(/^You (also )?told us you /, (_, a) => `${v.name} ${a ?? ""}told us they `).replace(/^You told us/, `${v.name} told us`).replace(/^Your answers suggest you /, `${v.name}'s answers suggest they `).replace(/^Your answers/, `${v.name}'s answers`)
     .replace(/^When we asked what you/, `When we asked what ${v.name}`).replace(/ you lose track/, " they lose track").replace(new RegExp(`asked what ${v.name} (they )?lose track`), `asked what they lose track`)
     .replace(/\b(knows?|around|holds?|helps?|for|to|give|gives|leaves?|help) you\b(?! (are|would|can|will|start|want))/g, "$1 them").replace(/\bleave you to\b/g, "leave them to")
     .replace(/\bmost yourself\b/g, "most themself").replace(/\byourself\b/g, "themself").replace(/\bstays yours\b/g, "stays theirs").replace(/\byours\b/g, "theirs")
@@ -104,4 +110,5 @@ export const forFamily = (xs: PortraitSentence[], name: string): PortraitSentenc
 export interface PortraitRewrite { id: string; text: string }
 /** A rewrite must keep its sentence's label, so the reader always knows which it is. */
 export const keepsLabel = (text: string, kind: PortraitSentence["kind"]) => (kind === "told" ? /\btold\b|\bsaid\b|\bare aiming\b|^For that\b/i.test(text) && !/\bsuggest/i.test(text) : /\bsuggest/i.test(text) && !/\btold us\b|\bsaid\b/i.test(text));
+export const THIRD_PERSON: Record<string, string> = { "Who you are": "Who they are", "Where you'd thrive": "Where they'd thrive", "What you're aiming for": "What they're aiming for" };
 export const PARTS: [PortraitPart[], string][] = [[["core", "energy"], "Who you are"], [["place", "learning"], "Where you'd thrive"], [["venture", "aim"], "What you're aiming for"]];

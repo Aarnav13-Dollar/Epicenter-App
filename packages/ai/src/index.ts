@@ -78,3 +78,6 @@ export * from "./profile-plan";
 export { explainPlan, draftReport, plainReport, isGroundedText, type ReportFacts } from "./explain-plan";
 export { basedOn, basisText, type BasisInput, type BasisPart } from "./basis";
 export { activityFields, fieldMentions } from "./field-mentions";
+export { isGhostwritingRequest, looksLikeEssay, looksWritten, NO_GHOSTWRITING, REFUSAL } from "./academic-integrity";
+export { ADMISSIONS_CONTEXT, systemsFor, SYSTEM_NAME, type AdmissionsSystem } from "./admissions-context";
+export { acceptRoadmap, generateRoadmap, planRoadmap, roadmapWindow, ROADMAP_CATEGORIES, type DraftTask, type RoadmapDraft, type RoadmapInput } from "./generate-roadmap";

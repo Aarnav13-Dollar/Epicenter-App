@@ -147,7 +147,7 @@ export function computeCompass(input: CompassInput): CompassFacts {
     themes: riasec ? themes(riasec) : [], traits, strongest: (reasoning?.strongest ?? []).map((a) => REASONING_LABEL[a]), story: (input.story ?? []).filter((s) => s.answer.trim()),
     life: input.life ?? null, orientation: entrepreneurial(input.life ?? null, input.lifeScores, input.interests),
     stated: stated ? { name: stated.name, about: aboutField(stated.id) } : null, statedId: stated?.id ?? null, major: input.major?.trim() || null,
-    topFields: flat ? [] : ranked.slice(0, 4).map((r) => ({ id: r.field.id, name: r.field.name })),
+    bridgeNames: bridges.map((b) => b.name), topFields: flat ? [] : ranked.slice(0, 4).map((r) => ({ id: r.field.id, name: r.field.name })),
     aligned: stated && riasec && !flat && statedScore !== null ? gap === null : null, has: (id) => ids.has(id),
   });
   return {

@@ -4,7 +4,7 @@ import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
-import { cleanUpNote, logAiAction } from "@epicenter/ai";
+import { cleanUpNote, logAiAction, looksLikeEssay } from "@epicenter/ai";
 import { createClient } from "@/lib/supabase/server";
 
 export type UpdateState = { error?: string; savedId?: string };
@@ -18,6 +18,8 @@ export async function cleanUpStudentUpdate(
 ): Promise<CleanUpState> {
   const raw = String(formData.get("text") ?? "").trim();
   if (!raw) return { error: "Write an update before cleaning it up." };
+  // Tidying an essay would be writing it. Feedback on drafts happens elsewhere.
+  if (looksLikeEssay(raw)) return { error: "This looks like an essay or statement. Epicenter doesn't rewrite those: the words need to stay yours. You can still share it as it is." };
 
   const supabase = await createClient();
   const {
