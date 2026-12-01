@@ -71,5 +71,5 @@ test("attribution for every instrument is on the page", async ({ page }) => {
   await page.waitForURL("**/student/home");
   await page.goto("/student/assessments");
   const footer = page.locator("main footer");
-  for (const t of [/O\*NET Tools Developer License/, /International Personality Item Pool/, /Original items written by Epicenter/]) await expect(footer.getByText(t)).toBeVisible();
+  for (const t of [/O\*NET Tools Developer License/, /Items from the International Personality Item Pool/, /Statements from the International Personality Item Pool/, /Original items written by Epicenter/]) await expect(footer.getByText(t)).toBeVisible();
 });

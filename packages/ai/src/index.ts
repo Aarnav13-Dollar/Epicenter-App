@@ -62,6 +62,7 @@ export {
 } from "./transcribe-and-summarise-meeting";
 export * from "./compass-fields";
 export * from "./university-life";
+export { forFamily, inVoice, keepsLabel, planPortrait, quotable, type PortraitPart, type PortraitSentence } from "./portrait";
 export {
   computeCompass, fieldAffinity, scoreRiasec, scoreBigFive, scoreReasoning, RIASEC_LABEL, REASONING_LABEL,
   type CompassFacts, type CompassInput, type Scores, type Evidence,

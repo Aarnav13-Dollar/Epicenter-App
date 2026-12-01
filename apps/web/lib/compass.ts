@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { computeCompass, type CompassContent, type CompassFacts, type CompassInput, type Scores } from "@epicenter/ai";
+import { loadUniversityLife } from "@/lib/assessments";
 import { buildStudentContext, ibPredicted, type ContextAudience } from "@/lib/student-context";
 
 export interface CompassRow { id: string; version: number; evidence: CompassFacts; counsellor_content: CompassContent; student_draft: CompassContent; ai_used: boolean; created_at: string }
@@ -23,9 +24,9 @@ async function latestStory(db: SupabaseClient, studentId: string): Promise<{ que
 
 /** audience "student" builds the version a student may see: shared notes only. */
 export async function compassFacts(db: SupabaseClient, studentId: string, audience: ContextAudience): Promise<CompassFacts> {
-  const [ctx, results, story] = await Promise.all([buildStudentContext(db, studentId, audience), latestResults(db, studentId), latestStory(db, studentId)]);
+  const [ctx, results, story, life] = await Promise.all([buildStudentContext(db, studentId, audience), latestResults(db, studentId), latestStory(db, studentId), loadUniversityLife(db, studentId)]);
   const input: CompassInput = {
-    interests: results.interests, personality: results.personality, reasoning: results.reasoning, story,
+    interests: results.interests, personality: results.personality, reasoning: results.reasoning, story, life, lifeScores: results.university_life,
     major: ctx.profile?.intended_major, careerInterest: ctx.profile?.career_interest, subjects: ctx.profile?.subjects ?? [],
     ibPredicted: ibPredicted(ctx.profile?.test_scores),
     notes: ctx.notes.filter((n) => n.final_text).map((n) => ({ visibility: n.visibility, text: n.final_text! })),

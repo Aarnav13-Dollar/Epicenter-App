@@ -52,3 +52,31 @@ test("A2: University and life is asked directly and saved", async ({ page }) => 
   const { data } = await c.from("assessment_results").select("scores").eq("student_id", S13).eq("assessment_key", "university_life").order("created_at", { ascending: false }).limit(1).single();
   expect(Object.keys(data!.scores as object).sort()).toEqual(["initiative", "risk_taking"]);
 });
+
+test("A3: the portrait reaches the student after release, marked by what was told and what was measured", async ({ page }) => {
+  test.setTimeout(150_000);
+  const c = await clientFor(COUNSELLOR, PW);
+  await c.from("compass_releases").delete().eq("student_id", S13);
+  await login(page, COUNSELLOR, "/counsellor/dashboard");
+  await page.goto(`/counsellor/students/${S13}/compass`);
+  await page.getByRole("button", { name: /Build the Compass|Rebuild/ }).click();
+  const working = page.getByRole("button", { name: "Reading the results…" }); await expect(working).toBeVisible(); await expect(working).toHaveCount(0, { timeout: 90_000 });
+  await page.getByRole("button", { name: "Review and release" }).click();
+  const dialog = page.getByRole("dialog"); const told = dialog.getByLabel("They told us: learning", { exact: true });
+  await expect(told).toBeVisible();
+  await told.fill("You told us you like a seminar more than a lecture.");
+  await page.getByRole("button", { name: "Release to student" }).click();
+  await expect(page.getByText(/^Released/)).toBeVisible({ timeout: 20_000 });
+  const { data: rel } = await c.from("compass_releases").select("content").eq("student_id", S13).order("version", { ascending: false }).limit(1).single();
+  const content = rel!.content as { portrait: { text: string }[]; familyPortrait: { text: string; evidence: string[] }[]; portraitEvidence: { id: string }[] };
+  expect(content.portraitEvidence.every((e) => /^[IRTOLSP]-/.test(e.id))).toBe(true);
+  expect(content.familyPortrait.map((x) => x.text).join(" ")).not.toContain("seminar more than");
+  expect(content.familyPortrait.every((x) => !x.evidence.some((e) => e.startsWith("S-")))).toBe(true);
+  await asStudent(page); await page.goto("/student/assessments");
+  const me = page.getByTestId("portrait");
+  await expect(me.getByRole("heading", { name: "Who you are" }).first()).toBeVisible();
+  await expect(me.getByText("You told us you like a seminar more than a lecture.")).toBeVisible();
+  await expect(me.getByText(/Your answers suggest/).first()).toBeVisible();
+  await me.getByText("Where this comes from").click();
+  await expect(me.getByText(/University and life answer/).first()).toBeVisible();
+});

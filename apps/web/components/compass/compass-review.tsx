@@ -20,10 +20,11 @@ export function ReleaseCompassDialog({ studentId, version, draft }: { studentId:
   const [summary, setSummary] = useState(draft.summary.map((c) => c.text));
   const [ids, setIds] = useState(draft.bridges.map((b) => b.fieldId));
   const [showGap, setShowGap] = useState(true);
+  const [portrait, setPortrait] = useState<Record<string, string>>(() => Object.fromEntries((draft.portrait ?? []).map((s) => [s.id, s.text])));
   const router = useRouter();
   const release = async () => {
     setBusy(true); setError(null);
-    const r = await releaseCompass(studentId, version, { summary, bridgeIds: ids, showGap }).catch(() => ({ error: "We couldn't release that." }));
+    const r = await releaseCompass(studentId, version, { summary, bridgeIds: ids, showGap, portrait }).catch(() => ({ error: "We couldn't release that." }));
     setBusy(false); if (r.error) setError(r.error); else { setOpen(false); router.refresh(); }
   };
   return (
@@ -32,6 +33,9 @@ export function ReleaseCompassDialog({ studentId, version, draft }: { studentId:
       <Dialog open={open} onOpenChange={setOpen}><DialogContent strength="strong" className="max-h-[85vh] w-[min(640px,calc(100vw-2rem))] overflow-auto bg-glass-heavy">
         <DialogHeader><DialogTitle>Review before the student sees it</DialogTitle><DialogDescription>This version was built without any counsellor-only notes. Scores and conversation starters are never shown.</DialogDescription></DialogHeader>
         <div className="flex flex-col gap-4">
+          {draft.portrait?.length ? <fieldset className="flex flex-col gap-2"><legend className="mb-1 flex items-center gap-2 text-sm font-semibold text-ink">Who you are {draft.portrait.some((s) => s.ai) ? <AiBadge /> : null}</legend>
+            <p className="text-xs text-ink-secondary">Edit a sentence, or empty it to leave it out. If you later share the Compass with family, they see only the sentences you left as they are, and never quotes from the student&rsquo;s story.</p>
+            {draft.portrait.map((s) => <label key={s.id} className="flex flex-col gap-1 text-xs text-ink-secondary">{s.kind === "told" ? "They told us" : "Their answers suggest"}<textarea rows={2} aria-label={`${s.kind === "told" ? "They told us" : "Their answers suggest"}: ${s.id}`} value={portrait[s.id] ?? ""} onChange={(e) => setPortrait((x) => ({ ...x, [s.id]: e.target.value }))} className="rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-yellow" /></label>)}</fieldset> : null}
           <fieldset className="flex flex-col gap-2"><legend className="mb-1 flex items-center gap-2 text-sm font-semibold text-ink">What stands out {draft.summary.some((c) => c.ai) ? <AiBadge /> : null}</legend>
             {summary.map((t, i) => <textarea key={i} aria-label={`Line ${i + 1}`} rows={2} value={t} onChange={(e) => setSummary((s) => s.map((x, j) => (j === i ? e.target.value : x)))} className="rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-yellow" />)}</fieldset>
           {draft.gap || draft.bridges.length ? <fieldset className="flex flex-col gap-2"><legend className="mb-1 text-sm font-semibold text-ink">Worth exploring</legend>

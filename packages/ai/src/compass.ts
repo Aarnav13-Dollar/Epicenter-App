@@ -1,6 +1,8 @@
 // Student Compass: deterministic interpretation of scores. Pure, no I/O, no
 // model. Nothing here is a percentile, a norm or an IQ-style number: strengths
 // are only ever relative to the student's own profile.
+import { planPortrait, type PortraitSentence } from "./portrait";
+import { entrepreneurial, lifeClause, type LifeKey, type UniversityLife } from "./university-life";
 import { FIELDS, aboutField, bridges as isBridge, fieldForMajor, type Field, type ReasoningArea, type Riasec } from "./compass-fields";
 
 export interface ScaleScore { raw: number; max: number; items: number }
@@ -10,6 +12,7 @@ export interface CompassInput {
   story?: { question: string; answer: string }[];
   major?: string | null; careerInterest?: string | null; subjects?: string[]; ibPredicted?: number | null;
   notes?: { visibility: string; text: string }[];
+  life?: UniversityLife | null; lifeScores?: Scores;
 }
 export const RIASEC_LABEL: Record<Riasec, string> = {
   R: "hands-on and practical", I: "investigating and analysing", A: "creating and expressing",
@@ -72,6 +75,8 @@ export interface CompassFacts {
   riasec: RiasecProfile | null; traits: Record<Trait, number> | null; reasoning: ReasoningProfile | null;
   statedField: string | null; topFields: string[]; gap: { text: string; studentText: string; evidence: string[] } | null; bridges: Bridge[];
   style: { text: string; evidence: string[] }[];
+  /** Absent on Compasses built before Stage 15. */
+  portrait?: PortraitSentence[];
 }
 
 export const BRIDGE_GAP = 0.12;
@@ -97,6 +102,10 @@ export function computeCompass(input: CompassInput): CompassFacts {
   if (input.subjects?.length) add("P-subjects", `IB subjects: ${input.subjects.join(", ")}`);
   if (input.ibPredicted) add("P-ib", `IB prediction: ${input.ibPredicted}`);
   (input.notes ?? []).forEach((n, i) => add(`${n.visibility === "private" ? "X" : "N"}-${i + 1}`, `Counsellor note: ${n.text}`));
+
+  for (const k of Object.keys(input.life ?? {}) as LifeKey[]) { const c = lifeClause(k, input.life!); if (c) add(`L-${k}`, `University and life answer: they ${c.replace(/\byour\b/g, "their").replace(/\byou\b/g, "them")}`); }
+  if (input.lifeScores?.initiative) add("O-initiative", `Initiative statements: ${input.lifeScores.initiative.raw} of ${input.lifeScores.initiative.max}`);
+  if (input.lifeScores?.risk_taking) add("O-risk", `Risk-taking statements: ${input.lifeScores.risk_taking.raw} of ${input.lifeScores.risk_taking.max}`);
 
   const stated = fieldForMajor(input.major);
   const ranked = FIELDS.map((field) => ({ field, score: fieldAffinity(field, input.interests, input.reasoning) }))
@@ -131,8 +140,16 @@ export function computeCompass(input: CompassInput): CompassFacts {
       if (bridges.length < 2) { bridges.length = 0; }
     }
   }
+  const ids = new Set(ev.map((e) => e.id));
+  const portrait = planPortrait({
+    themes: riasec ? themes(riasec) : [], traits, strongest: (reasoning?.strongest ?? []).map((a) => REASONING_LABEL[a]), story: (input.story ?? []).filter((s) => s.answer.trim()),
+    life: input.life ?? null, orientation: entrepreneurial(input.life ?? null, input.lifeScores, input.interests),
+    stated: stated ? { name: stated.name, about: aboutField(stated.id) } : null, statedId: stated?.id ?? null, major: input.major?.trim() || null,
+    topFields: flat ? [] : ranked.slice(0, 4).map((r) => ({ id: r.field.id, name: r.field.name })),
+    aligned: stated && riasec && !flat && statedScore !== null ? gap === null : null, has: (id) => ids.has(id),
+  });
   return {
-    evidence: ev, riasec, traits, reasoning, style, gap, bridges,
+    evidence: ev, riasec, traits, reasoning, style, gap, bridges, portrait,
     statedField: stated?.id ?? null,
     topFields: flat ? [] : ranked.slice(0, 4).map((r) => r.field.id),
   };
