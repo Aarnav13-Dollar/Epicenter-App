@@ -356,3 +356,18 @@ test("B9: reports are uploaded by year with versions, private until shared, and 
   await asStudent(page); await page.goto("/student/profile"); await expect(page.getByText("School reports")).toBeVisible();
   await c.from("student_reports").update({ shared_with_student: false }).eq("student_id", S13);
 });
+
+test("B10: the archive holds a brief only with consent, can hide the name, and is closed to everyone but staff", async ({ page }) => {
+  test.setTimeout(90_000);
+  const name = `STAGE15 Graduate ${Date.now()}`; const c = await clientFor(COUNSELLOR, PW);
+  try {
+    await login(page, COUNSELLOR, "/counsellor/dashboard"); await page.locator("aside nav").getByRole("link", { name: "Graduates Archive" }).click(); await expect(page.getByRole("heading", { name: "Graduates Archive" })).toBeVisible();
+    await page.getByRole("button", { name: "Add a graduate" }).click(); const d = page.getByRole("dialog"); await d.getByLabel("Full name").fill(name); await d.getByLabel("Graduated").fill("2026"); await d.getByLabel("University").fill("UCL"); await d.getByLabel("Course").fill("Political Science"); await d.getByLabel("Or a link to it").fill("https://example.com/brief");
+    await d.getByRole("button", { name: "Save" }).click(); await expect(d.getByRole("alert")).toContainText("Record their consent");
+    await d.getByLabel(/They agreed/).check(); await d.getByLabel("Date").fill("2026-11-20"); await d.getByRole("button", { name: "Save" }).click(); await expect(d).toHaveCount(0, { timeout: 15_000 });
+    await page.getByRole("link", { name: new RegExp(name) }).click(); await expect(page.getByText("Consent recorded 20 Nov 2026")).toBeVisible(); await expect(page.getByRole("link", { name: "Open brief" })).toHaveAttribute("href", "https://example.com/brief");
+    await page.getByRole("button", { name: "Edit" }).click(); await d.getByLabel("Show without their name").check(); await d.getByRole("button", { name: "Save" }).click(); await expect(page.getByRole("heading", { level: 1, name: "Graduate, class of 2026" })).toBeVisible({ timeout: 15_000 });
+    expect((await c.from("graduates").insert({ school_id: "5c000000-0000-0000-0000-000000000001", full_name: "STAGE15 x", graduation_year: 2026, brief_url: "https://example.com/x" })).error).not.toBeNull();
+    for (const who of [STUDENT, "s13-parent-other@epicenter-test.dev", "s13-admin@epicenter-test.dev"]) expect((await (await clientFor(who, PW)).from("graduates").select("id")).data).toEqual([]);
+  } finally { await c.from("graduates").delete().like("full_name", "STAGE15%"); }
+});

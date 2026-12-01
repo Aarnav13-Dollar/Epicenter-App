@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Archive,
   BarChart3,
   Calendar,
   ClipboardList,
@@ -37,6 +38,7 @@ function navFor(role: UserRole): NavItem[] {
     { label: "Internal Notes", href: "/counsellor/notes", icon: NotebookPen, tour: "notes" },
     { label: "Reports", href: "/counsellor/reports", icon: BarChart3, tour: "reports" },
     { label: "Opportunities", href: "/counsellor/opportunities", icon: Sparkles, tour: "opportunities" },
+    { label: "Graduates Archive", href: "/counsellor/graduates", icon: Archive, tour: "graduates" },
     { label: "Alumni Network", href: "/counsellor/alumni", icon: Handshake, tour: "alumni" },
     { label: "Forms", href: "/counsellor/forms", icon: ClipboardList, tour: "forms" },
     { label: "My Calendar", href: "/counsellor/calendar", icon: Calendar, tour: "calendar" },
