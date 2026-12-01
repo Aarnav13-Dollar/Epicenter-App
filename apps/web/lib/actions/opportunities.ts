@@ -3,7 +3,7 @@
 import { once } from "@/lib/once";
 import { revalidatePath } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
-import { DISCOVERY_INPUT, discoverOpportunities, isDuplicate, logAiAction, OPP_SUBJECTS, OPP_TYPES, VERTICALS, type DiscoveryInput } from "@epicenter/ai";
+import { DISCOVERY_INPUT, discoverOpportunities, isDuplicate, logAiAction, OPP_SUBJECTS, OPP_TYPES, SELF_DIRECTED, VERTICALS, type DiscoveryInput } from "@epicenter/ai";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { checkLink, type LinkResult } from "@/lib/link-check";
@@ -30,7 +30,8 @@ async function saveOpportunityOnce(id: string | null, fd: FormData): Promise<Opp
   if (!subjects.length || !grades.length) return { error: "Choose at least one subject and one grade." };
   if (!(s("type") in OPP_TYPES) || !(s("vertical") in VERTICALS)) return { error: "Choose a type and an area." };
   if (!Number.isInteger(hours) || hours < 1 || hours > 1000) return { error: "Enter the effort in hours." };
-  for (const k of ["registration_url", "source_url"]) if (!/^https:\/\/\S+$/.test(s(k))) return { error: "Both links must start with https://." };
+  const own = SELF_DIRECTED.includes(s("type")) || staff;
+  for (const k of ["registration_url", "source_url"]) if (!(own && !s(k)) && !/^https:\/\/\S+$/.test(s(k))) return { error: "Both links must start with https://." };
   if (s("deadline") && !isDate(s("deadline"))) return { error: "Enter the deadline as a date." };
   const selfPaced = fd.get("self_paced") === "on";
   const row = {
@@ -38,7 +39,7 @@ async function saveOpportunityOnce(id: string | null, fd: FormData): Promise<Opp
     india_eligible: s("india") === "yes" ? true : s("india") === "no" ? false : null, eligibility_notes: s("eligibility_notes") || null,
     cost_type: s("cost_type") === "paid" ? "paid" : "free", cost_note: s("cost_note") || null, pay_to_play: fd.get("pay_to_play") === "on", effort_hours: hours,
     format: ["online", "in_person", "hybrid"].includes(s("format")) ? s("format") : "online", deadline: selfPaced ? null : s("deadline") || null, self_paced: selfPaced, recurring: fd.get("recurring") === "on",
-    registration_url: s("registration_url"), source_url: s("source_url"), ib_links: fd.getAll("ib_links").map(String).filter((x) => ["EE", "IA", "CAS", "TOK"].includes(x)), value_note: s("value_note") || null,
+    registration_url: s("registration_url") || s("source_url") || null, source_url: s("source_url") || s("registration_url") || null, ib_links: fd.getAll("ib_links").map(String).filter((x) => ["EE", "IA", "CAS", "TOK"].includes(x)), value_note: s("value_note") || null,
   };
   const db = await createClient();
   let school: string | null = null;
@@ -58,7 +59,7 @@ export async function decideOpportunity(id: string, status: "approved" | "reject
     // A dead link is never approved. A site that refuses automated checks is left to the reviewer's own eyes.
     const { data: o } = await db.from("opportunities").select("source_url").eq("id", id).maybeSingle();
     if (!o) return { error: DENIED };
-    const r = await checkLink(o.source_url as string);
+    const r = o.source_url ? await checkLink(o.source_url as string) : { ok: true, status: "No link" };
     if (!r.ok && !/refuses/.test(r.status)) return { error: `The official link didn't check out (${r.status}). Edit the link first.` };
   }
   const { data, error } = await db.from("opportunities").update({ status }).eq("id", id).select("id");
@@ -73,7 +74,7 @@ export async function checkOpportunityLink(id: string): Promise<LinkResult> {
   if (!user || !["epicenter_admin", "counsellor", "head_of_counselling"].includes(user.role)) return { ok: false, status: DENIED };
   const db = await createClient();
   const { data } = await db.from("opportunities").select("source_url").eq("id", id).maybeSingle();
-  return data ? checkLink(data.source_url as string) : { ok: false, status: "Not found" };
+  return data ? (data.source_url ? checkLink(data.source_url as string) : { ok: true, status: "No official page: self-directed" }) : { ok: false, status: "Not found" };
 }
 
 export async function setHidden(id: string, hidden: boolean): Promise<OppState> {

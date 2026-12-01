@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
@@ -22,9 +23,12 @@ const fieldClass =
 export function MarkDoneDialog({
   taskId,
   taskTitle,
+  check,
 }: {
   taskId: string;
   taskTitle: string;
+  /** Items the student added themselves are checked off; the flow is the same. */
+  check?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useSafeActionState(markTaskDone, initial);
@@ -36,7 +40,7 @@ export function MarkDoneDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm">Mark done</Button>
+        <Button size="sm">{check ? <><Check aria-hidden />Check<span className="sr-only"> {taskTitle}</span></> : "Mark done"}</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

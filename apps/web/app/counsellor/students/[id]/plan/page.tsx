@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadPlan, loadReports } from "@/lib/profile-builder";
 import { loadOpportunities } from "@/lib/opportunities";
 import { deadlineLabel, todayIST } from "@/lib/opportunity-view";
+import { BasedOn } from "@/components/shared/based-on";
 import { GapView } from "@/components/builder/gap-view";
 import { AddToPlanDialog, PlanBoard, RefreshPlanButton, RestoreRemoved } from "@/components/builder/plan-view";
 import { ReportsPanel } from "@/components/builder/reports";
@@ -21,6 +22,7 @@ export default async function CounsellorPlanPage({ params }: { params: Promise<{
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3"><p className="font-semibold text-ink">{r.plan.stage.label}</p><div className="flex flex-wrap gap-2"><RefreshPlanButton studentId={id} /><AddToPlanDialog studentId={id} options={options} /></div></div>
       <p className="text-sm text-ink-secondary">This is exactly what the student sees. It is built without any counsellor-only notes.</p>
+      <BasedOn parts={r.plan.basis} />
       <GapView gaps={r.plan.gaps} />
       <PlanBoard plan={r.plan} accepted={r.accepted} studentId={id} mode="staff" today={todayIST()} />
       <RestoreRemoved studentId={id} items={removed} />

@@ -8,6 +8,9 @@ import type { PlanItem } from "@epicenter/ai";
 import type { AcceptedTask, PlanView } from "@/lib/profile-builder";
 import { fmtDate, typeLabel, verticalLabel } from "@/lib/opportunity-view";
 import { addToMyPlan, overridePlan, refreshPlan } from "@/lib/actions/profile-builder";
+import { TrackControl, type TrackStatus } from "@/components/builder/builder-browse";
+import { useToast } from "@/components/shared/toast";
+import { placeItem, type MilestoneRef } from "@/lib/roadmap-placement";
 import { useAction } from "@/components/opportunities/opportunity-controls";
 
 type Item = PlanItem & { why: string | null };
@@ -19,11 +22,18 @@ function When({ i, today }: { i: Item; today: string }) {
   if (i.dateKind === "expected") return <span>Expected around {new Date(`${i.date}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}. Date not confirmed</span>;
   return <span>Aim to finish by {fmtDate(i.date)}</span>;
 }
-export function PlanItemCard({ i, today, accepted, studentId, mode }: { i: Item; today: string; accepted?: AcceptedTask; studentId: string; mode: "student" | "staff" | "view" }) {
+export interface Placing { grade: number | null; milestones: MilestoneRef[]; tracking: Record<string, TrackStatus> }
+export function PlanItemCard({ i, today, accepted, studentId, mode, placing }: { i: Item; today: string; accepted?: AcceptedTask; studentId: string; mode: "student" | "staff" | "view"; placing?: Placing }) {
   const { busy, error, run } = useAction();
   // Shown as added at once, and put back if the server refuses.
   const [added, setAdded] = useState(false);
-  const add = async () => { setAdded(true); const r = await run(() => addToMyPlan(i.key)); if (r.error) setAdded(false); };
+  const toast = useToast();
+  const add = async () => {
+    setAdded(true);
+    const where = placeItem(placing?.grade ?? null, i.date, i.vertical, placing?.milestones ?? [], today).title;
+    toast({ text: <>Added to your roadmap under <em className="font-semibold not-italic">{where}</em></>, href: "/student/roadmap", cta: "View or move" });
+    const r = await run(() => addToMyPlan(i.key)); if (r.error) { setAdded(false); toast({ text: r.error, error: true }); }
+  };
   return (
     <Card className="flex flex-col p-5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-secondary"><span className="font-semibold">{verticalLabel(i.vertical)}</span><span aria-hidden>·</span><span>{i.kind === "action" ? "Your own work" : typeLabel(i.type)}</span>
@@ -44,15 +54,16 @@ export function PlanItemCard({ i, today, accepted, studentId, mode }: { i: Item;
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => run(() => overridePlan(studentId, i.key, "remove", true))}><Trash2 aria-hidden />Remove<span className="sr-only"> {i.title}</span></Button></> : null}
         {i.source ? <a href={i.source} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-ink underline underline-offset-4">Official page<ExternalLink className="size-3" aria-hidden /></a> : null}
       </div>
-      {i.verifiedAt ? <p className="mt-2 text-xs text-ink-tertiary">Verified {fmtDate(i.verifiedAt)}</p> : null}
+      {mode === "student" && i.opportunityId ? <div className="mt-3 border-t border-border-soft pt-3"><TrackControl id={i.opportunityId} title={i.title} selfDirected={!i.url} initial={placing?.tracking[i.opportunityId] ?? null} /></div> : null}
+      {i.verifiedAt && i.url ? <p className="mt-2 text-xs text-ink-tertiary">Verified {fmtDate(i.verifiedAt)}</p> : null}
       {error ? <p role="alert" className="mt-2 text-sm text-error-ink">{error}</p> : null}
     </Card>
   );
 }
-export function PlanBoard({ plan, accepted, studentId, mode, today }: { plan: PlanView; accepted: AcceptedTask[]; studentId: string; mode: "student" | "staff" | "view"; today: string }) {
+export function PlanBoard({ plan, accepted, studentId, mode, today, placing }: { placing?: Placing; plan: PlanView; accepted: AcceptedTask[]; studentId: string; mode: "student" | "staff" | "view"; today: string }) {
   return <div className="grid items-start gap-5 lg:grid-cols-3">{HORIZONS.map(([h, label, sub]) => { const items = plan.items.filter((i) => i.horizon === h); return (
     <section key={h} aria-label={label} className="flex flex-col gap-3"><div className="flex items-baseline gap-2"><h3 className="text-lg font-bold text-ink">{label}</h3><span className="text-sm text-ink-secondary">{h === "later" && mode !== "student" ? "Before applications" : sub}</span></div>
-      {items.length ? items.map((i) => <PlanItemCard key={i.key} i={i} today={today} studentId={studentId} mode={mode} accepted={accepted.find((a) => a.plan_key === i.key)} />) : <Card className="p-5"><p className="text-sm text-ink-secondary">Nothing here right now.</p></Card>}</section>); })}</div>;
+      {items.length ? items.map((i) => <PlanItemCard key={i.key} i={i} today={today} studentId={studentId} mode={mode} placing={placing} accepted={accepted.find((a) => a.plan_key === i.key)} />) : <Card className="p-5"><p className="text-sm text-ink-secondary">Nothing here right now.</p></Card>}</section>); })}</div>;
 }
 export function RefreshPlanButton({ studentId }: { studentId: string }) {
   const { busy, error, run } = useAction();

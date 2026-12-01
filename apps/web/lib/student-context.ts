@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { CompassContent } from "@epicenter/ai";
+import type { BasisPart, CompassContent, Riasec, UniversityLife } from "@epicenter/ai";
+import { basedOn, basisText } from "../../../packages/ai/src/basis";
+import { fieldMentions } from "../../../packages/ai/src/field-mentions";
+import { loadUniversityLife } from "@/lib/assessments";
 
 // StudentContextBundle for the recommendation engine. Always read through the
 // requester's own RLS-scoped client. For a student-facing bundle the visibility
@@ -19,7 +22,10 @@ export interface StudentContextBundle {
     extracurriculars: { activity?: string; role?: string }[];
     preferred_countries: string[];
     test_scores: Record<string, string | number>;
+    predicted_grades?: Record<string, number>;
   } | null;
+  /** Their own answers about the university life they want. */
+  life?: UniversityLife | null;
   priorities: { top_priority: string | null; location_pref: string | null; financial_aid_needed: boolean; culture_pref: string | null } | null;
   shortlist: { university_name: string; course: string | null; category: string | null; status: string }[];
   applications: { id: string; status: string }[];
@@ -28,7 +34,7 @@ export interface StudentContextBundle {
   compass: CompassSignals | null;
 }
 
-export interface CompassSignals { version: number; fields: string[]; summary: string[] }
+export interface CompassSignals { version: number; fields: string[]; summary: string[]; themes: Riasec[] }
 
 /** Allow-list, so an unknown level is private by default. */
 export const STUDENT_VISIBLE = ["shared", "family"];
@@ -45,15 +51,16 @@ export async function buildStudentContext(
   const compassQuery = audience === "counsellor"
     ? supabase.from("student_compass").select("version, content:counsellor_content")
     : supabase.from("compass_releases").select("version, content");
-  const [profile, priorities, shortlist, applications, notes, compass] = await Promise.all([
+  const [profile, priorities, shortlist, applications, notes, compass, life] = await Promise.all([
     supabase.from("student_profiles")
-      .select("intended_major, career_interest, subjects, hobbies, extracurriculars, preferred_countries, test_scores")
+      .select("intended_major, career_interest, subjects, hobbies, extracurriculars, preferred_countries, test_scores, predicted_grades")
       .eq("user_id", studentId).maybeSingle(),
     supabase.from("student_priorities").select("top_priority, location_pref, financial_aid_needed, culture_pref").eq("student_id", studentId).maybeSingle(),
     supabase.from("shortlist_entries").select("university_name, course, category, status").eq("student_id", studentId).order("id"),
     supabase.from("applications").select("id, status").eq("student_id", studentId).order("id"),
     notesQuery,
     compassQuery.eq("student_id", studentId).order("version", { ascending: false }).limit(1).maybeSingle(),
+    loadUniversityLife(supabase, studentId),
   ]);
   for (const r of [profile, priorities, shortlist, applications, notes, compass]) if (r.error) throw new Error(r.error.message);
   return {
@@ -63,17 +70,18 @@ export async function buildStudentContext(
     shortlist: (shortlist.data ?? []) as StudentContextBundle["shortlist"],
     applications: (applications.data ?? []) as StudentContextBundle["applications"],
     notes: filterNotesForAudience((notes.data ?? []) as StudentContextBundle["notes"], audience),
+    life,
     compass: toCompassSignals(compass.data as { version: number; content: CompassContent } | null),
   };
 }
 
 export function toCompassSignals(row: { version: number; content: CompassContent } | null): CompassSignals | null {
   if (!row?.content) return null;
-  return { version: row.version, fields: row.content.bridges.map((b) => b.name), summary: row.content.summary.map((c) => c.text) };
+  return { version: row.version, fields: row.content.bridges.map((b) => b.name), summary: row.content.summary.map((c) => c.text), themes: [...new Set(row.content.interests.flatMap((c) => c.evidence).flatMap((e) => (/^I-[RIASEC]$/.test(e) ? [e.slice(2) as Riasec] : [])))] };
 }
 
 export function hashContext(bundle: StudentContextBundle): string {
-  return createHash("sha256").update(JSON.stringify({ v: 3, bundle })).digest("hex");
+  return createHash("sha256").update(JSON.stringify({ v: 4, bundle })).digest("hex");
 }
 
 /** What the extraction step sees. No name, email or id is included. */
@@ -95,16 +103,16 @@ export function ibPredicted(scores: Record<string, string | number> | null | und
   return null;
 }
 
-export function describeBasis(b: StudentContextBundle, notesRead: boolean): string {
-  const shared = b.notes.filter((n) => STUDENT_VISIBLE.includes(n.visibility)).length;
-  const priv = b.notes.length - shared;
-  const s = (n: number, w: string) => `${n} ${w} ${n === 1 ? "note" : "notes"}`;
-  const parts = [b.audience === "student" ? "your profile" : "student profile"];
-  parts.push(ibPredicted(b.profile?.test_scores) !== null ? "IB prediction" : "no IB prediction yet");
-  if (b.priorities) parts.push("list priorities");
-  if (b.compass) parts.push(b.audience === "student" ? "your Compass" : "Student Compass");
-  if (notesRead && shared) parts.push(s(shared, "shared"));
-  if (notesRead && priv) parts.push(s(priv, "private"));
-  if (!notesRead && b.notes.length) parts.push("notes not read this time (AI unavailable)");
-  return `Based on: ${parts.join(", ")}`;
+/** Fields named in the notes this bundle carries, strongest first. */
+export const noteFields = (b: StudentContextBundle): string[] => fieldMentions(b.notes.map((n) => n.final_text)).map((f) => f.name);
+
+/** What was really read, and why it matters. Every part traces to a row in the bundle. */
+export function basisFor(b: StudentContextBundle): BasisPart[] {
+  const shared = b.notes.filter((n) => n.final_text && STUDENT_VISIBLE.includes(n.visibility)).length;
+  return basedOn({
+    student: b.audience === "student", themes: b.compass?.themes ?? [], hasCompass: Boolean(b.compass), life: b.life ?? null, major: b.profile?.intended_major ?? null,
+    predicted: b.profile?.predicted_grades ?? {}, ibTotal: ibPredicted(b.profile?.test_scores), activities: (b.profile?.extracurriculars ?? []).flatMap((a) => (a.activity?.trim() ? [a.activity.trim()] : [])),
+    achievements: [], notes: shared, privateNotes: b.notes.filter((n) => n.final_text).length - shared, noteFields: noteFields(b),
+  });
 }
+export const describeBasis = (b: StudentContextBundle) => basisText(basisFor(b));

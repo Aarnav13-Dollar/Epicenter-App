@@ -23,7 +23,7 @@ describe("private notes and the student run", () => {
     expect(contextToText(b)).not.toContain(SECRET);
     const clean: StudentContextBundle = { ...b, notes: [notes[0]] };
     expect(hashContext(b)).toBe(hashContext(clean));
-    expect(describeBasis(b, true)).not.toMatch(/private/);
+    expect(describeBasis(b)).not.toMatch(/private/);
   });
   it("are included for a counsellor", async () => {
     expect(contextToText(await buildStudentContext(leaky, "s", "counsellor"))).toContain(SECRET);

@@ -3,6 +3,7 @@ import { homeFor } from "@/lib/roles";
 import { getSessionUser } from "@/lib/auth";
 import { StudentSidebar } from "@/components/student/student-sidebar";
 import { StudentTopbar } from "@/components/student/student-topbar";
+import { ToastProvider } from "@/components/shared/toast";
 import { PageTransition } from "@/components/shared/page-transition";
 
 // Student app shell. Stage 8 Prompt 8.5, flagged Doctrine exception: now uses
@@ -19,7 +20,7 @@ export default async function StudentLayout({
   if (user.role !== "student") redirect(homeFor(user.role));
 
   return (
-    <div className="min-h-screen bg-paper">
+    <ToastProvider><div className="min-h-screen bg-paper">
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-0 p-4 md:grid-cols-[280px_minmax(0,1fr)]">
         <div className="hidden md:block">
           <StudentSidebar email={user.email} />
@@ -31,6 +32,6 @@ export default async function StudentLayout({
           </main>
         </div>
       </div>
-    </div>
+    </div></ToastProvider>
   );
 }

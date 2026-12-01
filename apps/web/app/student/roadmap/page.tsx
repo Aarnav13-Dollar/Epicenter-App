@@ -3,6 +3,7 @@ import { FileText } from "lucide-react";
 import { Card } from "@epicenter/ui";
 import { createClient } from "@/lib/supabase/server";
 import { MarkDoneDialog } from "@/components/student/mark-done-dialog";
+import { MoveTask } from "@/components/student/move-task";
 import { StudentTaskStatus } from "@/components/student/student-task-status";
 import type { TaskStatus } from "@/lib/tick-then-confirm";
 
@@ -16,6 +17,8 @@ type Task = {
   evidence_url: string | null;
   evidence_comment: string | null;
   link_url: string | null;
+  plan_key: string | null;
+  description: string | null;
 };
 
 const IMAGE_EXT = ["png", "jpg", "jpeg", "webp"];
@@ -36,7 +39,7 @@ export default async function StudentRoadmapPage() {
     supabase
       .from("tasks")
       .select(
-        "id, title, status, due_date, milestone_id, evidence_url, evidence_comment, link_url",
+        "id, title, status, due_date, milestone_id, evidence_url, evidence_comment, link_url, plan_key, description",
       )
       .order("due_date", { nullsFirst: false }),
   ]);
@@ -116,10 +119,12 @@ export default async function StudentRoadmapPage() {
                               Registration page
                             </a>
                           ) : null}
+                          {t.description ? <p className="mt-1 max-w-2xl text-xs text-ink-secondary">{t.description}</p> : null}
+                          {t.plan_key && t.status !== "complete" && milestones.length > 1 ? <div className="mt-1.5"><MoveTask key={t.milestone_id} taskId={t.id} title={t.title} current={t.milestone_id} milestones={milestones} /></div> : null}
                         </div>
                         <StudentTaskStatus status={t.status} />
                         {t.status !== "complete" ? (
-                          <MarkDoneDialog taskId={t.id} taskTitle={t.title} />
+                          <MarkDoneDialog taskId={t.id} taskTitle={t.title} check={Boolean(t.plan_key)} />
                         ) : null}
                       </div>
 

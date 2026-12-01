@@ -80,3 +80,40 @@ test("A3: the portrait reaches the student after release, marked by what was tol
   await me.getByText("Where this comes from").click();
   await expect(me.getByText(/University and life answer/).first()).toBeVisible();
 });
+
+test("A4: search, track, add with a toast, the right milestone, and Check", async ({ page }) => {
+  test.setTimeout(120_000);
+  const c = await clientFor(COUNSELLOR, PW); const s = await clientFor(STUDENT, PW);
+  const reset = async () => { await c.from("tasks").delete().eq("student_id", S13).not("plan_key", "is", null); await c.from("roadmap_milestones").delete().eq("student_id", S13).eq("template_source", "profile_builder"); await s.from("opportunity_tracking").delete().eq("student_id", S13); };
+  await reset();
+  await asStudent(page); await page.goto("/student/builder");
+  await expect(page.getByTestId("based-on")).toContainText(/your University & life answers \(you want to live in a big city/);
+  await page.getByRole("link", { name: "Browse everything" }).click();
+  await page.getByLabel("Search opportunities").fill("paper psychology");
+  const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Write a paper on Psychology" }) });
+  await expect(card).toBeVisible(); await expect(card.getByRole("link", { name: /Sign up/ })).toHaveCount(0);
+  await card.getByRole("button", { name: /^Interested/ }).click();
+  await expect.poll(async () => (await s.from("opportunity_tracking").select("status")).data).toEqual([{ status: "interested" }]);
+  await card.getByRole("button", { name: /^Add to my plan/ }).click();
+  const toast = page.getByRole("status", { name: "Confirmation" });
+  await expect(toast).toContainText(/Added to your roadmap under (Autumn|Spring) of Grade 11|Added to your roadmap under Summer before Grade 12/, { timeout: 1500 });
+  const named = (await toast.locator("em").textContent())!;
+  await expect.poll(async () => (await s.from("tasks").select("title, status, roadmap_milestones(title)").not("plan_key", "is", null)).data).toEqual([{ title: "Write a paper on Psychology", status: "not_started", roadmap_milestones: { title: named } }]);
+  await toast.getByRole("link", { name: "View or move" }).click();
+  await expect(page.getByRole("heading", { name: named })).toBeVisible();
+  await page.getByRole("button", { name: "Check Write a paper on Psychology" }).click();
+  await page.getByRole("button", { name: "Submit for review" }).click();
+  await expect(page.getByText("Waiting for counsellor review").first()).toBeVisible();
+  const { data: t } = await s.from("tasks").select("id, status, confirmed_by").not("plan_key", "is", null).single();
+  expect(t).toMatchObject({ status: "pending_review", confirmed_by: null });
+  expect((await s.from("tasks").update({ status: "complete" }).eq("id", t!.id).select("id")).data ?? []).toEqual([]); // tick-then-confirm holds
+  await reset();
+});
+test("A4: the filter finds only what it says, and a registered entry links out", async ({ page }) => {
+  await asStudent(page); await page.goto("/student/builder/browse");
+  await page.getByLabel("Type", { exact: true }).selectOption("event");
+  await expect(page.getByRole("heading", { name: "Gresham College lectures" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Sign up on the official page/ }).first()).toHaveAttribute("target", "_blank");
+  await page.getByLabel("Open to students in India").check();
+  await expect(page.getByRole("heading", { name: "LSE public events" })).toHaveCount(0);
+});

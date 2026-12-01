@@ -1,6 +1,7 @@
 // Profile Builder: gap analysis, matching and a dated plan. Pure and
 // deterministic. Gemini may rephrase `why` lines; it never picks or dates one.
-import { fieldForMajor, FIELDS, type Field } from "./compass-fields";
+import { fieldForMajor, FIELDS, type Field, type Riasec } from "./compass-fields";
+import { lifeClause, type UniversityLife } from "./university-life";
 import { addDays, nextExpected, OPP_SUBJECTS, VERTICALS, type Opportunity, type Vertical } from "./opportunity-types";
 
 export interface PlanProfile {
@@ -15,6 +16,10 @@ export interface PlanProfile {
   hasCompass: boolean;
   completed: { title: string; vertical: Vertical }[];
   applications: { status: string; uk: boolean; university: string }[];
+  /** Stage 15: everything else we know. Absent means not known, and says nothing. */
+  themes?: Riasec[]; life?: UniversityLife | null; predicted?: Record<string, number>;
+  /** Fields named in notes this reader may see, with how many notes. */
+  noteFields?: string[]; achievements?: { title: string; level: string }[];
 }
 /** Everything that will be sent has been sent. Building the profile no longer helps these applications. */
 export const allSubmitted = (p: Pick<PlanProfile, "applications">) => p.applications.length > 0 && p.applications.every((a) => a.status !== "preparing");
@@ -114,7 +119,7 @@ const fmt = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en
 export function eligible(o: Opportunity, p: PlanProfile, today: string, stage: Stage): boolean {
   if (o.status !== "approved" || o.india_eligible === false) return false;
   if (!o.grades.includes(stage.grade)) return false;
-  if (p.budgetSensitive && (o.pay_to_play || o.cost_type === "paid")) return false;
+  if ((p.budgetSensitive || p.life?.budget === "under_15k") && (o.pay_to_play || o.cost_type === "paid")) return false;
   // Close to applying, only short things are worth starting.
   if (stage.grade >= 12 && o.effort_hours > 12) return false;
   if (o.deadline && o.deadline < today) return false;
@@ -129,6 +134,31 @@ export function planDate(o: Opportunity, today: string): { date: string | null; 
   if (o.self_paced) return { date: addDays(today, Math.ceil(Math.min(o.effort_hours, 60) / WEEKLY_HOURS) * 7), kind: "suggested" };
   const exp = nextExpected(o.last_deadline, today);
   return exp ? { date: exp, kind: "expected" } : { date: null, kind: "suggested" };
+}
+const THEME_FIT: Record<Riasec, [types: string[], subjects: string[], reason: string]> = {
+  I: [["research", "paper", "publication", "olympiad", "reading_list"], [], "Your Compass shows you enjoy investigating"],
+  R: [["independent_project"], ["engineering", "ai_engineering"], "Your Compass shows you enjoy making real things"],
+  A: [["essay_contest", "independent_project"], [], "Your Compass shows you enjoy creating"],
+  S: [["community_project"], ["psychology"], "Your Compass shows you enjoy helping people"],
+  E: [["competition"], ["business"], "Your Compass shows you enjoy leading and persuading"],
+  C: [["competition"], ["computer_science"], "Your Compass shows you enjoy bringing order to information"],
+};
+const AREA_SUBJECT: Record<string, RegExp> = { economics: /econom/i, business: /business/i, computer_science: /computer/i, ai_engineering: /computer|mathematics/i, engineering: /physics|design/i, political_science_sociology: /history|politic|geography|anthropolog/i, psychology: /psycholog/i, biology_medicine: /biolog|chemist/i };
+/** Reasons that come from this student in particular. Each names the fact it rests on. */
+export function personal(o: Pick<Opportunity, "type" | "subjects" | "vertical">, p: PlanProfile): { s: number; r: string }[] {
+  const out: { s: number; r: string }[] = []; const main = o.subjects[0] ?? "";
+  for (const t of p.themes ?? []) { const [types, subjects, r] = THEME_FIT[t]; if (types.includes(o.type) || subjects.includes(main)) { out.push({ s: 7, r }); break; } }
+  const venture = p.life?.venture === "started" || p.life?.venture === "want" ? lifeClause("venture", p.life) : null;
+  if (venture && (o.type === "independent_project" || main === "business")) out.push({ s: 8, r: `You told us you ${venture}` });
+  const g = Object.entries(p.predicted ?? {}).find(([s, n]) => n >= 6 && AREA_SUBJECT[main]?.test(s));
+  if (g && o.vertical !== "community_impact") out.push({ s: 6, r: `You're predicted ${g[1]} in ${g[0]}` });
+  const noted = FIELDS.find((f) => (p.noteFields ?? []).includes(f.name) && f.subjects[0] === main);
+  if (noted && o.vertical !== "community_impact") out.push({ s: 8, r: `Your meeting notes mention ${noted.name.toLowerCase()}` });
+  const act = p.activities.find((a) => a.activity && FIELDS.some((f) => f.subjects[0] === main && f.id !== "literature" && f.match.test(a.activity!)));
+  if (act) out.push({ s: 5, r: `Builds on ${act.activity}` });
+  const win = (p.achievements ?? []).find((a) => FIELDS.some((f) => f.subjects[0] === main && f.match.test(a.title)));
+  if (win) out.push({ s: 6, r: `Follows on from ${win.title}` });
+  return out;
 }
 export function scoreOpportunity(o: Opportunity, p: PlanProfile, gaps: GapRow[], today: string): { score: number; reasons: string[] } {
   const field = fieldForMajor(p.major); const reasons: string[] = []; let score = 0;
@@ -152,12 +182,13 @@ export function scoreOpportunity(o: Opportunity, p: PlanProfile, gaps: GapRow[],
   if (!reasons.length) return { score: 0, reasons: [] };
   if (gap?.status !== "gap" && gap?.status !== "developing" && score < 20) return { score: 0, reasons: [] };
   if (score < 20 && !(o.vertical === "community_impact" || o.vertical === "co_curricular")) return { score: 0, reasons: [] };
+  const extra = personal(o, p); score += Math.min(24, extra.reduce((n, x) => n + x.s, 0)); reasons.push(...extra.sort((a, b) => b.s - a.s).slice(0, 2).map((x) => x.r));
   const d = planDate(o, today);
   if (d.kind === "deadline" && d.date) { score += 14; reasons.push(`Closes ${fmt(d.date)}, which leaves time for about ${o.effort_hours} hours of work`); }
   else if (o.self_paced) score += 4;
   if (o.cost_type === "free") score += 5; else score -= 4;
   if (o.pay_to_play) score -= 25;
-  if (o.type !== "course" && o.type !== "publication") score += 8; // doing and being judged says more than taking a course
+  if (!["course", "publication", "reading_list", "event"].includes(o.type)) score += 8; // doing and being judged says more than taking a course
   if (o.india_eligible === null) score -= 6;
   if ((p.grade ?? 11) < 12 && o.ib_links.some((l) => l === "EE" || l === "IA") && o.vertical === "super_curricular") { score += 4; reasons.push(`Can grow out of your ${o.ib_links.includes("EE") ? "Extended Essay" : "IA"}`); }
   else if (o.ib_links.includes("CAS") && o.vertical === "community_impact") { score += 4; reasons.push("Counts towards CAS"); }
@@ -174,7 +205,7 @@ const CAP: Record<Horizon, number> = { now: 4, next: 4, later: 4 };
 const toItem = (o: Opportunity, h: Horizon, d: { date: string | null; kind: PlanItem["dateKind"] }, score: number, reasons: string[], extra: Partial<PlanItem> = {}): PlanItem => ({
   key: `opp:${o.id}`, kind: "opportunity", opportunityId: o.id, title: o.title, vertical: o.vertical, type: o.type, horizon: h, date: d.date, dateKind: d.kind, event: o.event_date,
   hours: o.effort_hours, url: o.registration_url, source: o.source_url, verifiedAt: o.verified_at, paid: o.cost_type === "paid", costNote: o.cost_note, score, reasons,
-  note: o.india_eligible === null ? "The official page doesn't confirm eligibility for India. Check before you start." : null, pinned: false, addedBy: "engine", ...extra,
+  note: o.india_eligible === null && o.registration_url ? "The official page doesn't confirm eligibility for India. Check before you start." : null, pinned: false, addedBy: "engine", ...extra,
 });
 
 /** Things only this student can do with work they already have. */

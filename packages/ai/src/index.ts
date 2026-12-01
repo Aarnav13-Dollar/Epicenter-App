@@ -72,3 +72,5 @@ export * from "./opportunity-types";
 export { discoverOpportunities, discoveryPrompt, parseCandidates, DISCOVERY_INPUT, type Candidate, type DiscoveryInput } from "./discover-opportunities";
 export * from "./profile-plan";
 export { explainPlan, draftReport, plainReport, isGroundedText, type ReportFacts } from "./explain-plan";
+export { basedOn, basisText, type BasisInput, type BasisPart } from "./basis";
+export { fieldMentions } from "./field-mentions";

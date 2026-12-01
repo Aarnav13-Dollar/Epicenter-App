@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as Sentry from "@sentry/nextjs";
-import { buildPlan, courseMatch, explainPlan, logAiAction, type Plan, type PlanItem, type PlanOverrides, type PlanProfile, type Vertical } from "@epicenter/ai";
-import { buildStudentContext, ibPredicted } from "@/lib/student-context";
+import { buildPlan, courseMatch, explainPlan, logAiAction, type Plan, type PlanItem, type PlanOverrides, type BasisPart, type PlanProfile, type Vertical } from "@epicenter/ai";
+import { basisFor, buildStudentContext, ibPredicted, noteFields } from "@/lib/student-context";
 import { loadUniversities } from "@/lib/university-data";
 import { loadOpportunities } from "@/lib/opportunities";
 import { loadAttempts, isBuilderUnlocked } from "@/lib/assessments";
 import { todayIST } from "@/lib/opportunity-view";
 
-export type PlanView = Omit<Plan, "items"> & { items: (PlanItem & { why: string | null })[] };
+export type PlanView = Omit<Plan, "items"> & { items: (PlanItem & { why: string | null })[]; basis?: BasisPart[] };
 export interface AcceptedTask { plan_key: string; id: string; status: string; due_date: string | null; title: string }
 
 /** Always the STUDENT bundle, whoever asks: shared notes only, released Compass only. */
@@ -38,30 +38,31 @@ export async function planInputs(db: SupabaseClient, studentId: string) {
     selectiveTargets: targets.filter((u) => u.qsRank !== null && u.qsRank <= 20).sort((a, b) => Number(approved.has(b.name)) - Number(approved.has(a.name))).map((u) => u.name),
     applications: ((apps ?? []) as unknown as { status: string; shortlist_entries: { university_name: string; country: string | null } | null }[]).map((a) => ({ status: a.status, uk: /kingdom/i.test(a.shortlist_entries?.country ?? ""), university: a.shortlist_entries?.university_name ?? "university" })).sort((a, b) => a.university.localeCompare(b.university)),
     bridgeFields: ctx.compass?.fields ?? [], hasCompass: Boolean(ctx.compass),
+    themes: ctx.compass?.themes ?? [], life: ctx.life ?? null, predicted: ctx.profile?.predicted_grades ?? {}, noteFields: noteFields(ctx),
     completed: accepted.filter((t) => t.status === "complete").map((t) => ({ title: t.title, vertical: (opps.find((o) => `opp:${o.id}` === t.plan_key)?.vertical ?? (t.plan_key === "act:cas-project" ? "community_impact" : "super_curricular")) as Vertical })),
   };
   const by = (a: string) => (ov ?? []).filter((o) => o.action === a).map((o) => o.item_key as string);
   const overrides: PlanOverrides = { pinned: by("pin"), removed: by("remove"), added: by("add") };
-  return { profile, overrides, opps: usable, accepted };
+  return { profile, overrides, opps: usable, accepted, basis: basisFor(ctx) };
 }
 
 /** Recomputes when anything it depends on changes (and daily, since it is dated). AI wording only on request. */
 export async function loadPlan(db: SupabaseClient, studentId: string, opts: { ai?: boolean; actorId?: string } = {}): Promise<{ locked: true } | { locked: false; plan: PlanView; accepted: AcceptedTask[]; overrides: PlanOverrides; refreshedAt: string; aiUsed: boolean }> {
   // Everything a plan needs is independent, so it loads together.
-  const [attempts, { profile, overrides, opps, accepted }, { data: prev }] = await Promise.all([
+  const [attempts, { profile, overrides, opps, accepted, basis }, { data: prev }] = await Promise.all([
     loadAttempts(db, studentId), planInputs(db, studentId),
     db.from("profile_plans").select("context_hash, content, ai_used, refreshed_at").eq("student_id", studentId).maybeSingle(),
   ]);
   if (!isBuilderUnlocked(attempts)) return { locked: true };
   const today = todayIST();
-  const hash = createHash("sha256").update(JSON.stringify({ v: 2, today, profile, overrides, opps: opps.map((o) => [o.id, o.deadline, o.last_deadline, o.title]).sort() })).digest("hex");
+  const hash = createHash("sha256").update(JSON.stringify({ v: 3, today, profile, basis, overrides, opps: opps.map((o) => [o.id, o.deadline, o.last_deadline, o.title]).sort() })).digest("hex");
   const old = prev?.content as PlanView | undefined;
   if (prev && old && prev.context_hash === hash && !opts.ai) return { locked: false, plan: old, accepted, overrides, refreshedAt: prev.refreshed_at as string, aiUsed: prev.ai_used as boolean };
   const plan = buildPlan(profile, opps, overrides, today);
   // Wording is reused only while the reasons behind it are unchanged.
   const keep = (i: PlanItem) => { const o = old?.items.find((x) => x.key === i.key); return o?.why && JSON.stringify(o.reasons) === JSON.stringify(i.reasons) ? o.why : null; };
   const fresh = opts.ai ? await explainPlan(plan.items.filter((i) => !keep(i))) : {};
-  const view: PlanView = { ...plan, items: plan.items.map((i) => ({ ...i, why: fresh[i.key] ?? keep(i) })) };
+  const view: PlanView = { ...plan, basis, items: plan.items.map((i) => ({ ...i, why: fresh[i.key] ?? keep(i) })) };
   const aiUsed = view.items.some((i) => i.why);
   const refreshedAt = new Date().toISOString();
   const { error } = await db.from("profile_plans").upsert({ student_id: studentId, context_hash: hash, content: view, ai_used: aiUsed, refreshed_at: refreshedAt });

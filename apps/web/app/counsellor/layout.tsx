@@ -3,6 +3,7 @@ import { isStaff } from "@/lib/roles";
 import { getSessionUser } from "@/lib/auth";
 import { Sidebar } from "@/components/counsellor/sidebar";
 import { Topbar } from "@/components/counsellor/topbar";
+import { ToastProvider } from "@/components/shared/toast";
 import { PageTransition } from "@/components/shared/page-transition";
 
 // Counsellor app shell (Doctrine §18.1): persistent sidebar + topbar, staff-only.
@@ -17,7 +18,7 @@ export default async function CounsellorLayout({
   if (!isStaff(user.role)) redirect("/app");
 
   return (
-    <div className="min-h-screen bg-paper">
+    <ToastProvider><div className="min-h-screen bg-paper">
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-0 p-4 md:grid-cols-[280px_minmax(0,1fr)]">
         <div className="hidden md:block">
           <Sidebar role={user.role} email={user.email} />
@@ -29,6 +30,6 @@ export default async function CounsellorLayout({
           </main>
         </div>
       </div>
-    </div>
+    </div></ToastProvider>
   );
 }

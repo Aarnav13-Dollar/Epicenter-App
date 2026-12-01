@@ -66,7 +66,7 @@ export async function computeRun(
     ? await explainFits(scored.slice(0, EXPLAIN_TOP).map((r) => ({ id: r.universityId, name: byId.get(r.universityId)!.name, reasons: r.reasons })))
     : {};
   const run: RecommendationRun = {
-    basis: describeBasis(bundle, ai !== null),
+    basis: describeBasis(bundle),
     aiUsed: ai !== null,
     results: scored.map((r) => ({ ...r, explanation: explanations[r.universityId] ?? null })),
   };

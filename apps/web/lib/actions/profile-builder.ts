@@ -7,21 +7,30 @@ import { draftReport, logAiAction, type ReportFacts } from "@epicenter/ai";
 import { createClient } from "@/lib/supabase/server";
 import { createNotification } from "@/lib/notifications";
 import { loadPlan } from "@/lib/profile-builder";
+import { placeItem } from "@/lib/roadmap-placement";
 import { todayIST } from "@/lib/opportunity-view";
 
 export type PBState = { error?: string; ok?: boolean; message?: string };
 const paths = (id: string) => { revalidatePath("/student/builder"); revalidatePath(`/counsellor/students/${id}/plan`); };
 const KEY = /^(opp:[0-9a-f-]{36}|act:[a-z-]{1,40})$/;
 
-export async function addToMyPlan(itemKey: string): Promise<PBState> {
+/** Placed by timeframe and area. The roadmap is where the student can move it. */
+export async function addToMyPlan(itemKey: string): Promise<PBState & { milestone?: string }> {
   if (!KEY.test(itemKey)) return { error: "We couldn't find that." };
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return { error: "Please sign in again." };
-  const { error } = await db.rpc("add_plan_item", { item_key: itemKey });
+  const oppId = itemKey.startsWith("opp:") ? itemKey.slice(4) : null;
+  const [{ data: p }, { data: ms }, { data: plan }, { data: o }] = await Promise.all([
+    db.from("student_profiles").select("grade").eq("user_id", user.id).maybeSingle(), db.from("roadmap_milestones").select("id, title").eq("student_id", user.id),
+    db.from("profile_plans").select("content").eq("student_id", user.id).maybeSingle(), oppId ? db.from("opportunities").select("deadline, vertical").eq("id", oppId).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const item = (plan?.content as { items?: { key: string; date: string | null; vertical: string }[] } | null)?.items?.find((i) => i.key === itemKey);
+  const where = placeItem((p?.grade as number | null) ?? null, (o?.deadline as string | null) ?? item?.date ?? null, (o?.vertical as string | null) ?? item?.vertical ?? null, ms ?? [], todayIST());
+  const { error } = await db.rpc("add_plan_item", { item_key: itemKey, milestone_title: where.title, milestone: where.milestoneId });
   if (error) return { error: error.message.includes("no longer") ? "That opportunity isn't available any more. Refresh your plan." : "We couldn't add that just now. Please try again." };
   revalidatePath("/student/roadmap"); paths(user.id);
-  return { ok: true };
+  return { ok: true, milestone: where.title };
 }
 export async function refreshPlan(studentId: string): Promise<PBState> {
   const db = await createClient();
