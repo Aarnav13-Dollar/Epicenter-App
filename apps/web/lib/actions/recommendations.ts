@@ -8,7 +8,7 @@ export type RunState = { error?: string; run?: RecommendationRun };
 
 // The audience comes from users.role in Postgres, never from the request or
 // from editable auth metadata: a student can only ever get a student run.
-export async function findRecommendations(studentId: string): Promise<RunState> {
+export async function findRecommendations(studentId: string, ai = false): Promise<RunState> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
@@ -20,7 +20,7 @@ export async function findRecommendations(studentId: string): Promise<RunState> 
     if (!target) return { error: "This student isn't on your caseload." };
   }
   try {
-    return { run: await computeRun(supabase, studentId, isStudent ? "student" : "counsellor", user.id) };
+    return { run: await computeRun(supabase, studentId, isStudent ? "student" : "counsellor", user.id, { ai }) };
   } catch (err) {
     Sentry.captureException(err, { tags: { ai_feature: "university_recommendation" } });
     return { error: "We couldn't work out your matches just now. Please try again." };

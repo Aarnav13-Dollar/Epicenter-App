@@ -9,6 +9,7 @@ import type { UniversityView } from "@/lib/university-data";
 import type { RecommendationRun, RunResult } from "@/lib/recommendations";
 import { findRecommendations } from "@/lib/actions/recommendations";
 import { acceptanceLabel, enrolmentLabel, monogram, NOT_VERIFIED, rankLabel, tuitionLabel } from "@/lib/university-format";
+import { BasedOn } from "@/components/shared/based-on";
 import { FitRing, Monogram } from "./fit-ring";
 import { ShortlistButton } from "./shortlist-button";
 
@@ -25,6 +26,8 @@ function order(results: RunResult[], mode: Mode): RunResult[] {
   return [...results].sort(fit);
 }
 
+// What is particular to this student comes first; a drawback is never buried behind generic praise.
+const lead = (r: RunResult["reasons"][number]) => (r.code.startsWith("signal_") || r.code.startsWith("life_") ? 3 : r.polarity === "negative" ? 2 : r.polarity === "positive" ? 1 : 0);
 const ACCEPTANCE = { "Any acceptance rate": null, "Under 10%": [0, 10], "10% to 20%": [10, 20] } as const;
 const field = "w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-yellow";
 
@@ -45,7 +48,7 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
 }) {
   const [draft, setDraft] = useState(""); const early = useEarlyText<HTMLInputElement>(setDraft);
   const [query, setQuery] = useState("");
-  const [mode, setMode] = useState<Mode | null>(null);
+  const [mode, setMode] = useState<Mode | null>(initialRun ? "matches" : null);
   const [run, setRun] = useState(initialRun);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -64,7 +67,7 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
   useEffect(() => {
     try {
       const s = JSON.parse(sessionStorage.getItem(key) ?? "null");
-      if (s) { setDraft(s.query); setQuery(s.query); setMode(initialRun ? s.mode : null); setCountry(s.country); if (s.acceptance in ACCEPTANCE) setAcceptance(s.acceptance); setSchool(s.school); setDegree(s.degree); setSystem(s.system); }
+      if (s) { setDraft(s.query); setQuery(s.query); setMode(initialRun ? (s.mode ?? "matches") : null); setCountry(s.country); if (s.acceptance in ACCEPTANCE) setAcceptance(s.acceptance); setSchool(s.school); setDegree(s.degree); setSystem(s.system); }
     } catch { /* unreadable state: start fresh */ }
     setRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once per list
@@ -72,6 +75,14 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
   useEffect(() => {
     if (restored) sessionStorage.setItem(key, JSON.stringify({ query, mode, country, acceptance, school, degree, system }));
   }, [restored, key, query, mode, country, acceptance, school, degree, system]);
+
+  // Ranked as soon as the page opens, and again if anything behind it changed.
+  // No model call here: AI wording is only asked for when someone presses a chip.
+  useEffect(() => {
+    let live = true;
+    void findRecommendations(studentId).then((r) => { if (live && r.run) { setRun((old) => (old?.aiUsed && JSON.stringify(old.results.map((x) => x.fitPct)) === JSON.stringify(r.run!.results.map((x) => x.fitPct)) ? old : r.run!)); setMode((m) => m ?? "matches"); } }).catch(() => undefined);
+    return () => { live = false; };
+  }, [studentId]);
 
   const opts = (any: string, xs: (string | null)[]) => [any, ...[...new Set(xs.filter((x): x is string => Boolean(x)))].sort()];
   const results = useMemo(() => new Map(run?.results.map((r) => [r.universityId, r])), [run]);
@@ -98,6 +109,8 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
     if (res.error || !res.run) setError(res.error ?? "Something went wrong.");
     else { setRun(res.run); setMode(m); }
     setPending(false);
+    // Wording arrives afterwards, on the same ranking. If it doesn't, nothing is missing.
+    if (res.run && !res.run.aiUsed) void findRecommendations(studentId, true).then((r) => { if (r.run?.aiUsed) setRun(r.run); }).catch(() => undefined);
   };
 
   const chips: { m: Mode; label: string; Icon: LucideIcon }[] = [
@@ -142,7 +155,7 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
         <div className="flex min-w-0 flex-col gap-4">
           {mode && run ? (
             <div data-testid="reco-basis" className="text-sm text-ink-secondary">
-              <p className="font-semibold text-ink">{run.basis}</p>
+              {run.parts ? <BasedOn parts={run.parts} /> : <p className="font-semibold text-ink">{run.basis}</p>}
               <p>Fit is guidance on how well a university matches, never a prediction of admission.
                 {audience === "counsellor" ? " This view may draw on private notes. Don't share it with the student." : ""}</p>
             </div>
@@ -186,7 +199,7 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
                   {r ? (
                     <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border-soft pt-3 text-sm text-ink-secondary">
                       {r.explanation ? <AiBadge label="AI-generated" /> : null}
-                      <span>{r.explanation?.line ?? r.reasons.slice(0, 2).map((x) => x.text).join(". ")}</span>
+                      <span>{r.explanation?.line ?? [...r.reasons.slice(0, 1), ...r.reasons.slice(1).sort((a, b) => lead(b) - lead(a))].slice(0, 4).map((x) => x.text).join(". ")}</span>
                     </div>
                   ) : null}
                 </Card></li>

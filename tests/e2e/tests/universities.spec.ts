@@ -71,7 +71,8 @@ test("a private note cannot appear in, or change, a student-run result", async (
     await expect(page.getByTestId("reco-basis")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("reco-basis")).not.toContainText("private");
     const { data } = await student.from("recommendation_runs").select("context_hash, results").eq("student_id", STUDENT_ID);
-    return data!;
+    // AI wording arrives after the ranking, so it is not part of what is compared.
+    return data!.map((d) => ({ hash: d.context_hash, results: (d.results as { explanation?: unknown }[]).map(({ explanation: _, ...r }) => r) }));
   };
   await loginAsStudent(page);
   const before = await run();

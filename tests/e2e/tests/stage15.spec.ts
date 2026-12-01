@@ -192,3 +192,32 @@ test("A7: achievements and predicted grades are added, and reach the plan", asyn
     for (const x of [other, parent]) { expect((await x.from("achievements").select("id").eq("student_id", S13)).data).toEqual([]); expect((await x.from("achievements").insert({ student_id: S13, title: "Planted", level: "school" })).error).not.toBeNull(); }
   } finally { await c.from("achievements").delete().eq("student_id", S13); }
 });
+
+test("A8: universities rank on opening, name their sources, and the city preference moves them", async ({ page }) => {
+  test.setTimeout(120_000);
+  const s = await clientFor(STUDENT, PW); const c = await clientFor(COUNSELLOR, PW);
+  // Two finished attempts that differ in one thing only: where they want to live.
+  const take = async (setting: string) => {
+    const { data: open } = await s.from("assessment_attempts").select("id").eq("assessment_id", "university_life-v1").eq("status", "in_progress").maybeSingle();
+    const id = (open ?? (await s.from("assessment_attempts").insert({ student_id: S13, assessment_id: "university_life-v1" }).select("id").single()).data)!.id as string;
+    const { data: items } = await s.from("assessment_items").select("id, section, options").eq("assessment_id", "university_life-v1");
+    const a: Record<string, string> = { setting, size: "any", region: "uk", climate: "any", teaching: "mixed", breadth: "single", budget: "unsure", social: "societies", venture: "no", work: "internships" };
+    await s.from("assessment_responses").upsert(items!.map((i) => ({ attempt_id: id, item_id: i.id, value: a[i.section as string] ?? "3" })));
+    expect((await s.rpc("complete_assessment", { target: id })).error).toBeNull();
+  };
+  const ranking = async () => {
+    await page.goto("/student/universities");
+    await expect(page.getByTestId("reco-basis")).toContainText("Based on:", { timeout: 20_000 });
+    let last = ""; await expect.poll(async () => { const now = (await page.getByTestId("university-list").locator("a[href*='/universities/']").allTextContents()).join("|"); const same = now === last && now.length > 0; last = now; return same; }, { timeout: 15_000, intervals: [1500] }).toBe(true);
+    return last.split("|");
+  };
+  await take("big_city"); await asStudent(page); const city = await ranking();
+  await expect(page.getByTestId("reco-basis")).toContainText("you want to live in a big city"); await expect(page.getByTestId("reco-basis")).not.toContainText(/private|counsellor-only/);
+  await take("small_town"); const town = await ranking();
+  expect(town).not.toEqual(city); expect(town.findIndex((x) => x.includes("St Andrews"))).toBeLessThan(city.findIndex((x) => x.includes("St Andrews")));
+  const { data } = await s.from("recommendation_runs").select("results").single();
+  const seen = new Set((data!.results as { trace?: object }[]).flatMap((r) => Object.keys(r.trace ?? {})));
+  for (const k of ["life", "profile", "grades"]) expect([...seen]).toContain(k);
+  await take("big_city");
+  void c;
+});

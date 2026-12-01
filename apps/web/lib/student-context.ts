@@ -107,8 +107,8 @@ export function ibPredicted(scores: Record<string, string | number> | null | und
   return null;
 }
 
-/** Fields named in the notes this bundle carries, strongest first. */
-export const noteFields = (b: StudentContextBundle): string[] => fieldMentions(b.notes.map((n) => n.final_text)).map((f) => f.name);
+/** Fields named in the notes the student can see, strongest first. Never credited from a private one. */
+export const noteFields = (b: StudentContextBundle): string[] => fieldMentions(b.notes.filter((n) => STUDENT_VISIBLE.includes(n.visibility)).map((n) => n.final_text)).map((f) => f.name);
 
 /** What was really read, and why it matters. Every part traces to a row in the bundle. */
 export function basisFor(b: StudentContextBundle): BasisPart[] {

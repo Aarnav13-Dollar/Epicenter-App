@@ -40,6 +40,10 @@ export {
 export {
   scoreUniversityFit,
   rankFits,
+  traceFit,
+  withoutInput,
+  INPUT_CATEGORIES,
+  type InputCategory,
   courseMatch,
   FIT_CONFIG,
   COMPETITIVE_MIN_FIT,
@@ -73,4 +77,4 @@ export { discoverOpportunities, discoveryPrompt, parseCandidates, DISCOVERY_INPU
 export * from "./profile-plan";
 export { explainPlan, draftReport, plainReport, isGroundedText, type ReportFacts } from "./explain-plan";
 export { basedOn, basisText, type BasisInput, type BasisPart } from "./basis";
-export { fieldMentions } from "./field-mentions";
+export { activityFields, fieldMentions } from "./field-mentions";
