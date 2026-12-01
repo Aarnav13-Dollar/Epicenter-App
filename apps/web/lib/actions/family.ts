@@ -44,7 +44,7 @@ export async function unlinkParent(parentId: string, studentId: string): Promise
 }
 export async function setCompassForFamily(studentId: string, on: boolean): Promise<FamilyState> {
   const db = await createClient();
-  const { data, error } = await db.from("compass_releases").update({ family_released: on }).eq("student_id", studentId).select("id");
+  const { data, error } = await db.from("compass_releases").update({ family_released: on }).eq("student_id", studentId).select("id, version");
   if (error || !data?.length) return { error: "Release the Compass to the student first." };
   revalidatePath(`/counsellor/students/${studentId}/family`);
   return { ok: true };

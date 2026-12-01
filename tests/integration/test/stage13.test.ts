@@ -188,7 +188,7 @@ suite("Stage 13 item 3: Profile Builder", () => {
 
 suite("Stage 13 item 4: parents", () => {
   let student: SupabaseClient, c1: SupabaseClient, c2: SupabaseClient, parent: SupabaseClient, unlinked: SupabaseClient, admin: SupabaseClient;
-  const PARENT = "13000000-0000-0000-0000-000000000002"; const OTHER = "22222222-2222-2222-2222-222222222222"; const V = "2026-11-v1";
+  const PARENT = "13000000-0000-0000-0000-000000000002"; const OTHER = "22222222-2222-2222-2222-222222222222"; const V = "2026-12-v1";
   const TABLES = ["student_profiles", "notes", "tasks", "roadmap_milestones", "shortlist_entries", "student_priorities", "applications", "application_requirements", "documents", "calendar_events", "forms", "form_assignments", "form_responses", "student_signals", "risk_flags", "stalled_task_alerts", "reassignment_snapshots", "ai_action_log", "counsellor_caseloads", "recommendation_runs", "buddy_requests",
     "assessment_attempts", "assessment_responses", "assessment_results", "student_compass", "compass_releases", "profile_plans", "plan_overrides", "monthly_reports", "opportunities", "opportunity_flags", "parent_invites"];
   const sha = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -237,7 +237,7 @@ suite("Stage 13 item 4: parents", () => {
     expect((await parent.rpc("give_parent_consent", { student: S13, consent_version: V })).error).toBeNull();
     const { data } = await parent.from("parent_consents").select("parent_id, student_id, version, agreed_at").is("withdrawn_at", null);
     expect(data![0]).toMatchObject({ parent_id: PARENT, student_id: S13, version: V });
-    expect(Object.keys(await view(parent)).sort()).toEqual(["compass", "deadlines", "documents", "meetings", "notes", "plan", "reports", "shortlist", "student"]);
+    expect(Object.keys(await view(parent)).sort()).toEqual(["achievements", "assessments", "documents", "meetings", "notes", "portrait", "profile", "school_reports", "student"]);
   });
   it("even with consent, no student table is readable directly", async () => { for (const t of TABLES) expect(await rows(parent.from(t).select("*")), t).toEqual([]); expect(await rows(parent.from("users").select("id").neq("id", PARENT))).toEqual([]); });
   it("sees family notes only: never private, never shared-only, never the raw text", async () => {
@@ -269,21 +269,33 @@ suite("Stage 13 item 4: parents", () => {
       await student.from("documents").delete().eq("id", f!.id);
     } finally { await student.from("documents").delete().eq("id", d!.id); }
   });
-  it("never sees Compass details, even through plan reasons", async () => {
-    await c1.from("compass_releases").update({ family_released: false }).eq("student_id", S13);
-    await student.from("profile_plans").upsert({ student_id: S13, context_hash: "t2", content: { stage: {}, gaps: [], items: [{ key: "act:x", title: "Visible item", horizon: "now", date: null, dateKind: "suggested", hours: 1, vertical: "academic", reasons: ["Explores Psychology, a bridge field in your Compass", "Counts towards CAS"], why: "Because your Compass says so" }] } });
-    const v = await view(parent); expect(v.plan).toHaveLength(1); expect(JSON.stringify(v)).not.toMatch(/compass says|bridge field/i); expect(v.compass).toBeNull();
+  it("sees the Compass only after the counsellor releases it to the family, and only the family version of it", async () => {
+    const { data: rel } = await c1.from("compass_releases").select("id, version, content").eq("student_id", S13).order("version", { ascending: false }).limit(1).maybeSingle();
+    const { data: me } = await c1.auth.getUser(); const version = (rel?.version as number ?? 0) + 1;
+    const content = { summary: [{ text: "COMPASSSUMMARY", evidence: [], ai: false }], interests: [], style: [{ text: "COMPASSSTYLE", evidence: [], ai: false }], reasoning: [], gap: { text: "COMPASSGAP", evidence: [], ai: false }, bridges: [], starters: [{ text: "COMPASSSTARTER", evidence: [], ai: false }], portrait: [{ id: "energy", part: "energy", kind: "told", text: "COMPASSSTORY", evidence: ["S-1"], ai: false }], familyPortrait: [{ id: "place", part: "place", kind: "told", text: "COMPASSFAMILY", evidence: ["L-setting"], ai: false }], portraitEvidence: [{ id: "S-1", text: "COMPASSEVIDENCE" }] };
+    const { data: made } = await c1.from("compass_releases").insert({ student_id: S13, version, content, ai_used: false, released_by: me.user!.id }).select("id").single();
+    try {
+      const before = await view(parent); expect(before.portrait).toBeNull(); expect(before.assessments).toBeNull(); expect(JSON.stringify(before)).not.toContain("COMPASS");
+      // Even when an older release had been shared, a newer one is not until it is released too.
+      if (rel) { await c1.from("compass_releases").update({ family_released: true }).eq("id", rel.id); expect((await view(parent)).portrait).toBeNull(); await c1.from("compass_releases").update({ family_released: false }).eq("id", rel.id); }
+      expect(await rows(parent.from("compass_releases").update({ family_released: true }).eq("id", made!.id).select())).toEqual([]);
+      expect(await rows(student.from("compass_releases").update({ family_released: true }).eq("id", made!.id).select())).toEqual([]);
+      await c1.from("compass_releases").update({ family_released: true }).eq("id", made!.id);
+      const after = await view(parent); expect(after.portrait.map((x: { text: string }) => x.text)).toEqual(["COMPASSFAMILY"]);
+      for (const no of ["COMPASSSUMMARY", "COMPASSSTYLE", "COMPASSGAP", "COMPASSSTARTER", "COMPASSSTORY", "COMPASSEVIDENCE"]) expect(JSON.stringify(after)).not.toContain(no);
+      expect(Object.keys(after.assessments).every((k) => ["interests", "reasoning"].includes(k))).toBe(true); expect(JSON.stringify(after)).not.toMatch(/emotional_stability|extraversion/);
+      await c1.from("compass_releases").update({ family_released: false }).eq("id", made!.id); expect((await view(parent)).portrait).toBeNull();
+    } finally { await c1.from("compass_releases").delete().eq("id", made!.id); }
   });
-  it("draft reports are hidden, released ones appear and notify the parent", async () => {
-    const month = "2020-03-01";
-    await c1.from("monthly_reports").upsert({ student_id: S13, month, facts: {}, body: "PARENTREPORT", status: "draft" }, { onConflict: "student_id,month" });
-    expect(JSON.stringify(await view(parent))).not.toContain("PARENTREPORT");
-    const before = (await rows(parent.from("notifications").select("id").eq("type", "parent_report"))).length;
-    await c1.from("monthly_reports").update({ status: "released" }).eq("student_id", S13).eq("month", month);
-    expect(JSON.stringify(await view(parent))).toContain("PARENTREPORT");
-    expect((await rows(parent.from("notifications").select("id").eq("type", "parent_report"))).length).toBe(before + 1);
-    await c1.from("monthly_reports").update({ status: "draft" }).eq("student_id", S13).eq("month", month);
+  it("no longer sees the plan, tasks, shortlist, applications or monthly reports", async () => {
+    const { data: t } = await c1.from("tasks").insert({ student_id: S13, title: "PARENTHIDDEN task", due_date: "2030-01-01", status: "not_started", assignee: "student", category: "other" }).select("id").single();
+    const { data: e } = await c1.from("shortlist_entries").insert({ student_id: S13, university_name: "PARENTHIDDEN university", status: "approved", suggested_by: "counsellor" }).select("id").single();
+    const month = "2020-03-01"; const before = (await rows(parent.from("notifications").select("id").eq("type", "parent_report"))).length;
+    await c1.from("monthly_reports").upsert({ student_id: S13, month, facts: {}, body: "PARENTHIDDEN report", status: "released" }, { onConflict: "student_id,month" });
+    try { expect(JSON.stringify(await view(parent))).not.toContain("PARENTHIDDEN"); expect((await rows(parent.from("notifications").select("id").eq("type", "parent_report"))).length).toBe(before); expect((await parent.rpc("parent_deadline_notices", { target: S13 })).error).not.toBeNull(); }
+    finally { await c1.from("tasks").delete().eq("id", t!.id); await c1.from("shortlist_entries").delete().eq("id", e!.id); await c1.from("monthly_reports").update({ status: "draft" }).eq("student_id", S13).eq("month", month); }
   });
+  it("the new tables are closed to a parent, even with consent", async () => { for (const t of ["achievements", "opportunity_tracking", "profile_plan_versions", "roadmap_drafts", "student_reports", "graduates", "integration_status"]) expect(await rows(parent.from(t).select("*")), t).toEqual([]); expect((await parent.rpc("my_attempt_results")).data).toEqual([]); });
   it("sees only their own child; unlinked parents, counsellors, other students and the admin get nothing from the view", async () => {
     expect(await view(parent, OTHER)).toBeNull();
     for (const c of [unlinked, c2, admin]) expect(await view(c)).toBeNull();

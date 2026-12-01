@@ -14,6 +14,7 @@ test("invite, consent, dashboard, privacy limits and the student's exact preview
   await c.from("parent_links").delete().eq("student_id", S13);
   await c.from("parent_invites").update({ revoked_at: new Date().toISOString() }).eq("student_id", S13).is("used_at", null);
   await p.rpc("withdraw_parent_consent", { student: S13 });
+  await c.from("compass_releases").update({ family_released: false }).eq("student_id", S13);
   await s.from("documents").delete().eq("owner_id", S13);
   await s.from("documents").insert({ owner_id: S13, storage_path: `${S13}/personal-statement-draft.pdf` });
   const notes: string[] = [];
@@ -53,6 +54,13 @@ test("invite, consent, dashboard, privacy limits and the student's exact preview
     await page.goto("/parent");
     // Streamed content is in the page before it is shown: wait until it is visible.
     await expect(page.getByTestId("family-dashboard").getByRole("heading", { level: 1 })).toBeVisible();
+    // Four pages, and every one of them opens.
+    const nav = page.getByRole("navigation", { name: "Family" });
+    await expect(nav.getByRole("link")).toHaveText(["Dashboard", "Profile", "Compass", "Counsellor notes"]); expect(await page.locator("aside a").count()).toBe(4);
+    for (const [l, id] of [["Profile", "family-profile"], ["Compass", "family-compass"], ["Counsellor notes", "family-notes"], ["Dashboard", "family-dashboard"]] as const) { await nav.getByRole("link", { name: l, exact: true }).click(); await expect(page.getByTestId(id)).toBeVisible({ timeout: 15_000 }); }
+    await expect(page.getByText("Not shared yet")).toBeVisible();
+    for (const path of ["/parent/universities", "/parent/plan", "/parent/applications"]) { const r = await page.goto(path); expect(r!.status()).toBe(404); }
+    await page.goto("/parent"); await expect(page.getByTestId("family-dashboard").getByRole("heading", { level: 1 })).toBeVisible();
     const parentSees = await page.getByTestId("family-dashboard").innerText();
 
     await login(page, "s13-student@epicenter-test.dev", "/student/home");
@@ -68,6 +76,10 @@ test("invite, consent, dashboard, privacy limits and the student's exact preview
     await expect(page.getByText("Only you and your counsellor")).toBeVisible({ timeout: 20_000 });
     expect(JSON.stringify((await p.rpc("family_view", { target: S13 })).data)).not.toContain("personal-statement-draft");
 
+    // The counsellor releases the Compass to the family, and only then does it appear.
+    await login(page, CREDS.counsellor.email, "/counsellor/dashboard"); await page.goto(`/counsellor/students/${S13}/family`);
+    const release = page.getByRole("checkbox", { name: "Release the Compass to parents" }); if (await release.isEnabled()) { await release.click(); await expect(release).toBeChecked({ timeout: 15_000 });
+      await login(page, PARENT, "/parent"); await page.goto("/parent/compass"); await expect(page.getByTestId("family-compass").getByRole("heading", { name: /^Who Compass is/ })).toBeVisible(); const t = await page.getByTestId("family-compass").innerText(); expect(t).not.toMatch(/\byou(r)?\b/i); await c.from("compass_releases").update({ family_released: false }).eq("student_id", S13); }
     await login(page, PARENT, "/parent");
     await page.getByRole("button", { name: "Withdraw my agreement" }).click();
     await page.getByRole("button", { name: "Withdraw", exact: true }).click();

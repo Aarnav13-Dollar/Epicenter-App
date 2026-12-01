@@ -1,41 +1,68 @@
-import { CalendarDays, FileText } from "lucide-react";
-import { AiBadge, Card, CardDescription, CardHeader, CardTitle, StatusPill } from "@epicenter/ui";
+import type { ReactNode } from "react";
+import { FileText } from "lucide-react";
+import { AiBadge, Card, CardDescription, CardHeader, CardTitle } from "@epicenter/ui";
+import { CompassScores } from "@/components/compass/compass-scores";
+import { Portrait } from "@/components/compass/portrait";
 import type { FamilyView } from "@/lib/family";
 import { firstName } from "@/lib/names";
-import { fmtDate, verticalLabel } from "@/lib/opportunity-view";
-import { ReportCard } from "@/components/builder/reports";
-import type { ReactNode } from "react";
+import { LEVELS } from "@/lib/achievements";
+import { REPORT_KINDS } from "@/lib/student-reports";
+import { ibPredicted } from "@/lib/ib-total";
+import { fmtDate } from "@/lib/opportunity-view";
 
-const APP: Record<string, string> = { preparing: "Preparing", submitted: "Submitted", interview_requested: "Interview requested", offer_received: "Offer received", rejected: "Not offered a place" };
+// Read-only. Rendered for the parent and, identically, in the student's preview.
 const Empty = ({ children }: { children: ReactNode }) => <p className="text-sm text-ink-secondary">{children}</p>;
-const when = (p: FamilyView["plan"][number]) => (!p.date ? "Date not published" : p.dateKind === "deadline" ? `Closes ${fmtDate(p.date)}` : p.dateKind === "expected" ? "Expected, date not confirmed" : `Aim to finish by ${fmtDate(p.date)}`);
+const name = (v: FamilyView) => firstName(v.student.name, "Your child");
+const scores = (v: FamilyView) => Object.entries(v.assessments ?? {}).map(([assessment_key, s]) => ({ assessment_key, scores: s }));
+const NotReleased = ({ v }: { v: FamilyView }) => <Card><CardTitle>Not shared yet</CardTitle><p className="mt-2 max-w-xl text-sm text-ink-secondary">{name(v)}&rsquo;s counsellor goes through the Compass with {name(v)} first, and can then release it to you. It will appear here.</p></Card>;
+const Fact = ({ k, children }: { k: string; children: ReactNode }) => <div><dt className="text-xs font-semibold text-ink-secondary">{k}</dt><dd className="mt-0.5 text-base font-semibold text-ink">{children}</dd></div>;
+function Notes({ notes }: { notes: FamilyView["notes"] }) {
+  return notes.length ? <ul className="flex flex-col gap-5">{notes.map((n) => <li key={n.id}><div className="mb-1 flex items-center justify-between gap-2"><span className="text-xs font-semibold text-ink-secondary">{fmtDate(n.created_at)}</span>{n.ai_cleaned ? <AiBadge /> : null}</div><p className="max-w-[70ch] whitespace-pre-wrap text-sm leading-relaxed text-ink">{n.text}</p></li>)}</ul> : <Empty>No notes for family yet.</Empty>;
+}
+const portraitOf = (v: FamilyView) => (v.portrait ?? []).map((s) => ({ ...s, evidence: [], ai: false }));
 
-// Plan reasons are written to the student. Reworded for a parent; the date is already shown above them.
-const forParent = (reasons: string[]) => reasons.filter((r) => !r.startsWith("Closes ")).map((r) => r
-  .replace("one of your biggest gaps", "one of the bigger gaps").replace("Builds on something you already do, with you leading it", "Builds on something already under way, now in the lead")
-  .replace(/\byour subject area\b/i, "the subject area").replace(/\byour\b/gi, "the").replace(/\byou\b/gi, "the student"));
-/** Read-only. Rendered for the parent and, identically, in the student's preview. */
-export function FamilyDashboard({ view: v, label, phase }: { view: FamilyView; label: string; phase: string }) {
-  const first = firstName(v.student.name, "Your child");
+export function FamilyDashboard({ view: v }: { view: FamilyView }) {
+  const total = ibPredicted(v.profile.scores); const short = portraitOf(v).filter((s) => ["core", "place", "aim"].includes(s.part)).slice(0, 4);
   return (
     <div className="flex flex-col gap-6" data-testid="family-dashboard">
-      <div><p className="text-sm font-semibold text-ink-secondary">{label}</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">{first} is {phase}</h1>{v.student.major ? <p className="mt-2 text-sm text-ink-secondary">Interested in {v.student.major}</p> : null}</div>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div><p className="text-sm font-semibold text-ink-secondary">{v.student.grade ? `Grade ${v.student.grade}` : "Grade not set"}</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">{v.student.name ?? "Your child"}</h1></div>
+      <Card><dl className="grid gap-5 sm:grid-cols-3"><Fact k="Intended major">{v.student.major ?? "Not decided yet"}</Fact><Fact k="IB predicted total">{total ? `${total} of 45` : "Not set yet"}</Fact><Fact k="Next meeting">{v.meetings[0] ? when(v.meetings[0].starts_at) : "None booked"}</Fact></dl></Card>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
-          <Card><CardHeader><CardTitle>This month&rsquo;s priorities</CardTitle><CardDescription>From {first}&rsquo;s plan. The counsellor can adjust it.</CardDescription></CardHeader>
-            {v.plan.length ? <ul className="flex flex-col divide-y divide-border-soft">{v.plan.map((p) => <li key={p.title} className="py-3 first:pt-0 last:pb-0"><p className="font-semibold text-ink">{p.title}</p><p className="text-sm text-ink-secondary">{when(p)} · about {p.hours} hours · {verticalLabel(p.vertical)}</p>{forParent(p.reasons)[0] ? <p className="mt-1 text-sm text-ink">{forParent(p.reasons).slice(0, 2).join(". ")}.</p> : null}</li>)}</ul> : <Empty>No priorities set for this month yet.</Empty>}</Card>
-          <section aria-label="Monthly reports" className="flex flex-col gap-3"><h2 className="text-lg font-bold text-ink">Monthly reports</h2>{v.reports.length ? v.reports.map((r) => <ReportCard key={r.id} r={{ id: r.id, month: r.month, body: r.body, ai_used: r.ai_used, status: "released", released_at: null, facts: { done: [], inProgress: [], next: r.facts?.next ?? [] } }} />) : <Card className="p-5"><Empty>The counsellor shares a short report here each month.</Empty></Card>}</section>
-          <Card><CardHeader><CardTitle>Universities and applications</CardTitle><CardDescription>The list approved with the counsellor.</CardDescription></CardHeader>
-            {v.shortlist.length ? <ul className="flex flex-col divide-y divide-border-soft">{v.shortlist.map((s) => <li key={s.university + s.course} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"><div className="min-w-0 flex-1"><p className="font-semibold text-ink">{s.university}</p><p className="text-sm text-ink-secondary">{[s.course, s.country, s.deadline ? `Deadline ${fmtDate(s.deadline)}` : null].filter(Boolean).join(" · ")}</p></div>{s.application ? <span className="text-sm font-semibold text-ink">{s.decision === "accepted" ? "Accepted" : s.decision === "declined" ? "Declined" : APP[s.application] ?? s.application}</span> : null}{s.category ? <StatusPill status={s.category} /> : null}</li>)}</ul> : <Empty>No approved universities yet.</Empty>}</Card>
+          {short.length ? <Card><CardTitle>Who {name(v)} is</CardTitle><p className="mt-3 max-w-[68ch] text-[17px] leading-[1.7] text-ink">{short.map((s) => s.text).join(" ")}</p></Card> : <NotReleased v={v} />}
+          <Card><CardHeader><CardTitle>Latest notes from the counsellor</CardTitle></CardHeader><Notes notes={v.notes.slice(0, 2)} /></Card>
         </div>
         <div className="flex flex-col gap-5">
-          <Card><CardHeader><CardTitle>Coming up</CardTitle></CardHeader>{v.deadlines.length ? <ul className="flex flex-col gap-3">{v.deadlines.map((d) => <li key={d.title + d.date} className="flex gap-3"><CalendarDays className="mt-0.5 size-4 shrink-0 text-ink-tertiary" aria-hidden /><div><p className="text-sm font-semibold text-ink">{d.title}</p><p className="text-sm text-ink-secondary">{fmtDate(d.date)}{d.status === "pending_review" ? " · with the counsellor" : ""}</p></div></li>)}</ul> : <Empty>Nothing due soon.</Empty>}</Card>
-          <Card><CardHeader><CardTitle>Meetings</CardTitle></CardHeader>{v.meetings.length ? <ul className="flex flex-col gap-2">{v.meetings.map((m) => <li key={m.starts_at} className="text-sm text-ink">{new Date(m.starts_at).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })}</li>)}</ul> : <Empty>No meetings booked.</Empty>}</Card>
-          <Card><CardHeader><CardTitle>Notes for family</CardTitle></CardHeader>{v.notes.length ? <ul className="flex flex-col gap-4">{v.notes.map((n) => <li key={n.id}><div className="mb-1 flex items-center justify-between gap-2"><span className="text-xs font-semibold text-ink-secondary">{fmtDate(n.created_at)}</span>{n.ai_cleaned ? <AiBadge /> : null}</div><p className="whitespace-pre-wrap text-sm text-ink">{n.text}</p></li>)}</ul> : <Empty>No notes yet.</Empty>}</Card>
-          {v.compass?.length ? <Card><CardHeader><CardTitle>Strengths</CardTitle><CardDescription>Shared by the counsellor.</CardDescription></CardHeader><ul className="flex flex-col gap-2 text-sm text-ink">{v.compass.map((c) => <li key={c}>{c}</li>)}</ul></Card> : null}
-          {v.documents.length ? <Card><CardHeader><CardTitle>Shared by {first}</CardTitle></CardHeader><ul className="flex flex-col gap-2">{v.documents.map((d) => <li key={d.id}>{d.url ? <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4"><FileText className="size-4" aria-hidden />{d.path.split("/").pop()}</a> : <span className="text-sm text-ink">{d.path.split("/").pop()}</span>}</li>)}</ul></Card> : null}
+          <Card><CardHeader><CardTitle>Upcoming meetings</CardTitle></CardHeader>{v.meetings.length ? <ul className="flex flex-col gap-2">{v.meetings.map((m) => <li key={m.starts_at} className="text-sm text-ink">{when(m.starts_at)}</li>)}</ul> : <Empty>No meetings booked.</Empty>}</Card>
+          {v.documents.length ? <Card><CardHeader><CardTitle>Shared by {name(v)}</CardTitle></CardHeader><ul className="flex flex-col gap-2">{v.documents.map((d) => <li key={d.id}><FileLink url={d.url} label={d.path.split("/").pop()!} /></li>)}</ul></Card> : null}
         </div>
       </div>
+      {v.assessments ? <section aria-label="Assessment scores" className="flex flex-col gap-3"><h2 className="text-lg font-bold text-ink">Assessment scores</h2><CompassScores results={scores(v)} /></section> : null}
     </div>
   );
+}
+const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+const FileLink = ({ url, label }: { url?: string | null; label: string }) => (url ? <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4"><FileText className="size-4 shrink-0" aria-hidden />{label}</a> : <span className="text-sm text-ink">{label}</span>);
+
+export function FamilyProfile({ view: v }: { view: FamilyView }) {
+  const p = v.profile; const total = ibPredicted(p.scores); const tests = Object.entries(p.scores ?? {}).filter(([k]) => !/\bib\b/i.test(k));
+  return (
+    <div className="flex flex-col gap-5" data-testid="family-profile">
+      <Card><dl className="grid gap-5 sm:grid-cols-3"><Fact k="Grade">{v.student.grade ?? "Not set"}</Fact><Fact k="Intended major">{v.student.major ?? "Not decided yet"}</Fact><Fact k="IB predicted total">{total ? `${total} of 45` : "Not set yet"}</Fact></dl></Card>
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <Card><CardHeader><CardTitle>IB subjects and predicted grades</CardTitle></CardHeader>{p.subjects?.length ? <ul className="flex flex-col divide-y divide-border-soft">{p.subjects.map((s) => <li key={s} className="flex justify-between gap-4 py-2 text-sm"><span className="text-ink">{s}</span><span className={p.predicted?.[s] ? "font-bold text-ink" : "text-ink-secondary"}>{p.predicted?.[s] ?? "Not set"}</span></li>)}</ul> : <Empty>No subjects recorded yet.</Empty>}</Card>
+        <Card><CardHeader><CardTitle>Test scores</CardTitle></CardHeader>{tests.length ? <dl className="flex flex-col gap-2">{tests.map(([k, n]) => <div key={k} className="flex justify-between text-sm"><dt className="text-ink">{k}</dt><dd className="font-bold text-ink">{String(n)}</dd></div>)}</dl> : <Empty>No test scores recorded yet.</Empty>}</Card>
+      </div>
+      <section aria-label="Activities"><h2 className="text-lg font-bold text-ink">Extracurriculars and co-curriculars</h2>{p.activities.filter((a) => a.activity).length ? <ul className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{p.activities.filter((a) => a.activity).map((a, i) => <li key={i}><Card className="h-full p-5"><p className="font-semibold text-ink">{a.activity}</p><p className="text-sm text-ink-secondary">{[a.role, a.duration].filter(Boolean).join(" · ")}</p></Card></li>)}</ul> : <Card className="mt-3"><Empty>No activities recorded yet.</Empty></Card>}</section>
+      <Card><CardHeader><CardTitle>Achievements &amp; awards</CardTitle></CardHeader>{v.achievements.length ? <ul className="flex flex-col divide-y divide-border-soft">{v.achievements.map((a) => <li key={a.title + a.date} className="py-2.5 first:pt-0 last:pb-0"><p className="text-sm font-semibold text-ink">{a.title}</p><p className="text-sm text-ink-secondary">{[LEVELS[a.level], a.date ? fmtDate(a.date) : null, a.description].filter(Boolean).join(" · ")}</p></li>)}</ul> : <Empty>Nothing recorded yet.</Empty>}</Card>
+      {v.school_reports.length ? <Card><CardHeader><CardTitle>School reports</CardTitle><CardDescription>Shared by the counselling team.</CardDescription></CardHeader><ul className="flex flex-col gap-2">{v.school_reports.map((r) => <li key={r.id}><FileLink url={r.url} label={`${r.title}, ${REPORT_KINDS[r.kind]}, ${r.year}, version ${r.version}`} /></li>)}</ul></Card> : null}
+      {v.assessments ? <section aria-label="Assessment scores" className="flex flex-col gap-3"><h2 className="text-lg font-bold text-ink">Assessment scores</h2><CompassScores results={scores(v)} /></section> : null}
+    </div>
+  );
+}
+export function FamilyCompass({ view: v }: { view: FamilyView }) {
+  return <div className="flex flex-col gap-5" data-testid="family-compass">{v.portrait?.length ? <Portrait third sentences={portraitOf(v)} title={`Who ${name(v)} is`} sub={`Released by ${name(v)}'s counsellor. Written from ${name(v)}'s own answers and results.`} /> : v.portrait ? null : <NotReleased v={v} />}{v.assessments ? <CompassScores results={scores(v)} /> : null}</div>;
+}
+export function FamilyNotes({ view: v }: { view: FamilyView }) {
+  return <div data-testid="family-notes"><Card><Notes notes={v.notes} /></Card></div>;
 }

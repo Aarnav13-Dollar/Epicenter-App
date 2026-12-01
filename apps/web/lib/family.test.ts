@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { phaseOf } from "./family";
+import { readdirSync } from "node:fs";
+import { PARENT_NAV } from "./family";
 import { homeFor, isStaff, isUserRole } from "./roles";
 import { filterNotesForAudience } from "./student-context";
 
-const s = (application: string | null, decision: string | null = null) => ({ university: "U", course: null, country: null, category: null, deadline: null, application, decision });
-describe("stage wording", () => {
-  it.each([[[], "exploring universities"], [[s(null)], "building a university list"], [[s("preparing"), s("submitted")], "preparing applications"], [[s("submitted")], "applications submitted, waiting for decisions"], [[s("offer_received")], "deciding between offers"], [[s("offer_received", "accepted")], "place accepted"]])("%j", (shortlist, want) => expect(phaseOf({ shortlist } as never)).toBe(want));
+describe("a parent's pages", () => {
+  it("are these four and no more", () => expect(PARENT_NAV.map(([l, h]) => `${l} ${h}`)).toEqual(["Dashboard /parent", "Profile /parent/profile", "Compass /parent/compass", "Counsellor notes /parent/notes"]));
+  it("and no other route exists under /parent", () => expect(readdirSync(new URL("../app/parent/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()).toEqual(["compass", "notes", "profile"]));
 });
 describe("roles", () => {
   it("neither new role can be chosen at sign-up", () => { for (const r of ["parent", "epicenter_admin"]) expect(isUserRole(r)).toBe(false); });

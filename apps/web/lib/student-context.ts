@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BasisPart, CompassContent, Riasec, UniversityLife } from "@epicenter/ai";
 import { basedOn, basisText } from "../../../packages/ai/src/basis";
 import { fieldMentions } from "../../../packages/ai/src/field-mentions";
+import { ibPredicted } from "@/lib/ib-total";
 import { loadAchievements, type Level } from "@/lib/achievements";
 import { loadUniversityLife } from "@/lib/assessments";
 
@@ -98,15 +99,7 @@ export function contextToText(b: StudentContextBundle): string {
   });
 }
 
-export function ibPredicted(scores: Record<string, string | number> | null | undefined): number | null {
-  for (const [k, v] of Object.entries(scores ?? {})) {
-    if (!/\bib\b/i.test(k)) continue;
-    const n = Number(v);
-    if (Number.isFinite(n) && n >= 24 && n <= 45) return n;
-  }
-  return null;
-}
-
+export { ibPredicted };
 /** Fields named in the notes the student can see, strongest first. Never credited from a private one. */
 export const noteFields = (b: StudentContextBundle): string[] => fieldMentions(b.notes.filter((n) => STUDENT_VISIBLE.includes(n.visibility)).map((n) => n.final_text)).map((f) => f.name);
 

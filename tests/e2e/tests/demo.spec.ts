@@ -55,7 +55,7 @@ test("the whole demo runs clean, as every role", async ({ page, browserName }) =
   const { data: have } = await a.from("opportunities").select("id").eq("title", cand.title).maybeSingle();
   if (have) await a.from("opportunities").update(cand).eq("id", have.id); else await a.from("opportunities").insert(cand);
   await unlink(); const token = randomBytes(32).toString("base64url");
-  await c.from("parent_invites").insert({ student_id: S13, email: PARENT, token_hash: createHash("sha256").update(token).digest("hex"), created_by: cu!.id }); await p.rpc("accept_parent_invite", { token }); await p.rpc("give_parent_consent", { student: S13, consent_version: "2026-11-v1" });
+  await c.from("parent_invites").insert({ student_id: S13, email: PARENT, token_hash: createHash("sha256").update(token).digest("hex"), created_by: cu!.id }); await p.rpc("accept_parent_invite", { token }); await p.rpc("give_parent_consent", { student: S13, consent_version: (await p.from("consent_texts").select("version").eq("active", true).single()).data!.version });
   try {
     // 0:00 Student: assessments, 3:00 Profile Builder.
     await login("s13-student@epicenter-test.dev", "/student/home");

@@ -27,3 +27,6 @@ begin
   select r.id, a ->> 't', a ->> 'l', (a ->> 'd')::date, a ->> 'x' from jsonb_array_elements(r.ach) a where not exists (select 1 from public.achievements x where x.student_id = r.id and x.title = a ->> 't');
  end loop;
 end $$;
+-- The fictional demo parent agrees to the new text, and the counsellor has released Aniruddh's Compass to the family.
+insert into public.parent_consents (parent_id, student_id, version) select 'e0000000-0000-0000-0000-00000000d002','7c974143-f85c-4cce-91ed-be69050f1629','2026-12-v1' where exists (select 1 from public.users where id = 'e0000000-0000-0000-0000-00000000d002') and not exists (select 1 from public.parent_consents where parent_id = 'e0000000-0000-0000-0000-00000000d002' and version = '2026-12-v1');
+update public.compass_releases r set family_released = true where student_id = '7c974143-f85c-4cce-91ed-be69050f1629' and version = (select max(version) from public.compass_releases where student_id = r.student_id);
