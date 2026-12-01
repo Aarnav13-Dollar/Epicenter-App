@@ -254,3 +254,11 @@ test("B3: missing parts of a profile are named, counted and linked to where they
     await expect(d).toHaveCount(0, { timeout: 15_000 }); await expect(panel.getByRole("link", { name: /No career interest/ })).toHaveCount(0);
   } finally { await c.from("student_profiles").update(before!).eq("user_id", S13); }
 });
+
+test("B4: the counsellor reads who the student is above the scores, in the third person", async ({ page }) => {
+  await login(page, COUNSELLOR, "/counsellor/dashboard"); await page.goto(`/counsellor/students/${S13}/compass`);
+  const p = page.getByTestId("portrait"); await expect(p.getByRole("heading", { name: "Who they are" }).first()).toBeVisible();
+  const prose = (await p.locator("p").allInnerTexts()).join(" "); expect(prose.replace(/"[^"]*"/g, "")).not.toMatch(/\b(you|your)\b/i); expect(prose).toContain("told us"); expect(prose).toContain("suggest");
+  const [a, b] = await Promise.all([p.boundingBox(), page.getByRole("heading", { name: "Interests", exact: true }).boundingBox()]); expect(a!.y).toBeLessThan(b!.y);
+  await expect(page.getByRole("heading", { name: "For your next meeting" })).toBeVisible();
+});

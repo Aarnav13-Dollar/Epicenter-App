@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadAssessments, loadAttempts } from "@/lib/assessments";
 import { latestCompass, latestRelease } from "@/lib/compass";
 import { BuildCompassButton, ReleaseCompassDialog } from "@/components/compass/compass-review";
+import { Portrait } from "@/components/compass/portrait";
 import { CompassView, InterestBars, ReasoningCounts } from "@/components/compass/compass-view";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -28,6 +29,7 @@ export default async function CounsellorCompassPage({ params }: { params: Promis
       {newer ? <p className="text-sm text-ink-secondary">There are newer results since this Compass was built. Rebuild to include them.</p> : null}
       {compass ? <>
         <p className="text-sm text-ink-secondary">Version {compass.version}, built {day(compass.created_at)}. This view may draw on counsellor-only notes. The student sees only the version you release.</p>
+        {compass.counsellor_content.portrait?.length ? <Portrait sentences={compass.counsellor_content.portrait} evidence={compass.evidence.evidence} title="Who they are" sub="What they told us, what their answers suggest, and how that compares with what they're aiming for." /> : compass.evidence.portrait ? null : <p className="text-sm text-ink-secondary">Built before the &ldquo;who they are&rdquo; description existed. Rebuild to add it.</p>}
         <div className="grid items-start gap-4 md:grid-cols-2"><InterestBars facts={compass.evidence} /><ReasoningCounts facts={compass.evidence} /></div>
         <CompassView content={compass.counsellor_content} evidence={compass.evidence.evidence} />
       </> : <Card className="flex flex-col items-center gap-3 py-10 text-center"><span className="grid size-12 place-items-center rounded-lg bg-surface-muted"><Compass aria-hidden /></span>
