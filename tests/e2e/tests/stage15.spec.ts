@@ -320,3 +320,18 @@ test("B7: what the student wants, and recommendations with reasons, on their own
   await expect(page.getByRole("tab", { name: "Recommendations" })).toHaveAttribute("aria-selected", "true"); await expect(page.getByTestId("reco-basis")).toContainText("Based on:", { timeout: 20_000 });
   await page.getByRole("tab", { name: "All universities" }).click(); await expect(page.getByTestId("reco-basis")).toHaveCount(0); await expect(page.getByTestId("university-list").locator(":scope > li")).toHaveCount(30);
 });
+
+test("B8: the Applications Centre shows each student once, with the split, and opens to the list", async ({ page }) => {
+  const c = await clientFor(COUNSELLOR, PW); const made: string[] = []; const entries: string[] = [];
+  for (const [u, country] of [["STAGE15 Uni A", "United Kingdom"], ["STAGE15 Uni B", "United States"], ["STAGE15 Uni C", "Singapore"]]) {
+    const { data: e } = await c.from("shortlist_entries").insert({ student_id: S13, university_name: u, country, status: "approved", suggested_by: "counsellor", deadline: "2030-01-15" }).select("id").single(); entries.push(e!.id as string);
+    const { data: a } = await c.from("applications").insert({ student_id: S13, shortlist_entry_id: e!.id, status: "preparing" }).select("id").single(); made.push(a!.id as string);
+  }
+  try {
+    await login(page, COUNSELLOR, "/counsellor/dashboard"); await page.goto("/counsellor/applications");
+    const list = page.getByTestId("application-center"); const row = list.locator("summary").filter({ hasText: "Compass Tester" });
+    await expect(row).toHaveCount(1); await expect(row).toContainText("3 colleges"); await expect(row).toContainText("UCAS 1 · Common App 1 · Other 1"); await expect(row).toContainText("15 Jan 2030"); await expect(row).toContainText("3 preparing");
+    const names = await list.locator("summary > span:first-child").allTextContents(); expect(new Set(names).size).toBe(names.length);
+    await expect(page.getByText("STAGE15 Uni B")).toBeHidden(); await row.click(); await expect(page.getByText("STAGE15 Uni B")).toBeVisible();
+  } finally { await c.from("applications").delete().in("id", made); await c.from("shortlist_entries").delete().in("id", entries); }
+});
