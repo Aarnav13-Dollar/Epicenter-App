@@ -312,3 +312,11 @@ test("B6: it refuses to write a student's work, before any AI is called", async 
   expect(await count()).toBe(before);
   const s = await clientFor(STUDENT, PW); expect((await s.from("roadmap_drafts").insert({ student_id: S13, request: "x", draft: {}, created_by: S13 })).error).not.toBeNull();
 });
+
+test("B7: what the student wants, and recommendations with reasons, on their own tab", async ({ page }) => {
+  await login(page, COUNSELLOR, "/counsellor/dashboard"); await page.goto(`/counsellor/students/${S13}/universities`);
+  const wants = page.getByRole("region", { name: "What Compass wants" }); await expect(wants.getByText("Big city")).toBeVisible(); await expect(wants.getByText("Single-subject")).toBeVisible();
+  const pill = wants.getByRole("listitem").first(); expect(await pill.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(237, 192, 1)"); await expect(pill.locator("svg")).toHaveCount(1);
+  await expect(page.getByRole("tab", { name: "Recommendations" })).toHaveAttribute("aria-selected", "true"); await expect(page.getByTestId("reco-basis")).toContainText("Based on:", { timeout: 20_000 });
+  await page.getByRole("tab", { name: "All universities" }).click(); await expect(page.getByTestId("reco-basis")).toHaveCount(0); await expect(page.getByTestId("university-list").locator(":scope > li")).toHaveCount(30);
+});

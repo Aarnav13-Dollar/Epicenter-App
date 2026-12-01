@@ -48,7 +48,10 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
 }) {
   const [draft, setDraft] = useState(""); const early = useEarlyText<HTMLInputElement>(setDraft);
   const [query, setQuery] = useState("");
-  const [mode, setMode] = useState<Mode | null>(initialRun ? "matches" : null);
+  const [chosen, setMode] = useState<Mode | null>(initialRun ? "matches" : null);
+  // Counsellors get the engine's list and the plain directory as separate views.
+  const staff = audience === "counsellor"; const [view, setView] = useState<"reco" | "all">("reco");
+  const mode = staff && view === "all" ? null : chosen;
   const [run, setRun] = useState(initialRun);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -73,8 +76,8 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
     // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once per list
   }, [key]);
   useEffect(() => {
-    if (restored) sessionStorage.setItem(key, JSON.stringify({ query, mode, country, acceptance, school, degree, system }));
-  }, [restored, key, query, mode, country, acceptance, school, degree, system]);
+    if (restored) sessionStorage.setItem(key, JSON.stringify({ query, mode: chosen, country, acceptance, school, degree, system }));
+  }, [restored, key, query, chosen, country, acceptance, school, degree, system]);
 
   // Ranked as soon as the page opens, and again if anything behind it changed.
   // No model call here: AI wording is only asked for when someone presses a chip.
@@ -103,6 +106,7 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
   }, [universities, run, mode, query, country, acceptance, school, degree, system]);
 
   const choose = async (m: Mode) => {
+    setView("reco");
     setPending(true);
     setError(null);
     const res = await findRecommendations(studentId);
@@ -150,6 +154,8 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
           {error ? <p role="alert" className="text-error-ink">{error}</p> : null}
         </div>
       </div>
+
+      {staff ? <div role="tablist" aria-label="University list" className="flex gap-2 border-b border-border-soft pb-3">{([["reco", "Recommendations"], ["all", "All universities"]] as const).map(([v, l]) => <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cn("relative rounded-pill px-3.5 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow", view === v ? "bg-glass-heavy font-bold text-ink shadow-glass after:absolute after:inset-x-3 after:bottom-0.5 after:h-[3px] after:rounded-pill after:bg-yellow" : "text-ink-secondary hover:bg-surface-muted hover:text-ink")}>{l}</button>)}</div> : null}
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_260px]">
         <div className="flex min-w-0 flex-col gap-4">
