@@ -12,6 +12,7 @@ export interface CompassInput {
   story?: { question: string; answer: string }[];
   major?: string | null; careerInterest?: string | null; subjects?: string[]; ibPredicted?: number | null;
   notes?: { visibility: string; text: string }[];
+  achievements?: { title: string; level: string }[];
   life?: UniversityLife | null; lifeScores?: Scores;
 }
 export const RIASEC_LABEL: Record<Riasec, string> = {
@@ -101,6 +102,7 @@ export function computeCompass(input: CompassInput): CompassFacts {
   if (input.careerInterest?.trim()) add("P-career", `Stated career interest: ${input.careerInterest.trim()}`);
   if (input.subjects?.length) add("P-subjects", `IB subjects: ${input.subjects.join(", ")}`);
   if (input.ibPredicted) add("P-ib", `IB prediction: ${input.ibPredicted}`);
+  (input.achievements ?? []).slice(0, 8).forEach((a, i) => add(`A-${i + 1}`, `Achievement (${a.level}): ${a.title}`));
   (input.notes ?? []).forEach((n, i) => add(`${n.visibility === "private" ? "X" : "N"}-${i + 1}`, `Counsellor note: ${n.text}`));
 
   for (const k of Object.keys(input.life ?? {}) as LifeKey[]) { const c = lifeClause(k, input.life!); if (c) add(`L-${k}`, `University and life answer: they ${c.replace(/\byour\b/g, "their").replace(/\byou\b/g, "them")}`); }

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BasisPart, CompassContent, Riasec, UniversityLife } from "@epicenter/ai";
 import { basedOn, basisText } from "../../../packages/ai/src/basis";
 import { fieldMentions } from "../../../packages/ai/src/field-mentions";
+import { loadAchievements, type Level } from "@/lib/achievements";
 import { loadUniversityLife } from "@/lib/assessments";
 
 // StudentContextBundle for the recommendation engine. Always read through the
@@ -24,6 +25,7 @@ export interface StudentContextBundle {
     test_scores: Record<string, string | number>;
     predicted_grades?: Record<string, number>;
   } | null;
+  achievements?: { title: string; level: Level; achieved_on: string | null; description: string | null }[];
   /** Their own answers about the university life they want. */
   life?: UniversityLife | null;
   priorities: { top_priority: string | null; location_pref: string | null; financial_aid_needed: boolean; culture_pref: string | null } | null;
@@ -51,7 +53,7 @@ export async function buildStudentContext(
   const compassQuery = audience === "counsellor"
     ? supabase.from("student_compass").select("version, content:counsellor_content")
     : supabase.from("compass_releases").select("version, content");
-  const [profile, priorities, shortlist, applications, notes, compass, life] = await Promise.all([
+  const [profile, priorities, shortlist, applications, notes, compass, life, achievements] = await Promise.all([
     supabase.from("student_profiles")
       .select("intended_major, career_interest, subjects, hobbies, extracurriculars, preferred_countries, test_scores, predicted_grades")
       .eq("user_id", studentId).maybeSingle(),
@@ -61,6 +63,7 @@ export async function buildStudentContext(
     notesQuery,
     compassQuery.eq("student_id", studentId).order("version", { ascending: false }).limit(1).maybeSingle(),
     loadUniversityLife(supabase, studentId),
+    loadAchievements(supabase, studentId),
   ]);
   for (const r of [profile, priorities, shortlist, applications, notes, compass]) if (r.error) throw new Error(r.error.message);
   return {
@@ -71,6 +74,7 @@ export async function buildStudentContext(
     applications: (applications.data ?? []) as StudentContextBundle["applications"],
     notes: filterNotesForAudience((notes.data ?? []) as StudentContextBundle["notes"], audience),
     life,
+    achievements: achievements.map(({ title, level, achieved_on, description }) => ({ title, level, achieved_on, description })),
     compass: toCompassSignals(compass.data as { version: number; content: CompassContent } | null),
   };
 }
@@ -81,14 +85,14 @@ export function toCompassSignals(row: { version: number; content: CompassContent
 }
 
 export function hashContext(bundle: StudentContextBundle): string {
-  return createHash("sha256").update(JSON.stringify({ v: 4, bundle })).digest("hex");
+  return createHash("sha256").update(JSON.stringify({ v: 5, bundle })).digest("hex");
 }
 
 /** What the extraction step sees. No name, email or id is included. */
 export function contextToText(b: StudentContextBundle): string {
   return JSON.stringify({
     profile: b.profile, priorities: b.priorities, shortlist: b.shortlist,
-    compass: b.compass?.summary ?? [],
+    compass: b.compass?.summary ?? [], universityLife: b.life ?? null, achievements: b.achievements ?? [],
     applicationStatuses: b.applications.map((a) => a.status),
     notes: b.notes.map((n) => n.final_text).filter(Boolean),
   });
@@ -112,7 +116,7 @@ export function basisFor(b: StudentContextBundle): BasisPart[] {
   return basedOn({
     student: b.audience === "student", themes: b.compass?.themes ?? [], hasCompass: Boolean(b.compass), life: b.life ?? null, major: b.profile?.intended_major ?? null,
     predicted: b.profile?.predicted_grades ?? {}, ibTotal: ibPredicted(b.profile?.test_scores), activities: (b.profile?.extracurriculars ?? []).flatMap((a) => (a.activity?.trim() ? [a.activity.trim()] : [])),
-    achievements: [], notes: shared, privateNotes: b.notes.filter((n) => n.final_text).length - shared, noteFields: noteFields(b),
+    achievements: (b.achievements ?? []).map((a) => a.title), notes: shared, privateNotes: b.notes.filter((n) => n.final_text).length - shared, noteFields: noteFields(b),
   });
 }
 export const describeBasis = (b: StudentContextBundle) => basisText(basisFor(b));

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { after } from "next/server";
 import {
   Card,
@@ -5,10 +6,13 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Skeleton,
 } from "@epicenter/ui";
 import { createClient } from "@/lib/supabase/server";
 import { runRiskDetection, getActiveRiskFlags } from "@/lib/risk-flags";
 import { getHandoffForMe } from "@/lib/handoff";
+import { PredictedGrades } from "@/components/shared/achievements-card";
+import { AchievementsSlot } from "@/components/shared/achievements-slot";
 import { EditProfileDialog } from "@/components/counsellor/edit-profile-dialog";
 import { RiskFlagsPanel } from "@/components/counsellor/risk-flags-panel";
 import { HandoffSnapshotCard } from "@/components/counsellor/handoff-snapshot-card";
@@ -25,6 +29,7 @@ type Profile = {
   preferred_countries: string[];
   extracurriculars: Extracurricular[];
   test_scores: Record<string, string | number>;
+  predicted_grades: Record<string, number>;
 };
 
 function completion(p: Profile): number {
@@ -61,7 +66,7 @@ export default async function StudentOverviewPage({
     supabase
     .from("student_profiles")
     .select(
-      "grade, age, intended_major, career_interest, subjects, hobbies, preferred_countries, extracurriculars, test_scores",
+      "grade, age, intended_major, career_interest, subjects, hobbies, preferred_countries, extracurriculars, test_scores, predicted_grades",
     )
     .eq("user_id", id)
     .maybeSingle(),
@@ -77,6 +82,7 @@ export default async function StudentOverviewPage({
     preferred_countries: (data?.preferred_countries as string[]) ?? [],
     extracurriculars: (data?.extracurriculars as Extracurricular[]) ?? [],
     test_scores: (data?.test_scores as Record<string, string | number>) ?? {},
+    predicted_grades: (data?.predicted_grades as Record<string, number>) ?? {},
   };
 
   const pct = completion(p);
@@ -124,7 +130,7 @@ export default async function StudentOverviewPage({
 
         <Card>
           <CardHeader>
-            <CardTitle>Extracurriculars &amp; achievements</CardTitle>
+            <CardTitle>Extracurriculars</CardTitle>
             <CardDescription>Activities, roles, and duration.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -169,8 +175,11 @@ export default async function StudentOverviewPage({
               )}
             </div>
             <Field label="Subjects" value={p.subjects.join(", ") || null} />
+            <PredictedGrades studentId={id} subjects={p.subjects} grades={p.predicted_grades} />
           </CardContent>
         </Card>
+
+        <Suspense fallback={<Skeleton className="h-48 rounded-lg" />}><AchievementsSlot studentId={id} own={false} /></Suspense>
 
         <Card>
           <CardHeader>

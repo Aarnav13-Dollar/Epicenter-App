@@ -13,6 +13,8 @@ export interface MeetingPrepContext {
   intendedMajor: string | null;
   openTasks: { title: string; status: string; due: string | null }[];
   recentNotes: string[];
+  achievements?: string[];
+  activities?: string[];
   upcomingDeadlines: { label: string; date: string }[];
   /** Student Compass lines and suggested conversation starters, if there are any. */
   compass?: { summary: string[]; starters: string[] } | null;
@@ -43,6 +45,8 @@ function fmt(ctx: MeetingPrepContext): string {
   return [
     `Student: ${ctx.studentName}`,
     `Intended major: ${ctx.intendedMajor ?? "undecided"}`,
+    ...(ctx.activities?.length ? [`Activities: ${ctx.activities.join("; ")}`] : []),
+    ...(ctx.achievements?.length ? [`Achievements: ${ctx.achievements.join("; ")}`] : []),
     "Open tasks:",
     tasks,
     "Recent notes:",

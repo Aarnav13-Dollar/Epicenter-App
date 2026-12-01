@@ -26,7 +26,7 @@ async function latestStory(db: SupabaseClient, studentId: string): Promise<{ que
 export async function compassFacts(db: SupabaseClient, studentId: string, audience: ContextAudience): Promise<CompassFacts> {
   const [ctx, results, story, life] = await Promise.all([buildStudentContext(db, studentId, audience), latestResults(db, studentId), latestStory(db, studentId), loadUniversityLife(db, studentId)]);
   const input: CompassInput = {
-    interests: results.interests, personality: results.personality, reasoning: results.reasoning, story, life, lifeScores: results.university_life,
+    interests: results.interests, personality: results.personality, reasoning: results.reasoning, story, achievements: ctx.achievements ?? [], life, lifeScores: results.university_life,
     major: ctx.profile?.intended_major, careerInterest: ctx.profile?.career_interest, subjects: ctx.profile?.subjects ?? [],
     ibPredicted: ibPredicted(ctx.profile?.test_scores),
     notes: ctx.notes.filter((n) => n.final_text).map((n) => ({ visibility: n.visibility, text: n.final_text! })),

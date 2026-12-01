@@ -29,7 +29,7 @@ export async function planPdfData(db: SupabaseClient, studentId: string): Promis
     name: (who.full_name as string | null) ?? "Student", grade: (p?.grade as number | null) ?? null, term: termOf(todayIST()), stage: plan.plan.stage.label, major: pr?.intended_major ?? null, career: pr?.career_interest ?? null,
     countries: pr?.preferred_countries ?? [], hobbies: pr?.hobbies ?? [], portrait: (release?.content.portrait ?? []).map(({ id, part, kind, text }) => ({ id, part, kind, text })),
     subjects: (pr?.subjects ?? []).map((name) => ({ name, predicted: predicted[name] ?? null })), ibTotal: ibPredicted(pr?.test_scores), scores: Object.entries(pr?.test_scores ?? {}).filter(([k]) => !/\bib\b/i.test(k)).map(([k, v]) => [k, String(v)]),
-    activities: (pr?.extracurriculars ?? []).filter((a) => a.activity?.trim()).map((a) => ({ activity: a.activity!, role: a.role ?? "", duration: (a as { duration?: string }).duration ?? "" })), achievements: [],
+    activities: (pr?.extracurriculars ?? []).filter((a) => a.activity?.trim()).map((a) => ({ activity: a.activity!, role: a.role ?? "", duration: (a as { duration?: string }).duration ?? "" })), achievements: (ctx.achievements ?? []).map((a) => ({ title: a.title, level: a.level, date: a.achieved_on, description: a.description })),
     plan: plan.plan.items.map((i) => ({ horizon: i.horizon, title: i.title, date: i.date, dateKind: i.dateKind, hours: i.hours, reasons: i.reasons })),
     universities: ctx.shortlist.filter((s) => s.status === "approved").map((s) => ({ name: s.university_name, course: s.course, country: null, category: s.category })),
   };

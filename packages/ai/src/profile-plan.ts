@@ -37,6 +37,8 @@ export function classifyActivity(a: { activity?: string; role?: string }): Verti
   const t = `${a.activity ?? ""} ${a.role ?? ""}`;
   return RULES.find(([, r]) => r.test(t))?.[0] ?? "extracurricular";
 }
+/** An award for a subject counts as academic; otherwise the same rules as an activity. */
+export const classifyAchievement = (title: string): Vertical => (/olympiad|essay|research|publication|paper|journal/i.test(title) ? "super_curricular" : /scholar|honou?r|prize in|academic|subject/i.test(title) ? "academic" : classifyActivity({ activity: title }));
 /** 1 for taking part, +1 for leading or a result, +1 for two years or more, +1 for research or an internship. */
 export function activityPoints(a: { activity?: string; role?: string; duration?: string }): number {
   let p = 1;
@@ -56,17 +58,19 @@ export function analyseGaps(p: PlanProfile): GapRow[] {
   const exp = expectedLevels(p);
   return (Object.keys(VERTICALS) as Vertical[]).map((v) => {
     const mine = p.activities.filter((a) => a.activity?.trim() && classifyActivity(a) === v);
+    // Recognition beyond school is worth more than taking part.
+    const won = (p.achievements ?? []).filter((a) => classifyAchievement(a.title) === v);
     const done = p.completed.filter((c) => c.vertical === v);
     let level: number; let reason: string;
     if (v === "academic") {
       const ib = p.ibPredicted; const t = p.targetIb;
       // A missing prediction is missing data, not a weakness.
       const base = ib === null ? Math.max(1, exp[v] - 1) : t ? (ib >= t.points ? 3 : ib >= t.points - 2 ? 2 : 1) : ib >= 40 ? 3 : ib >= 36 ? 2 : 1;
-      level = Math.min(3, base + (done.length ? 1 : 0));
+      level = Math.min(3, base + (done.length || won.some((a) => a.level !== "school") ? 1 : 0));
       reason = ib === null ? "No IB prediction on record yet, so this is provisional." : t ? `Predicted ${ib} against ${t.points} asked by ${t.university}.` : `Predicted ${ib}. No verified requirement on the list to compare with.`;
     } else {
-      level = toLevel(mine.reduce((n, a) => n + activityPoints(a), 0) + done.length * 2);
-      const names = [...mine.map((a) => a.activity!), ...done.map((d) => d.title)];
+      level = toLevel(mine.reduce((n, a) => n + activityPoints(a), 0) + done.length * 2 + won.reduce((n, a) => n + (a.level === "school" ? 1 : 2), 0));
+      const names = [...mine.map((a) => a.activity!), ...won.map((a) => a.title), ...done.map((d) => d.title)];
       reason = names.length ? `${names.slice(0, 2).join(" and ")}${names.length > 2 ? ` and ${names.length - 2} more` : ""}.` : "Nothing on record yet.";
       if (v === "super_curricular" && level < exp[v]) reason += p.selectiveTargets.length ? ` Your list includes ${p.selectiveTargets[0]}, and selective courses weigh this heavily.` : " UK universities weigh this heavily in a personal statement.";
       if (v === "community_impact" && level < exp[v] && exp[v] >= 2) reason += " US applications look for sustained impact.";

@@ -25,6 +25,11 @@ describe("based on", () => {
   it("a counsellor reads they, and the private notes are declared", () => { const t = basisText(basedOn({ ...b, student: false })); expect(t).toContain("2 counsellor-only notes"); expect(t).not.toMatch(/\byou/); });
   it("empty in, empty out", () => expect(basisText(basedOn({ ...b, themes: [], hasCompass: false, life: null, major: null, predicted: {}, activities: [], notes: 0, privateNotes: 0, noteFields: [] }))).toBe(""));
 });
+describe("achievements in the gap analysis", () => {
+  const P: PlanProfile = { grade: 11, major: "Economics", subjects: [], countries: ["United Kingdom"], budgetSensitive: false, ibPredicted: null, activities: [], targetIb: null, selectiveTargets: [], bridgeFields: [], hasCompass: false, completed: [], applications: [] };
+  const level = (achievements: PlanProfile["achievements"]) => analyseGaps({ ...P, achievements }).find((g) => g.vertical === "super_curricular")!;
+  it("count, and national counts more than school", () => { expect(level([]).level).toBe(0); expect(level([{ title: "Essay prize", level: "school" }]).level).toBe(1); const n = level([{ title: "Essay prize", level: "national" }]); expect(n.level).toBe(2); expect(n.reason).toContain("Essay prize"); });
+});
 describe("field mentions in notes", () => {
   it("finds subjects, most mentioned first", () => expect(fieldMentions(["Loves economics and reads psychology", "Economics again"]).map((f) => f.id)).toEqual(["economics", "psychology"]));
   it.each(["Does not want medicine", "She is less interested in psychology now", "Personal statement done, plan for the city trip", "Education was discussed with the family", "Agreed the rules"])("%s → nothing", (t) => expect(fieldMentions([t])).toEqual([]));

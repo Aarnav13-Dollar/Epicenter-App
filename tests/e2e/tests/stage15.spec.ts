@@ -174,3 +174,21 @@ test("A6: a student records a meeting with consent, edits the draft, and shares 
     expect((await post({ studentId: S13, consent: "false" })).status()).toBe(400); // no consent, no processing
   } finally { await c.from("notes").delete().eq("student_id", S13).like("final_text", "STAGE15 voice%"); }
 });
+
+test("A7: achievements and predicted grades are added, and reach the plan", async ({ page }) => {
+  test.setTimeout(90_000);
+  const c = await clientFor(COUNSELLOR, PW); const title = "National Sociology Essay Prize";
+  await c.from("achievements").delete().eq("student_id", S13);
+  try {
+    await asStudent(page); await page.goto("/student/profile");
+    await page.getByRole("button", { name: "Add an achievement" }).click();
+    const d = page.getByRole("dialog"); await d.getByLabel("Title").fill(title); await d.getByLabel("Level").selectOption("national"); await d.getByLabel("Date").fill("2026-05-02"); await d.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText(title)).toBeVisible(); await expect(d).toHaveCount(0);
+    await page.getByRole("button", { name: "Edit predicted grades" }).click();
+    await d.getByLabel("Economics HL").fill("6"); await d.getByRole("button", { name: "Save" }).click(); await expect(d).toHaveCount(0);
+    await page.goto("/student/builder");
+    await expect(page.getByTestId("based-on")).toContainText("IB Economics HL predicted 6"); await expect(page.getByTestId("based-on")).toContainText(`1 achievement (including ${title})`);
+    const other = await clientFor("rls-student2@epicenter-test.dev", PW); const parent = await clientFor("s13-parent-other@epicenter-test.dev", PW);
+    for (const x of [other, parent]) { expect((await x.from("achievements").select("id").eq("student_id", S13)).data).toEqual([]); expect((await x.from("achievements").insert({ student_id: S13, title: "Planted", level: "school" })).error).not.toBeNull(); }
+  } finally { await c.from("achievements").delete().eq("student_id", S13); }
+});

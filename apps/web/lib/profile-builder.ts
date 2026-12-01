@@ -38,7 +38,7 @@ export async function planInputs(db: SupabaseClient, studentId: string) {
     selectiveTargets: targets.filter((u) => u.qsRank !== null && u.qsRank <= 20).sort((a, b) => Number(approved.has(b.name)) - Number(approved.has(a.name))).map((u) => u.name),
     applications: ((apps ?? []) as unknown as { status: string; shortlist_entries: { university_name: string; country: string | null } | null }[]).map((a) => ({ status: a.status, uk: /kingdom/i.test(a.shortlist_entries?.country ?? ""), university: a.shortlist_entries?.university_name ?? "university" })).sort((a, b) => a.university.localeCompare(b.university)),
     bridgeFields: ctx.compass?.fields ?? [], hasCompass: Boolean(ctx.compass),
-    themes: ctx.compass?.themes ?? [], life: ctx.life ?? null, predicted: ctx.profile?.predicted_grades ?? {}, noteFields: noteFields(ctx),
+    themes: ctx.compass?.themes ?? [], life: ctx.life ?? null, predicted: ctx.profile?.predicted_grades ?? {}, noteFields: noteFields(ctx), achievements: (ctx.achievements ?? []).map((a) => ({ title: a.title, level: a.level })),
     completed: accepted.filter((t) => t.status === "complete").map((t) => ({ title: t.title, vertical: (opps.find((o) => `opp:${o.id}` === t.plan_key)?.vertical ?? (t.plan_key === "act:cas-project" ? "community_impact" : "super_curricular")) as Vertical })),
   };
   const by = (a: string) => (ov ?? []).filter((o) => o.action === a).map((o) => o.item_key as string);

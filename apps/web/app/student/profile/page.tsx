@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import {
   AiBadge,
@@ -6,9 +7,12 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Skeleton,
 } from "@epicenter/ui";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { PredictedGrades } from "@/components/shared/achievements-card";
+import { AchievementsSlot } from "@/components/shared/achievements-slot";
 import { EditProfileDialog } from "@/components/counsellor/edit-profile-dialog";
 import { EditExtracurricularsDialog } from "@/components/student/edit-extracurriculars-dialog";
 import { EditSubjectsDialog } from "@/components/student/edit-subjects-dialog";
@@ -26,6 +30,7 @@ type Profile = {
   preferred_countries: string[] | null;
   extracurriculars: Extracurricular[] | null;
   test_scores: Record<string, string | number> | null;
+  predicted_grades: Record<string, number> | null;
   hobbies_ai_extracted: boolean | null;
   intended_major_ai_extracted: boolean | null;
   extracurriculars_ai_extracted: boolean | null;
@@ -40,7 +45,7 @@ export default async function StudentProfilePage() {
     supabase
       .from("student_profiles")
       .select(
-        "grade, age, intended_major, career_interest, subjects, hobbies, preferred_countries, extracurriculars, test_scores, hobbies_ai_extracted, intended_major_ai_extracted, extracurriculars_ai_extracted",
+        "grade, age, intended_major, career_interest, subjects, hobbies, preferred_countries, extracurriculars, test_scores, predicted_grades, hobbies_ai_extracted, intended_major_ai_extracted, extracurriculars_ai_extracted",
       )
       .eq("user_id", user!.id)
       .maybeSingle(),
@@ -135,7 +140,7 @@ export default async function StudentProfilePage() {
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <CardTitle>Extracurriculars &amp; achievements</CardTitle>
+                <CardTitle>Extracurriculars</CardTitle>
                 {p?.extracurriculars_ai_extracted ? (
                   <AiBadge label="AI-extracted" />
                 ) : null}
@@ -181,6 +186,7 @@ export default async function StudentProfilePage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <Field label="Subjects" value={(p?.subjects ?? []).join(", ") || null} />
+            <PredictedGrades studentId={user!.id} subjects={p?.subjects ?? []} grades={p?.predicted_grades ?? {}} />
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">
@@ -205,6 +211,8 @@ export default async function StudentProfilePage() {
             </div>
           </CardContent>
         </Card>
+
+        <Suspense fallback={<Skeleton className="h-48 rounded-lg" />}><AchievementsSlot studentId={user!.id} own /></Suspense>
 
         <Card>
           <CardHeader>
