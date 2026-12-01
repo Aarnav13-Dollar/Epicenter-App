@@ -13,6 +13,8 @@ import { runRiskDetection, getActiveRiskFlags } from "@/lib/risk-flags";
 import { getHandoffForMe } from "@/lib/handoff";
 import { PredictedGrades } from "@/components/shared/achievements-card";
 import { AchievementsSlot } from "@/components/shared/achievements-slot";
+import { ProfileGapsCard } from "@/components/counsellor/profile-gaps-card";
+import { profileGaps } from "@/lib/profile-gaps";
 import { EditProfileDialog } from "@/components/counsellor/edit-profile-dialog";
 import { RiskFlagsPanel } from "@/components/counsellor/risk-flags-panel";
 import { HandoffSnapshotCard } from "@/components/counsellor/handoff-snapshot-card";
@@ -32,26 +34,15 @@ type Profile = {
   predicted_grades: Record<string, number>;
 };
 
-function completion(p: Profile): number {
-  const checks = [
-    Boolean(p.intended_major),
-    Boolean(p.career_interest),
-    p.preferred_countries.length > 0,
-    Object.keys(p.test_scores).length > 0,
-    p.extracurriculars.length > 0,
-    p.subjects.length > 0,
-    p.hobbies.length > 0,
-    Boolean(p.age),
-  ];
-  return Math.round((checks.filter(Boolean).length / checks.length) * 100);
-}
-
 export default async function StudentOverviewPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ edit?: string }>;
 }) {
   const { id } = await params;
+  const { edit } = await searchParams;
   const supabase = await createClient();
 
   // Passive risk detection runs after the response (never blocks the page);
@@ -60,7 +51,7 @@ export default async function StudentOverviewPage({
   // the response is already sent, and createClient() needs cookies(), which
   // Next.js doesn't allow reading from inside an after() callback.
   after(() => runRiskDetection(supabase, id));
-  const [riskFlags, handoff, { data }] = await Promise.all([
+  const [riskFlags, handoff, { data }, { count: achieved }, { data: attempts }, { data: release }, { data: priorities }] = await Promise.all([
     getActiveRiskFlags(id),
     getHandoffForMe(id),
     supabase
@@ -70,6 +61,10 @@ export default async function StudentOverviewPage({
     )
     .eq("user_id", id)
     .maybeSingle(),
+    supabase.from("achievements").select("id", { count: "exact", head: true }).eq("student_id", id),
+    supabase.from("assessment_attempts").select("assessment_id").eq("student_id", id).eq("status", "complete"),
+    supabase.from("compass_releases").select("id").eq("student_id", id).limit(1).maybeSingle(),
+    supabase.from("student_priorities").select("student_id").eq("student_id", id).maybeSingle(),
   ]);
 
   const p: Profile = {
@@ -85,32 +80,18 @@ export default async function StudentOverviewPage({
     predicted_grades: (data?.predicted_grades as Record<string, number>) ?? {},
   };
 
-  const pct = completion(p);
+  const { gaps, percent } = profileGaps({
+    grade: p.grade, major: p.intended_major, career: p.career_interest, countries: p.preferred_countries, subjects: p.subjects, predicted: p.predicted_grades, scores: p.test_scores,
+    activities: p.extracurriculars.length, hobbies: p.hobbies.length, achievements: achieved ?? 0, compassReleased: Boolean(release), priorities: Boolean(priorities),
+    testsDone: [...new Set((attempts ?? []).map((a) => (a.assessment_id as string).replace(/-v\d+$/, "")))],
+  }, `/counsellor/students/${id}`);
 
   return (
     <div className="flex flex-col gap-4">
       <HandoffSnapshotCard snapshot={handoff} />
       <RiskFlagsPanel flags={riskFlags} studentId={id} />
 
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-sm text-ink-secondary">Profile completion</p>
-            <p className="mt-1 text-3xl font-bold tracking-tight text-ink">
-              {pct}%
-            </p>
-          </div>
-          <EditProfileDialog
-            studentId={id}
-            intendedMajor={p.intended_major ?? ""}
-            careerInterest={p.career_interest ?? ""}
-            preferredCountries={p.preferred_countries.join(", ")}
-          />
-        </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-pill bg-surface-muted">
-          <div className="h-full rounded-pill bg-yellow" style={{ width: `${pct}%` }} />
-        </div>
-      </Card>
+      <ProfileGapsCard gaps={gaps} percent={percent} action={<EditProfileDialog key={edit} startOpen={edit === "profile"} studentId={id} intendedMajor={p.intended_major ?? ""} careerInterest={p.career_interest ?? ""} preferredCountries={p.preferred_countries.join(", ")} />} />
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>

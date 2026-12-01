@@ -240,3 +240,17 @@ test("B2: each student appears once in Overdue, and opens to their items", async
     await card.getByRole("link", { name: new RegExp(`${mark} one`) }).click(); await expect(page).toHaveURL(new RegExp(`/students/${S13}/roadmap`));
   } finally { await c.from("tasks").delete().eq("student_id", S13).like("title", `${mark}%`); }
 });
+
+test("B3: missing parts of a profile are named, counted and linked to where they're fixed", async ({ page }) => {
+  const c = await clientFor(COUNSELLOR, PW); const { data: before } = await c.from("student_profiles").select("intended_major, career_interest").eq("user_id", S13).single();
+  await c.from("student_profiles").update({ career_interest: null }).eq("user_id", S13); await c.from("achievements").delete().eq("student_id", S13);
+  try {
+    await login(page, COUNSELLOR, "/counsellor/dashboard"); await page.goto(`/counsellor/students/${S13}`);
+    const panel = page.getByRole("region", { name: "Missing from profile" });
+    await expect(panel.getByRole("link", { name: /No achievements/ })).toHaveAttribute("href", /#achievements$/);
+    await expect(panel.getByText(/No University & life answers/)).toHaveCount(0); await expect(page.getByText(/^\d+%$/)).toBeVisible();
+    await panel.getByRole("link", { name: /No career interest/ }).click();
+    const d = page.getByRole("dialog"); await expect(d).toBeVisible(); await d.getByLabel(/career/i).fill("Social research"); await d.getByRole("button", { name: /save/i }).click();
+    await expect(d).toHaveCount(0, { timeout: 15_000 }); await expect(panel.getByRole("link", { name: /No career interest/ })).toHaveCount(0);
+  } finally { await c.from("student_profiles").update(before!).eq("user_id", S13); }
+});

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
 import {
   Button,
@@ -28,13 +29,18 @@ export function EditProfileDialog({
   intendedMajor,
   careerInterest,
   preferredCountries,
+  startOpen = false,
 }: {
   studentId: string;
   intendedMajor: string;
   careerInterest: string;
   preferredCountries: string;
+  /** Opened from a link such as a profile gap. Closing clears it, so the link works again. */
+  startOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(startOpen);
+  const router = useRouter(); const path = usePathname();
+  const setOpen = (o: boolean) => { setOpenState(o); if (!o && startOpen) router.replace(path, { scroll: false }); };
   const [state, formAction, pending] = useSafeActionState(
     updateStudentProfile,
     initial,
@@ -44,6 +50,7 @@ export function EditProfileDialog({
   // time); parent re-renders with the persisted values.
   useEffect(() => {
     if (state.savedAt) setOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new save closes it
   }, [state.savedAt]);
 
   return (
