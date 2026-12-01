@@ -1,0 +1,373 @@
+{
+ "label": "after",
+ "at": "2026-12-01T00:51:02.765Z",
+ "runs": 3,
+ "roles": {
+  "student": {
+   "loginMs": 1610,
+   "routes": {
+    "/student/home": {
+     "ttfb": 203,
+     "lcp": 540,
+     "cls": 0,
+     "inp": null,
+     "q": 9,
+     "depth": 2,
+     "sk": null,
+     "tr": null
+    },
+    "/student/roadmap": {
+     "ttfb": 222.7,
+     "lcp": 444,
+     "cls": 0,
+     "inp": 16,
+     "q": 4,
+     "depth": 2,
+     "sk": 14,
+     "tr": 313.7
+    },
+    "/student/assessments": {
+     "ttfb": 205.4,
+     "lcp": 540,
+     "cls": 0,
+     "inp": 16,
+     "q": 4,
+     "depth": 2,
+     "sk": 12.3,
+     "tr": 427.7
+    },
+    "/student/assessments/interests": {
+     "ttfb": 199.5,
+     "lcp": 524,
+     "cls": 0,
+     "inp": null,
+     "q": 3,
+     "depth": 2,
+     "sk": null,
+     "tr": null
+    },
+    "/student/builder": {
+     "ttfb": 207.6,
+     "lcp": 844,
+     "cls": 0,
+     "inp": 16,
+     "q": 17,
+     "depth": 2,
+     "sk": 10.4,
+     "tr": 735.1
+    },
+    "/student/notes": {
+     "ttfb": 210.4,
+     "lcp": 528,
+     "cls": 0,
+     "inp": 16,
+     "q": 3,
+     "depth": 2,
+     "sk": 10.5,
+     "tr": 309.3
+    },
+    "/student/universities": {
+     "ttfb": 203.6,
+     "lcp": 540,
+     "cls": 0,
+     "inp": 16,
+     "q": 5,
+     "depth": 2,
+     "sk": 10.5,
+     "tr": 420.6
+    },
+    "/student/shortlist": {
+     "ttfb": 218,
+     "lcp": 544,
+     "cls": 0,
+     "inp": 16,
+     "q": 5,
+     "depth": 2,
+     "sk": 12.7,
+     "tr": 320.3
+    },
+    "/student/alumni": {
+     "ttfb": 221.1,
+     "lcp": 472,
+     "cls": 0,
+     "inp": 16,
+     "q": 4,
+     "depth": 2,
+     "sk": 12.3,
+     "tr": 311.4
+    },
+    "/student/application": {
+     "ttfb": 213.4,
+     "lcp": 432,
+     "cls": 0,
+     "inp": 16,
+     "q": 3,
+     "depth": 2,
+     "sk": 13.3,
+     "tr": 313
+    },
+    "/student/calendar": {
+     "ttfb": 200.5,
+     "lcp": 524,
+     "cls": 0,
+     "inp": 16,
+     "q": 3,
+     "depth": 2,
+     "sk": 11.7,
+     "tr": 693.3
+    },
+    "/student/family": {
+     "ttfb": 199.7,
+     "lcp": 524,
+     "cls": 0,
+     "inp": 16,
+     "q": 5,
+     "depth": 2,
+     "sk": 13.9,
+     "tr": 472
+    },
+    "/student/profile": {
+     "ttfb": 197.8,
+     "lcp": 524,
+     "cls": 0,
+     "inp": 16,
+     "q": 4,
+     "depth": 2,
+     "sk": 12.4,
+     "tr": 396
+    }
+   }
+  },
+  "counsellor": {
+   "loginMs": 1293,
+   "routes": {
+    "/counsellor/dashboard": {
+     "ttfb": 205.9,
+     "lcp": 528,
+     "cls": 0,
+     "inp": null,
+     "q": 18,
+     "depth": 2,
+     "sk": null,
+     "tr": null
+    },
+    "/counsellor/students": {
+     "ttfb": 202.7,
+     "lcp": 424,
+     "cls": 0,
+     "inp": 16,
+     "q": 15,
+     "depth": 3,
+     "sk": 13.4,
+     "tr": 321.5
+    },
+    "/counsellor/applications": {
+     "ttfb": 207.1,
+     "lcp": 428,
+     "cls": 0,
+     "inp": 16,
+     "q": 3,
+     "depth": 2,
+     "sk": 12.4,
+     "tr": 312.2
+    },
+    "/counsellor/notes": {
+     "ttfb": 199.3,
+     "lcp": 428,
+     "cls": 0,
+     "inp": 16,
+     "q": 2,
+     "depth": 2,
+     "sk": 12.9,
+     "tr": 21
+    },
+    "/counsellor/reports": {
+     "ttfb": 206.6,
+     "lcp": 416,
+     "cls": 0,
+     "inp": 16,
+     "q": 2,
+     "depth": 2,
+     "sk": 12.1,
+     "tr": 20.8
+    },
+    "/counsellor/opportunities": {
+     "ttfb": 207,
+     "lcp": 544,
+     "cls": 0,
+     "inp": 16,
+     "q": 5,
+     "depth": 2,
+     "sk": 11.3,
+     "tr": 411.8
+    },
+    "/counsellor/alumni": {
+     "ttfb": 215.8,
+     "lcp": 536,
+     "cls": 0,
+     "inp": 16,
+     "q": 4,
+     "depth": 2,
+     "sk": 13.5,
+     "tr": 313.3
+    },
+    "/counsellor/forms": {
+     "ttfb": 210.3,
+     "lcp": 228,
+     "cls": 0,
+     "inp": 16,
+     "q": 5,
+     "depth": 2,
+     "sk": 10,
+     "tr": 301.7
+    },
+    "/counsellor/calendar": {
+     "ttfb": 202.6,
+     "lcp": 524,
+     "cls": 0,
+     "inp": 16,
+     "q": 5,
+     "depth": 2,
+     "sk": 11.2,
+     "tr": 710.9
+    },
+    "/counsellor/students/:id": {
+     "ttfb": 216.4,
+     "lcp": 540,
+     "cls": 0,
+     "inp": 16,
+     "q": 11,
+     "depth": 3,
+     "sk": 12.1,
+     "tr": 397.6
+    },
+    "/counsellor/students/:id/notes": {
+     "ttfb": 206.5,
+     "lcp": 432,
+     "cls": 0,
+     "inp": 16,
+     "q": 5,
+     "depth": 2,
+     "sk": 12.9,
+     "tr": 388.5
+    },
+    "/counsellor/students/:id/compass": {
+     "ttfb": 211,
+     "lcp": 532,
+     "cls": 0,
+     "inp": 16,
+     "q": 7,
+     "depth": 2,
+     "sk": 11,
+     "tr": 310.6
+    },
+    "/counsellor/students/:id/plan": {
+     "ttfb": 254,
+     "lcp": 576,
+     "cls": 0,
+     "inp": 16,
+     "q": 20,
+     "depth": 2,
+     "sk": 11.8,
+     "tr": 420.6
+    },
+    "/counsellor/students/:id/roadmap": {
+     "ttfb": 207.8,
+     "lcp": 528,
+     "cls": 0,
+     "inp": 16,
+     "q": 11,
+     "depth": 4,
+     "sk": 13.1,
+     "tr": 312.7
+    },
+    "/counsellor/students/:id/universities": {
+     "ttfb": 211.2,
+     "lcp": 544,
+     "cls": 0,
+     "inp": 16,
+     "q": 7,
+     "depth": 2,
+     "sk": 12.7,
+     "tr": 313.5
+    },
+    "/counsellor/students/:id/shortlist": {
+     "ttfb": 208.6,
+     "lcp": 524,
+     "cls": 0,
+     "inp": 16,
+     "q": 7,
+     "depth": 2,
+     "sk": 14.1,
+     "tr": 305.9
+    },
+    "/counsellor/students/:id/applications": {
+     "ttfb": 217.3,
+     "lcp": 536,
+     "cls": 0,
+     "inp": 16,
+     "q": 5,
+     "depth": 2,
+     "sk": 12.6,
+     "tr": 312.5
+    },
+    "/counsellor/students/:id/documents": {
+     "ttfb": 204.2,
+     "lcp": 436,
+     "cls": 0,
+     "inp": 16,
+     "q": 5,
+     "depth": 2,
+     "sk": 10.5,
+     "tr": 310.3
+    },
+    "/counsellor/students/:id/family": {
+     "ttfb": 211.5,
+     "lcp": 536,
+     "cls": 0,
+     "inp": 16,
+     "q": 10,
+     "depth": 2,
+     "sk": 13.1,
+     "tr": 413.7
+    }
+   }
+  },
+  "parent": {
+   "loginMs": 1851,
+   "routes": {
+    "/parent": {
+     "ttfb": 214.8,
+     "lcp": 840,
+     "cls": 0,
+     "inp": null,
+     "q": 5,
+     "depth": 3,
+     "sk": null,
+     "tr": null
+    }
+   }
+  },
+  "admin": {
+   "loginMs": 1694,
+   "routes": {
+    "/admin/opportunities": {
+     "ttfb": 215.1,
+     "lcp": 548,
+     "cls": 0,
+     "inp": null,
+     "q": 4,
+     "depth": 1,
+     "sk": null,
+     "tr": null
+    }
+   }
+  }
+ },
+ "errors": {
+  "student": [],
+  "counsellor": [],
+  "parent": [],
+  "admin": []
+ }
+}
