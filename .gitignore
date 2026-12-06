@@ -45,3 +45,10 @@ pnpm-debug.log*
 # Playwright MCP scratch artifacts
 .playwright-mcp/
 .env*
+
+# Launch film (dev-only): renders and frames are regenerable; references and READMEs are kept
+.next-film*/
+film-out/frames/
+film-out/*.mp4
+film-out/*.mov
+film-out/reference/*.png
