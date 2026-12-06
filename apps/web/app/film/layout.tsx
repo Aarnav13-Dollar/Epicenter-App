@@ -11,8 +11,9 @@ export default function FilmLayout({ children }: { children: React.ReactNode }) 
   if (process.env.NEXT_PUBLIC_FILM_MODE !== "1") notFound();
   // Scenes are driven only by window.__seek / the preview clock: CSS transitions and keyframe
   // animations inside the canvas would run on wall time and make frames non-deterministic.
+  // The dev server's error/issue badge (nextjs-portal) must never land in a rendered frame.
   return (<>
-    <style>{"[data-film-canvas] *,[data-film-canvas] *::before,[data-film-canvas] *::after{transition:none!important;animation:none!important}html[data-film=alpha],html[data-film=alpha] body{background:transparent!important}"}</style>
+    <style>{"[data-film-canvas] *,[data-film-canvas] *::before,[data-film-canvas] *::after{transition:none!important;animation:none!important}html[data-film=alpha],html[data-film=alpha] body{background:transparent!important}nextjs-portal{display:none!important}"}</style>
     {children}
   </>);
 }

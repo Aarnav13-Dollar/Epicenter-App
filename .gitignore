@@ -52,3 +52,6 @@ film-out/frames/
 film-out/*.mp4
 film-out/*.mov
 film-out/reference/*.png
+film-out/stills/
+film-out/preview/
+film-out/review/

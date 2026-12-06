@@ -35,7 +35,7 @@ export function VoiceNotesScene() {
 }
 
 /** One frame of the scene. A component (not an inline render prop) so its hooks can read t. */
-function Frame({ t }: { t: number }) {
+export function Frame({ t }: { t: number }) {
   const [recRef, recAt] = useAnchor<HTMLSpanElement>({ t, at: T.tap1 });
   const [stopRef, stopAt] = useAnchor<HTMLSpanElement>({ t, at: T.tap2 });
   const [shareRef, shareAt] = useAnchor<HTMLSpanElement>({ t, at: T.tap3 });

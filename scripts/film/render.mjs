@@ -89,7 +89,7 @@ for (const scene of scenes) {
   const t0 = Date.now();
   process.stdout.write(`\n${scene.id} `);
   const { ctx, page, duration } = await open(scene, false);
-  for (const ms of [scene.hero, ...AT]) { await seek(page, ms); await page.screenshot({ path: join(OUT, "stills", ms === scene.hero && !AT.includes(ms) ? `${scene.id}.png` : `${scene.id}@${ms}.png`) }); }
+  for (const [ms, name] of [[scene.hero, `${scene.id}.png`], ...AT.map((m) => [m, `${scene.id}@${m}.png`])]) { await seek(page, ms); await page.screenshot({ path: join(OUT, "stills", name) }); }
   if (STILLS_ONLY) { await ctx.close(); results.push(`${scene.id}: stills`); process.stdout.write("stills ✓"); continue; }
 
   const frames = Math.round((duration / 1000) * FPS);

@@ -108,6 +108,20 @@ Signature patterns (each in `references/patterns.md` with code):
 - **Collapse/settle**: when a composer becomes the saved thing, fade its extra parts first
   (180ms), then collapse heights with `EASE.out` so no gap opens.
 
+## Between scenes: the hand-off (never a hard cut, never a crossfade)
+
+Features hand to each other on one motion, so the film reads as one product, not a reel of
+clips: during its final hold the outgoing scene lifts 70px, scales to 0.97, softens to a 6px blur
+and clears to white (350ms, `EASE.inOut`, done 150ms before its last frame); the next scene's own
+entrance starts 250ms before that last frame, while its first elements are still faint. Upward in,
+upward out. `Sequence` in `components/film/sequence.tsx` does this; `/film/00-film` is the whole
+film as one continuous take, and each scene is still its own clip for the edit.
+
+- Don't crossfade two dense UIs: half a second of double exposure looks cheap.
+- Don't put wipes, bursts or the logo between product scenes. The `t-ripple` and `t-highlight`
+  clips are for the editor's brand moments (open, close, section breaks), not every cut.
+- A scene must export `Frame` and `DURATION` so the sequence can mount it.
+
 ## Pipeline
 
 ```
@@ -143,7 +157,7 @@ Then register it in `registry.ts` (`hero` = the ms of its best still, inside the
 ```
 pnpm film:render <id> --stills --at=1200,2400   # hero still + extra frames only (fast, for checking)
 pnpm film:render <id>                            # full: frames at 60fps, then encode
-pnpm film:render                                 # every clip in the registry
+pnpm film:render                                 # every clip in the registry, incl. 00-film
 ```
 
 Outputs: `film-out/<id>.mp4` (H.264, CRF 16, 60fps, yuv420p, white), `film-out/<id>_alpha.mov`
@@ -151,6 +165,30 @@ Outputs: `film-out/<id>.mp4` (H.264, CRF 16, 60fps, yuv420p, white), `film-out/<
 real ffmpeg (`brew install ffmpeg`); without one it keeps the PNG frames in `film-out/frames/` and
 writes a review-only `film-out/preview/<id>.webm` with Playwright's bundled ffmpeg. Never install
 system packages silently. Use `--port=` to keep parallel previews apart.
+
+## Lessons from the first film (read before building a scene)
+
+- **Mount real components when they're presentational** and take props: `OpportunityCard`,
+  `TrackControl`, `AlumniCard`, `Avatar`, `FitRing`, `Monogram`, `StatusPill`, `AiBadge`,
+  `AttentionListCard`, `OverdueCard`, `CompassScores`, `Card`, `Button`. Rebuild markup (class for
+  class) only for components that need live state, a server action, a timer or `usePathname`
+  (recorder, toast, sidebar, dialogs) and say so in the scene's header comment.
+- **Taps:** wrap the tapped element in a ref from `useAnchor({ t, at })` and draw `Rings` in the
+  surface layer. Rings inside a wrapper that fades on the tap vanish with it; un-frozen anchors
+  drift if the layout collapses after the tap.
+- **Modals:** the app dims the page with 40% black. The film is white-only, so use a paper veil
+  (`rgba(253,253,253,.8)`) behind a centred dialog.
+- **Bottom toasts** sit in the Reels unsafe band: lift them above y=1536 and log it.
+- **If the app has a layout bug at phone width** (e.g. a pill overlapping a title), frame a wider
+  column rather than reproduce it, and report the bug.
+- **Phone full-page screenshots may start scrolled.** Crop references with
+  `sips --cropToHeightWidth H W --cropOffset Y X` to read text before copying it.
+- **If the demo student has no data for a state**, build it from their real records (and their
+  name), and mark any illustrative text in `data.ts`. Never borrow a test student's content.
+- **No empty frames:** when one view replaces another, overlap the fade-out and the fade-in by
+  ~100ms and keep the camera still while they swap.
+- Next's dev error badge is hidden in film pages; still, check the console is clean.
+- `--stills --at=` writes `<id>@<ms>.png`; the hero is always `<id>.png`.
 
 ## Guardrails
 

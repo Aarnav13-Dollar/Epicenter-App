@@ -26,7 +26,7 @@ export function EndCardScene() {
   return <FilmScene duration={DURATION}>{(t) => <Frame t={t} />}</FilmScene>;
 }
 
-function Frame({ t }: { t: number }) {
+export function Frame({ t }: { t: number }) {
   // 1. Converge: the mark arrives from 1100px to BIG, rays growing 0.2→1 and turning 14°→0 into place.
   const pc = prog(t, T.converge, 900, EASE.out);
   // 2. Slide: the mark moves from the centre into its lockup slot and settles to the lockup size.
