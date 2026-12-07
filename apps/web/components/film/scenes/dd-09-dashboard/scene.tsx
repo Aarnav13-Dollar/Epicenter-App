@@ -15,7 +15,7 @@ import { AiBadge, Card } from "@epicenter/ui";
 import { AttentionListCard } from "@/components/counsellor/attention-list-card";
 import { OverdueCard } from "@/components/counsellor/overdue-card";
 import { FilmScene } from "@/components/film/timeline";
-import { EASE, curve, lerp, prog, rise } from "@/components/film/motion";
+import { EASE, bezier, curve, lerp, prog, rise } from "@/components/film/motion";
 import { DepthDrift, DesktopSurface, DESKTOP, H, TAGS, ToolTag, W } from "@/components/film/dd/shared";
 import { COUNSELLOR } from "@/components/film/dd/cast";
 import { vo } from "@/components/film/dd/vo";
@@ -26,26 +26,34 @@ const V = vo("dd-09-dashboard");
 export const DURATION = V.duration;
 const F2 = 67; // two frames: every beat lands on its word's start + 2 frames
 const w = (x: string, n = 1) => V.word(x, n) + F2;
-// Beats (ms), from the real take (vo-timings.json): every@380 counselor@560 home@1610 caseload@2630
-// today's@3360 review@4990 place@6260. Title on "every"; tags fly on "home"; the dashboard has
-// landed by "caseload"; the cursor reaches Today's first meeting on "today's"; the review count
-// lights on "review" and holds 2.1 s; then a slow pull back wide, in silence.
+// Beats (ms), from the real take (vo-timings.json, take at 100 ms): every@180 counselor@360 home@1410
+// caseload@2430 today's@3160 review@4790 one@5780 place@6060 (ends 6530). Product section pacing: the
+// scene ends 0.3 s after the last word plus the 0.6 s overlapping hand-off (OUT). Title on "every";
+// tags fly on "home"; the dashboard has landed by "caseload"; the cursor reaches Today's first meeting
+// on "today's"; the review count lights on "review" and holds (~1 s) while the voice says "what needs
+// review"; the camera pulls back wide on "all in one place" and is settled before OUT. A slow 1.5%
+// drift runs under everything, so no frame is ever still.
 const REVIEW = w("review");
 const T = {
   numeral: 0, title: w("every"), eyebrow: w("counselor"), tagsIn: w("home") - 250, fly: w("home"), titleOut: w("home") + 500,
   dash: w("home") + 200, land: w("home") + 900,
   pushToday: w("today's") - 650, cursorIn: w("today's") - 900, toMeeting: w("today's") - 700,
-  scroll: REVIEW - 1100, toReview: REVIEW - 750, review: REVIEW,
-  pullBack: REVIEW + 2100, still: DURATION - 1050,
+  scroll: w("today's") + 60, toReview: REVIEW - 800, review: REVIEW,
+  pullBack: w("all"), out: DURATION - 600,
 };
-const SCROLL = 440; // CSS px: brings the Requires attention / Overdue / Awaiting row into view
+/** Slow push over the whole scene (1.5%), so holds stay alive. */
+const drift = (t: number) => 1 + 0.015 * Math.min(1, Math.max(0, t / DURATION));
+const SCROLL = 520;
+// The travel from Today down to the review row starts right after "today's" and lands just before
+// "review": the longest window the voice allows, on a gentle curve (peak speed ~1.5× average, not 2×),
+// at a lower zoom, so the motion blur reads as blur instead of strobing copies.
+const SCROLL_DUR = 1520;
+const GLIDE = bezier(0.42, 0, 0.58, 1); // CSS px: brings the Requires attention / Overdue / Awaiting row into view
 
 export function Dd09DashboardScene() { return <FilmScene duration={DURATION} width={W} height={H}>{(t) => <Frame t={t} />}</FilmScene>; }
 
 type Cam = { s: number; x: number; y: number };
 const O: P = [W / 2, H / 2];
-/** Camera that puts surface point q (CSS px) at frame point F with scale s. */
-const camOn = (q: P | null, s: number, F: P = O): Cam => (q ? { s, x: F[0] - O[0] - s * (DESKTOP.k * q[0] - O[0]), y: F[1] - O[1] - s * (DESKTOP.k * q[1] - O[1]) } : { s: 1, x: 0, y: 0 });
 const mix = (a: Cam, b: Cam, p: number): Cam => ({ s: lerp(a.s, b.s, p), x: lerp(a.x, b.x, p), y: lerp(a.y, b.y, p) });
 const toFrame = (q: P, c: Cam): P => [O[0] + c.x + c.s * (DESKTOP.k * q[0] - O[0]), O[1] + c.y + c.s * (DESKTOP.k * q[1] - O[1])];
 
@@ -63,7 +71,7 @@ function Title({ t }: { t: number }) {
   const draw = prog(t, T.numeral, 1300, EASE.draw);
   const out = prog(t, T.titleOut, 380, EASE.in);
   return (
-    <div className="absolute inset-0" style={{ opacity: 1 - out, transform: `translate3d(0, ${-50 * out}px, 0)`, filter: out ? `blur(${(out * 6).toFixed(2)}px)` : undefined }}>
+    <div className="absolute inset-0" style={{ opacity: 1 - out, transform: `translate3d(0, ${-50 * out}px, 0) scale(${drift(t)})`, transformOrigin: "50% 50%", filter: out ? `blur(${(out * 6).toFixed(2)}px)` : undefined }}>
       {/* Outlined numeral: Satoshi Bold outline drawn by its stroke; a faint yellow fill settles in after. */}
       <svg aria-hidden className="absolute" style={{ left: 170, top: 265, overflow: "visible" }} width={640} height={520}>
         <text x={0} y={470} fontSize={560} fontWeight={700} letterSpacing={-30} fill="none" stroke="#000" strokeWidth={3.5} strokeDasharray={1300} strokeDashoffset={1300 * (1 - draw)} style={{ fontFamily: "inherit" }}>01</text>
@@ -87,17 +95,24 @@ function Dashboard({ t }: { t: number }) {
   const [calRef, calPt] = useSurfacePoint<HTMLDivElement>(0.3, 0.1);
   const [planRef, planPt] = useSurfacePoint<HTMLDivElement>(0.1, 0.25);
   const [meetRef, meetPt] = useSurfacePoint<HTMLLIElement>(0.35, 0.5);
-  const [rowRef, rowPt] = useSurfacePoint<HTMLDivElement>(0.6, 0.42);
+  const [rowRef] = useSurfacePoint<HTMLDivElement>(0.6, 0.42);
   const [reviewRef, reviewPt] = useSurfacePoint<HTMLDivElement>(0.5, 0.5, "[role=region] > div:first-child > span");
 
   // Camera: identity → push on Today's meetings → follow the scroll to the review row → hold → pull back.
-  const scroll = lerp(0, SCROLL, prog(t, T.scroll, 1100, EASE.inOut));
+  const scroll = lerp(0, SCROLL, prog(t, T.scroll, SCROLL_DUR, GLIDE));
   const base: Cam = { s: 0.9, x: 0, y: 0 }; // at rest the whole app sits inside the 5% overscan margin
-  const today = camOn(meetPt, 1.18, [W / 2 + 60, H / 2 - 30]);
-  const row = camOn(rowPt, 1.14, [W / 2 - 60, H / 2]);
+  // Near-rest framing: Today is readable without a deep push, so the travel down to the review row is
+  // mostly the page's own scroll at one scale (calm, and slow enough to read as blur, not copies).
+  // The camera holds still while the page scrolls (it never chases a moving target: that doubled the
+  // speed and strobed even the sidebar). The sidebar stays put, as in the app.
+  const today = { s: 0.97, x: 20, y: 30 };
+  const row = today;
   let cam = mix(base, today, prog(t, T.pushToday, 1000, EASE.inOut));
-  cam = mix(cam, row, prog(t, T.scroll, 1100, EASE.inOut));
-  cam = mix(cam, { s: 0.9, x: 0, y: -10 }, prog(t, T.pullBack, 1200, EASE.inOut)); // back inside the overscan margin
+  cam = mix(cam, row, prog(t, T.scroll, SCROLL_DUR, GLIDE));
+  // "all in one place": a gentle pull back that keeps the review row where it is (a small move, so no
+  // strobing), settled before the hand-off.
+  cam = mix(cam, { s: 0.92, x: 20, y: 30 }, prog(t, T.pullBack, T.out - T.pullBack - 40, EASE.inOut)); // a pure zoom-out: no sideways slide
+  cam = { ...cam, s: cam.s * drift(t) };
 
   const enter = prog(t, T.dash, 800, EASE.out);
   const absorb = (i: number) => prog(t, T.land + i * 70, 320); // card accepts the tag
