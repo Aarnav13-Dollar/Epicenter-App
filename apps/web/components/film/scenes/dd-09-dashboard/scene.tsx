@@ -24,12 +24,18 @@ import { ATTENTION, AWAITING, DEADLINES, DIGEST, EYEBROW, MEETINGS, OVERDUE } fr
 
 const V = vo("dd-09-dashboard");
 export const DURATION = V.duration;
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-// Beats (ms). The hover on the review count lands on the VO's "review" when the take allows it.
-const REVIEW = clamp(V.word("review"), 6500, DURATION - 3400);
+const F2 = 67; // two frames: every beat lands on its word's start + 2 frames
+const w = (x: string, n = 1) => V.word(x, n) + F2;
+// Beats (ms), from the real take (vo-timings.json): every@380 counselor@560 home@1610 caseload@2630
+// today's@3360 review@4990 place@6260. Title on "every"; tags fly on "home"; the dashboard has
+// landed by "caseload"; the cursor reaches Today's first meeting on "today's"; the review count
+// lights on "review" and holds 2.1 s; then a slow pull back wide, in silence.
+const REVIEW = w("review");
 const T = {
-  numeral: 150, eyebrow: 900, title: 1050, titleOut: 2150, tagsIn: 1850, dash: 2300, fly: 2550, land: 3450,
-  pushToday: 3700, cursorIn: 3900, toMeeting: 4050, scroll: 5300, toReview: REVIEW - 750, review: REVIEW,
+  numeral: 0, title: w("every"), eyebrow: w("counselor"), tagsIn: w("home") - 250, fly: w("home"), titleOut: w("home") + 500,
+  dash: w("home") + 200, land: w("home") + 900,
+  pushToday: w("today's") - 650, cursorIn: w("today's") - 900, toMeeting: w("today's") - 700,
+  scroll: REVIEW - 1100, toReview: REVIEW - 750, review: REVIEW,
   pullBack: REVIEW + 2100, still: DURATION - 1050,
 };
 const SCROLL = 440; // CSS px: brings the Requires attention / Overdue / Awaiting row into view
@@ -66,7 +72,7 @@ function Title({ t }: { t: number }) {
         <p className="text-[22px] font-bold uppercase tracking-[0.14em] text-ink-secondary" style={rise(t, T.eyebrow, { y: 18, blur: 4, dur: 600 })}>Counsellor dashboard</p>
         <h2 className="mt-5 text-[96px] font-bold leading-[1.02] tracking-[-0.03em] text-ink">
           <span className="block" style={rise(t, T.title, { y: 40, blur: 8, dur: 700 })}>Everything,</span>
-          <span className="block" style={rise(t, T.title + 160, { y: 40, blur: 8, dur: 700 })}>in one place.</span>
+          <span className="block" style={rise(t, w("one"), { y: 40, blur: 8, dur: 700 })}>in one place.</span>
         </h2>
       </div>
     </div>

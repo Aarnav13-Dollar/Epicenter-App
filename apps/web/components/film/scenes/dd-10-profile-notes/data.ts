@@ -24,11 +24,10 @@ export const NOTES = [
 // ILLUSTRATIVE (film only, no Gemini call). The rough note is typed on camera; the clean-up result
 // is fixed text in cleanUpNote()'s meeting format (packages/ai/src/clean-up-note.ts: same facts,
 // tidied, short bullets), written from Aniruddh's seeded notes (EE agreed, LSE/UCL, SAT in March).
-export const ROUGH = "EE ok, LSE + UCL, SAT march";
+export const ROUGH = "EE ok, LSE + UCL";
 export const CLEANED = [
   "Met Aniruddh.",
   "- His Extended Essay topic is agreed.",
   "- LSE and UCL stay on his list.",
-  "- SAT in March.",
 ];
 export const SAVED_DATE = "7 Dec 2026";

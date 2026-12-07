@@ -22,19 +22,21 @@ import { ACHIEVEMENTS, CLEANED, EXTRACURRICULARS, GRADES, NOTES, PREFERENCES, RO
 
 const V = vo("dd-10-profile-notes");
 export const DURATION = V.duration;
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-const PER_CHAR = 56; // readable typing
-// Beats (ms). The workflow is fixed; Save lands on the VO's "save" when the take allows it, never
-// before the draft has had a full beat on screen.
+const PER_CHAR = 55; // readable typing
+const F2 = 67; // two frames: every beat lands on its word's start + 2 frames
+const w = (x: string, n = 1) => V.word(x, n) + F2;
+// Beats (ms), from the real take: every@880 student@990 living@1990 profile@2510 completely@3390
+// AI@4000 native@4250 (line ends ≈4.6 s). Title on "every"; the ghost of Aniruddh's workspace
+// (his header, tabs and notes history: the living profile) sharpens on "living profile"; the rough
+// note is typed; Clean up with AI is clicked on "completely … AI" and the AI-assisted draft writes
+// on from "AI". Then, in silence: Save note, the note joins the list with the AiBadge, a long hold.
+// The v1 grid → Overview steps are dropped: the take is 4.6 s, not 9 s (logged in the report).
 const T = {
-  title: 150, titleOut: 1850, sharpen: 1750, cursorIn: 2300, toCard: 2500, openCard: 3400, overview: 3550,
-  scrollDown: 3800, toTab: 4900, scrollUp: 4900, openNotes: 5750, notes: 5900, toBox: 6000, clickBox: 6650,
-  type: 6750, toClean: 0, clean: 0, draft: 0, toSave: 0, save: 0, saved: 0,
+  title: 300, h2: w("every"), titleOut: 2150, sharpen: w("living") - 360, cursorIn: 2150, toCard: -9999, openCard: -9999, overview: -9999,
+  scrollDown: 99999, toTab: 99999, scrollUp: 99999, openNotes: -9999, notes: -9999, toBox: 2300, clickBox: 2900,
+  type: 2960, toClean: w("AI") - 780, clean: w("AI") - 120, draft: w("AI"), toSave: 0, save: 0, saved: 0,
 };
-T.toClean = T.type + ROUGH.length * PER_CHAR + 150;
-T.clean = T.toClean + 650;
-T.draft = T.clean + 200;
-T.save = clamp(V.word("save"), T.draft + 950, DURATION - 1400);
+T.save = T.draft + 1900; // the draft gets ~1.9 s on screen before the human saves it
 T.toSave = T.save - 700;
 T.saved = T.save + 150;
 const SCROLL = 360;
@@ -57,25 +59,25 @@ function Title({ t }: { t: number }) {
     <div className="absolute inset-0 grid place-items-center text-center" style={{ opacity: 1 - out, transform: `translate3d(0, ${-50 * out}px, 0)`, filter: out ? `blur(${(out * 6).toFixed(2)}px)` : undefined }}>
       <div>
         <p className="text-[22px] font-bold uppercase tracking-[0.14em] text-ink-secondary" style={rise(t, T.title, { y: 18, blur: 4, dur: 600 })}>Student profile &amp; notes</p>
-        <h2 className="mt-6 text-[104px] font-bold leading-[1.02] tracking-[-0.03em] text-ink" style={rise(t, T.title + 200, { y: 44, blur: 8, dur: 750 })}>Every student, remembered.</h2>
+        <h2 className="mt-6 text-[104px] font-bold leading-[1.02] tracking-[-0.03em] text-ink" style={rise(t, T.h2, { y: 44, blur: 8, dur: 750 })}>Every student, remembered.</h2>
       </div>
     </div>
   );
 }
 
 function App({ t }: { t: number }) {
-  const [cardRef, cardPt] = useSurfacePoint<HTMLDivElement>(0.5, 0.5);
-  const [goRef, goPt] = useSurfacePoint<HTMLSpanElement>(0.5, 0.5);
+  const [cardRef] = useSurfacePoint<HTMLDivElement>(0.5, 0.5);
+  const [goRef] = useSurfacePoint<HTMLSpanElement>(0.5, 0.5);
   const tabRefs = { "Meeting Notes": useSurfacePoint<HTMLSpanElement>(0.5, 0.55) };
   const [boxRef, boxPt] = useSurfacePoint<HTMLDivElement>(0.3, 0.35);
   const [cleanRef, cleanPt] = useSurfacePoint<HTMLSpanElement>(0.5, 0.5);
   const [saveRef, savePt] = useSurfacePoint<HTMLSpanElement>(0.5, 0.5);
   const [composerRef, composerPt] = useSurfacePoint<HTMLDivElement>(0.5, 0.62);
-  const [tabRef, tabPt] = tabRefs["Meeting Notes"];
+  const [tabRef] = tabRefs["Meeting Notes"];
 
   // Ghost: the camera starts close on Aniruddh's card, blurred and faint, then pulls back as it sharpens.
-  const sharp = prog(t, T.sharpen, 900, EASE.inOut);
-  let cam = mixCam(camOn(cardPt, 1.75, [960, 560]), REST, sharp);
+  const sharp = prog(t, T.sharpen, 950, EASE.inOut);
+  let cam = mixCam({ s: 1.12, x: 0, y: 60 }, REST, sharp);
   cam = mixCam(cam, { s: 0.98, x: 0, y: 30 }, prog(t, T.scrollDown, 1100, EASE.inOut)); // reading the profile
   cam = mixCam(cam, REST, prog(t, T.toTab, 800, EASE.inOut));
   cam = mixCam(cam, camOn(composerPt, 1.14, [960, 520]), prog(t, T.toBox, 900, EASE.inOut)); // onto the composer
@@ -86,7 +88,10 @@ function App({ t }: { t: number }) {
   const student = swap(t, T.overview);
   const overview = 1 - prog(t, T.openNotes + 50, 260, EASE.inOut);
   const notes = swap(t, T.openNotes + 240, Infinity, 300); // ~70 ms overlap: no double exposure
+  // The typed rough note stays until the draft has started writing on (crossfade, no empty box).
+  // The typed rough note clears (200 ms) just before the draft writes on: no double exposure.
   const typedText = t < T.draft ? ROUGH.slice(0, Math.max(0, Math.floor((t - T.type) / PER_CHAR))) : "";
+  const typedO = 1 - prog(t, T.draft - 220, 200);
   const draftOn = prog(t, T.draft, 260);
   const focused = t >= T.clickBox && t < T.save;
   const saved = prog(t, T.saved, 520, EASE.out);
@@ -137,8 +142,8 @@ function App({ t }: { t: number }) {
                         </div>
                       </Collapse>
                       <div ref={boxRef} className={cn("relative w-full rounded-md border bg-surface-raised px-3 py-2 text-sm text-ink", focused ? "border-yellow ring-2 ring-yellow/60" : "border-border-strong")} style={{ minHeight: 104 }}>
-                        {!typedText && !draftOn ? <span className="text-ink-tertiary">Type the session up in your own words…</span> : null}
-                        {t < T.draft ? <span className="whitespace-pre">{typedText}<Caret t={t} on={focused} /></span> : null}
+                        {!typedText && !draftOn && t < T.type ? <span className="text-ink-tertiary">Type the session up in your own words…</span> : null}
+                        {typedText ? <span className="whitespace-pre" style={{ opacity: typedO }}>{typedText}<Caret t={t} on={focused && t < T.draft - 220} /></span> : null}
                         {t >= T.draft && !composerReset ? (
                           <div>{CLEANED.map((line, i) => {
                             const w = prog(t, T.draft + i * 110, 360, EASE.draw);
@@ -183,16 +188,12 @@ function App({ t }: { t: number }) {
           </div>
         </div>
       </Shell>
-      <Pointer t={t} from={[880, 560]} show={[T.cursorIn, DURATION - 1300]} clicks={[T.openCard, T.openNotes, T.clickBox, T.clean, T.save]}
+      <Pointer t={t} from={[880, 560]} show={[T.cursorIn, DURATION - 1300]} clicks={[T.clickBox, T.clean, T.save]}
         moves={[
-          { at: T.toCard, dur: 750, to: goPt },
-          { at: T.toTab, dur: 750, to: tabPt },
           { at: T.toBox, dur: 550, to: boxPt },
           { at: T.toClean, dur: 600, to: cleanPt },
           { at: T.toSave, dur: 650, to: savePt },
         ]} />
-      <Tap t={t} at={T.openCard} pt={goPt} />
-      <Tap t={t} at={T.openNotes} pt={tabPt} />
       <Tap t={t} at={T.clean} pt={cleanPt} />
       <Tap t={t} at={T.save} pt={savePt} />
     </DesktopSurface>

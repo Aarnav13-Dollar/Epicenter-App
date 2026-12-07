@@ -23,13 +23,20 @@ import { EVIDENCE_FILE, HERO, MILESTONE, TASKS, type Status } from "./data";
 
 const V = vo("dd-11-roadmap");
 export const DURATION = V.duration;
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-const CONFIRM = clamp(V.word("done"), 8300, DURATION - 2600);
+const F2 = 67; // two frames: every beat lands on its word's start + 2 frames
+const w = (x: string, n = 1) => V.word(x, n) + F2;
+// Beats (ms), from the real take: roadmap@910 forms@2270 chains@3120 student@3980 ticks@4230
+// task@4710 confirms@5950 done@7260. The process-line title is up from the start and docks by
+// "student"; the student's Mark done click lands on "ticks" (overlay: Ticked); the dialog opens with
+// the evidence already attached, Submit for review → "Pending review" just after "task"; the
+// counsellor's Confirm click lands on "confirms" (the app's own "Confirming…" while it saves);
+// Complete + the Confirmed pill fill yellow on "done", then a long silent hold.
 const T = {
-  pills: 150, line1: 550, line2: 950, fill: 1350, title: 1150, titleOut: 2050, dock: 2150, student: 2200, push: 2450,
-  cursorIn: 2450, toMark: 2600, mark: 3450, dialog: 3600, toFile: 3800, file: 4500, fileShown: 4650, toSubmit: 4800,
-  submit: 5550, close: 5650, pending: 5800, swapOut: 7000, counsellor: 7220, cursor2In: 7350, toConfirm: CONFIRM - 800,
-  confirm: CONFIRM, complete: CONFIRM + 150,
+  pills: 150, line1: 550, line2: 950, fill: 1350, title: 1150, titleOut: 2700, dock: 2800, student: 2850, push: 3100,
+  cursorIn: 3000, toMark: w("ticks") - 800, mark: w("ticks"), dialog: w("ticks") + 120, toFile: -9999, file: -9999, fileShown: w("ticks") + 120,
+  toSubmit: w("ticks") + 140, submit: w("ticks") + 700, close: w("ticks") + 800, pending: w("ticks") + 860,
+  swapOut: w("confirms") - 560, counsellor: w("confirms") - 340, cursor2In: w("confirms") - 520, toConfirm: w("confirms") - 600,
+  confirm: w("confirms"), complete: w("done"),
 };
 const STEPS = ["Ticked", "Pending review", "Confirmed"] as const;
 
@@ -49,7 +56,7 @@ function Process({ t }: { t: number }) {
   const dock = prog(t, T.dock, 750, EASE.inOut);
   const titleOut = prog(t, T.titleOut, 380, EASE.in);
   // Live state for the overlay: 0 none, 1 ticked, 2 pending, 3 confirmed.
-  const state = t >= T.complete ? 3 : t >= T.pending ? 2 : t >= T.submit ? 1 : 0;
+  const state = t >= T.complete ? 3 : t >= T.pending ? 2 : t >= T.mark ? 1 : 0;
   // Title layout (frame px) → overlay layout (bottom centre, inside the 5% safe area).
   const big = { y: 440, k: 1, gap: 120 }, small = { y: 968, k: 0.42, gap: 50 };
   const k = lerp(big.k, small.k, dock), y = lerp(big.y, small.y, dock), gap = lerp(big.gap, small.gap, dock);
@@ -79,7 +86,7 @@ function Process({ t }: { t: number }) {
             style={{ left: pos[i]! - widths[i]! / 2, top: y - 46 * k, width: widths[i], height: 92 * k, fontSize: 40 * k,
               border: `${Math.max(1.5, 3 * k)}px solid ${dock < 1 || active || done || yellow ? "#000" : "rgba(0,0,0,.28)"}`,
               background: `rgba(237,192,1,${yellow})`, color: dock < 1 || active || done || yellow ? "#000" : "rgba(0,0,0,.45)",
-              opacity: Math.min(1, inP * 1.6), transform: `translate3d(0, ${lerp(24, 0, inP)}px, 0) scale(${active ? 1 + 0.06 * Math.sin(Math.PI * prog(t, i === 0 ? T.submit : T.pending, 360)) : 1})` }}>
+              opacity: Math.min(1, inP * 1.6), transform: `translate3d(0, ${lerp(24, 0, inP)}px, 0) scale(${active ? 1 + 0.06 * Math.sin(Math.PI * prog(t, i === 0 ? T.mark : T.pending, 360)) : 1})` }}>
             {label}
           </div>
         );
@@ -96,7 +103,7 @@ function Process({ t }: { t: number }) {
 function App({ t }: { t: number }) {
   const [rowRef, rowPt] = useSurfacePoint<HTMLLIElement>(0.5, 0.5);
   const [markRef, markPt] = useSurfacePoint<HTMLSpanElement>(0.5, 0.5);
-  const [fileRef, filePt] = useSurfacePoint<HTMLSpanElement>(0.5, 0.5);
+  const [fileRef] = useSurfacePoint<HTMLSpanElement>(0.5, 0.5);
   const [submitRef, submitPt] = useSurfacePoint<HTMLSpanElement>(0.5, 0.5);
   const [cRowRef, cRowPt] = useSurfacePoint<HTMLLIElement>(0.5, 0.5);
   const [confirmRef, confirmPt] = useSurfacePoint<HTMLSpanElement>(0.5, 0.5);
@@ -180,10 +187,9 @@ function App({ t }: { t: number }) {
               </div>
             </>
           ) : null}
-          <Pointer t={t} from={[1000, 700]} show={[T.cursorIn, T.swapOut - 250]} clicks={[T.mark, T.file, T.submit]}
-            moves={[{ at: T.toMark, dur: 750, to: markPt }, { at: T.toFile, dur: 650, to: filePt }, { at: T.toSubmit, dur: 650, to: submitPt }]} />
+          <Pointer t={t} from={[1000, 700]} show={[T.cursorIn, T.swapOut - 250]} clicks={[T.mark, T.submit]}
+            moves={[{ at: T.toMark, dur: 750, to: markPt }, { at: T.toSubmit, dur: 560, to: submitPt }]} />
           <Tap t={t} at={T.mark} pt={markPt} />
-          <Tap t={t} at={T.file} pt={filePt} />
           <Tap t={t} at={T.submit} pt={submitPt} />
         </DesktopSurface>
       ) : null}
@@ -212,7 +218,7 @@ function App({ t }: { t: number }) {
                           <span className="relative inline-flex items-center gap-3">
                             <span className="inline-flex items-center gap-3" style={{ opacity: 1 - prog(t, T.complete, 260) }}>
                               <Pill kind="pending" label="Awaiting your review" />
-                              <span ref={confirmRef} className="inline-flex rounded-md bg-yellow px-3 py-1.5 text-sm font-bold text-ink" style={{ transform: `scale(${press(t, T.confirm)})` }}>Confirm</span>
+                              <span ref={confirmRef} className="inline-flex rounded-md bg-yellow px-3 py-1.5 text-sm font-bold text-ink" style={{ transform: `scale(${press(t, T.confirm)})`, opacity: t >= T.confirm + 150 ? 0.75 : 1 }}>{t >= T.confirm + 150 ? "Confirming…" : "Confirm"}</span>
                             </span>
                             <span className="absolute right-0" style={{ opacity: prog(t, T.complete + 60, 320), transform: `scale(${lerp(0.85, 1, prog(t, T.complete + 60, 380))})`, transformOrigin: "right center" }}><Pill kind="complete" label="Complete" /></span>
                           </span>
@@ -224,7 +230,7 @@ function App({ t }: { t: number }) {
               </Card>
             </div>
           </Shell>
-          <Pointer t={t} from={[1180, 640]} show={[T.cursor2In, DURATION - 1200]} clicks={[T.confirm]} moves={[{ at: T.toConfirm, dur: 750, to: confirmPt }]} />
+          <Pointer t={t} from={[1180, 640]} show={[T.cursor2In, DURATION - 1200]} clicks={[T.confirm]} moves={[{ at: T.toConfirm, dur: 600, to: confirmPt }]} />
           <Tap t={t} at={T.confirm} pt={confirmPt} />
         </DesktopSurface>
       ) : null}
