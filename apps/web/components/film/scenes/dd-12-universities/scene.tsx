@@ -1,8 +1,13 @@
 "use client";
-// dd-12-universities (Demo Day, 16:9): "One interest test. The whole student." → the student's Universities
-// page at its desktop layout → Find my best matches (the app's label; the PO approved it in place of the
-// shot sheet's "Recommended") → the ranked list scrolls to UCL → UCL → "Why this fits you", with the
-// reasons about grades, interests, goals and context underlined.
+// dd-12-universities (Demo Day v2, 16:9), synced to take 11 (real VO, 13.73 s).
+// Title on the spoken words: "Recommendations," / "completely AI-native." → the student's Universities page
+// at its desktop layout → the pointer runs Find my best matches (the app's label, PO-approved in place of
+// "Recommended") on "read the whole profile" → the run's own "Based on:" line (the whole profile, as the
+// app writes it) lands on "profile", the camera pushes in, and its parts are underlined on the words:
+// predicted grades on "grades", the Compass on "interests", the intended major on "goals", the
+// University & life answers on "context" (word + 2 frames). Then the list scrolls to UCL → UCL →
+// "Why this fits you" (its matching reasons shown underlined), while a "One interest test" chip lands on
+// "one" over the page header and is struck through on "test". The reasons hold in silence to the end.
 // Look: film-out/demo-day/reference/12-1-grid … 12-5-reasons.png (1920×1080 captures).
 // Real components: Card, StatusPill, AiBadge, Button (@epicenter/ui), FitRing, Monogram
 // (components/universities/fit-ring.tsx). The page markup is UniversitiesBrowser's and UniversityDetail's,
@@ -27,14 +32,19 @@ import { BASED_ON, EMAIL, NOT_VERIFIED, REASONS, UCL, UCL_INDEX, UNIS, type Mark
 
 const V = vo("dd-12-universities");
 export const DURATION = V.duration;
+const F2 = 67; // word start + 2 frames
+const w = (x: string, n = 1) => V.word(x, n) + F2;
 const T = {
-  eyebrow: 150, line1: 300, strike: 1000, line2: 1450, hl: 1900, titleOut: 2300,
-  app: 2450, pointer: 3050, chip: 3600, tap: 3800, working: 3950, results: 4450,
-  scroll: 5050, scrollDur: 1250, ucl: 6800, tapUcl: 7000, swap: 7200, detail: 7400, focus: 7650, focusDur: 800,
+  eyebrow: 150, line1: w("recommendations"), line2: w("completely"), titleOut: 2450,
+  app: 2500, pointer: 2500, chip: V.word("whole") - 120, tap: V.word("whole") + 40, working: V.word("whole") + 190, results: w("profile"),
+  push: w("profile") + 300, pushDur: 800, pull: w("context") + 600, pullDur: 700,
+  scroll: w("context") + 650, scrollDur: 900, ucl: V.word("one") - 100, tapUcl: V.word("one") - 50, swap: V.word("one") + 120, detail: V.word("one") + 300, focus: V.word("one") + 450, focusDur: 750,
+  oneChip: w("one"), strike: w("test"), chipOut: w("anywhere") - 400,
 };
 const MARKS: Mark[] = ["grades", "interests", "goals", "context"];
-// Each underline: on its VO word, but never before the reasons are readable (T.focus + focusDur).
-const MARK_AT: Record<Mark, number> = Object.fromEntries(MARKS.map((m, i) => [m, Math.max(V.word(m), T.focus + T.focusDur + 100 + i * 400)])) as Record<Mark, number>;
+const MARK_AT: Record<Mark, number> = Object.fromEntries(MARKS.map((m) => [m, w(m)])) as Record<Mark, number>;
+// Which part of the app's own "Based on:" line says each spoken word (data.ts BASED_ON order).
+const BASED_MARK: (Mark | null)[] = ["interests", "context", "goals", "grades", null, null, null];
 const CHIPS: [string, LucideIcon][] = [["Find my best matches", Sparkles], ["Where am I most competitive?", Trophy], ["Explore my major", GraduationCap]];
 const TAB_ICONS: LucideIcon[] = [LayoutList, FileText, CircleDollarSign, Users, BookOpen];
 const META_ICONS: LucideIcon[] = [MapPin, GraduationCap, Trophy];
@@ -52,19 +62,15 @@ export function Frame({ t }: { t: number }) {
   );
 }
 
-/** Title: the callback strike. The old idea is struck through, the new one lands under it. */
+/** Title on the spoken words: "Recommendations, completely AI-native." */
 function Title({ t }: { t: number }) {
   const out = prog(t, T.titleOut, 400, EASE.inOut);
-  const strike = prog(t, T.strike, 520, EASE.draw);
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center text-center" style={{ opacity: 1 - out, transform: `translate3d(0, ${lerp(0, -50, out)}px, 0) scale(${lerp(1, 0.98, out)})`, filter: out > 0 ? `blur(${(out * 6).toFixed(2)}px)` : undefined }}>
       <p className="text-[22px] font-bold uppercase tracking-[0.18em] text-ink-secondary" style={rise(t, T.eyebrow, { y: 14, blur: 4 })}>Universities</p>
-      <p className="relative mt-8 text-[104px] font-bold leading-none tracking-tight text-ink-tertiary" style={rise(t, T.line1, { y: 40, blur: 8 })}>
-        One interest test.
-        <span aria-hidden className="absolute left-[-0.04em] right-[-0.04em] top-[54%] h-[7px] rounded-full bg-ink" style={{ transformOrigin: "0 50%", transform: `scaleX(${strike})` }} />
-      </p>
-      <p className="mt-10 text-[112px] font-bold leading-none tracking-tight text-ink" style={rise(t, T.line2, { y: 40, blur: 8 })}>
-        <Highlight t={t} start={T.hl} dur={520}>The whole student.</Highlight>
+      <p className="mt-8 text-[104px] font-bold leading-none tracking-tight text-ink" style={rise(t, T.line1 - 60, { y: 40, blur: 8, dur: 450 })}>Recommendations,</p>
+      <p className="mt-8 text-[112px] font-bold leading-none tracking-tight text-ink" style={rise(t, T.line2 - 60, { y: 40, blur: 8, dur: 450 })}>
+        completely <Highlight t={t} start={w("ai")} dur={300}>AI-native.</Highlight>
       </p>
     </div>
   );
@@ -74,6 +80,7 @@ function App({ t }: { t: number }) {
   const [chipRef, chip] = useBox<HTMLSpanElement>();
   const [uclRef, ucl] = useBox<HTMLSpanElement>();
   const [whyRef, why] = useBox<HTMLElement>();
+  const [basedRef, based] = useBox<HTMLDivElement>();
   const enter = prog(t, T.app, 700, EASE.out);
   const swap = prog(t, T.swap, 280, EASE.inOut); // list out, then the detail: ~80 ms overlap, never a double exposure
   const dIn = prog(t, T.detail, 450, EASE.out); // detail in, camera still
@@ -87,20 +94,25 @@ function App({ t }: { t: number }) {
   const uclAt: [number, number] = ucl ? [ucl.x + ucl.w * 0.35, ucl.y + ucl.h / 2 - listTarget] : [760, 420];
   const keys: Key[] = [
     { at: T.pointer, x: 1180, y: 700 },
-    { at: T.chip, x: chip ? chip.x + chip.w * 0.55 : 690, y: chip ? chip.y + chip.h / 2 : 300, dur: 650 },
-    { at: T.results + 500, x: 1240, y: 560, dur: 700 },
+    { at: T.chip, x: chip ? chip.x + chip.w * 0.55 : 690, y: chip ? chip.y + chip.h / 2 : 300, dur: 620 },
+    { at: T.results + 300, x: 1240, y: 560, dur: 700 },
+    { at: T.scroll + T.scrollDur - 400, x: 1240, y: 560, dur: 700 },
     { at: T.ucl, x: uclAt[0], y: uclAt[1], dur: 750 },
   ];
   const detail = t >= T.detail;
-  const cam = 1 + 0.05 * f;
+  // Push in on the "Based on:" line while it's underlined, then back out for the scroll to UCL.
+  const pIn = prog(t, T.push, T.pushDur, EASE.inOut) * (1 - prog(t, T.pull, T.pullDur, EASE.inOut));
+  const K = 4 / 3; // surface CSS px → frame px
+  const bc: [number, number] = based ? [(based.x + based.w / 2) * K, (based.y + based.h / 2) * K] : [760, 520];
+  const cam = lerp(1, 1.42, pIn) * (1 + 0.04 * f);
   return (
     <div className="absolute inset-0" style={{ opacity: Math.min(1, enter * 1.6), transform: `translate3d(0, ${lerp(36, 0, enter)}px, ${lerp(-160, 0, enter)}px)`, filter: enter < 1 ? `blur(${lerp(8, 0, enter).toFixed(2)}px)` : undefined }}>
-      <DesktopSurface camera={{ scale: cam, origin: [W * 0.47, H * 0.62] }}>
+      <DesktopSurface camera={pIn > 0 ? { scale: cam, origin: bc, x: (W * 0.5 - bc[0]) * pIn, y: (H * 0.48 - bc[1]) * pIn } : { scale: cam, origin: [W * 0.47, H * 0.62] }}>
         <Shell role="student" active="Universities" email={EMAIL}>
           <div className="relative">
             {t < T.swap + 300 ? (
               <div style={{ opacity: 1 - swap, transform: `translate3d(0, ${lerp(0, -24, swap) - listScroll}px, 0)` }}>
-                <Browser t={t} chipRef={chipRef} uclRef={uclRef} />
+                <Browser t={t} chipRef={chipRef} uclRef={uclRef} basedRef={basedRef} />
               </div>
             ) : null}
             {detail ? (
@@ -114,11 +126,28 @@ function App({ t }: { t: number }) {
         <Rings t={t} start={T.tapUcl} x={uclAt[0]} y={uclAt[1]} maxR={56} />
         <Pointer t={t} keys={keys} taps={[T.tap, T.tapUcl]} show={T.pointer} hide={T.swap} />
       </DesktopSurface>
+      <OneTestChip t={t} />
     </div>
   );
 }
 
-function Browser({ t, chipRef, uclRef }: { t: number; chipRef: React.Ref<HTMLSpanElement>; uclRef: React.Ref<HTMLSpanElement> }) {
+/** Callback to scene 06: "One interest test" lands on "one" over the page header (never over the reasons)
+ *  and is struck through on "test". */
+function OneTestChip({ t }: { t: number }) {
+  if (t < T.oneChip - 100 || t > T.chipOut + 500) return null;
+  const inP = prog(t, T.oneChip - 60, 450, EASE.out); const out = prog(t, T.chipOut, 450, EASE.inOut);
+  const strike = prog(t, T.strike, 420, EASE.draw);
+  return (
+    <div className="absolute left-1/2 top-[86px] -translate-x-1/2" style={{ opacity: Math.min(1, inP * 1.6) * (1 - out), transform: `translate3d(-50%, ${lerp(24, 0, inP) + lerp(0, -30, out)}px, 0)`, filter: inP < 1 ? `blur(${lerp(6, 0, inP).toFixed(2)}px)` : undefined }}>
+      <span className="relative inline-flex items-center rounded-full border-[1.5px] border-ink bg-[#FDFDFD] px-8 py-3.5 text-[40px] font-bold leading-none text-ink shadow-[0_8px_30px_rgba(0,0,0,.08)]">
+        One interest test
+        <span aria-hidden className="absolute left-6 right-6 top-1/2 h-[5px] -translate-y-1/2 rounded-full bg-ink" style={{ transformOrigin: "0 50%", transform: `scaleX(${strike})` }} />
+      </span>
+    </div>
+  );
+}
+
+function Browser({ t, chipRef, uclRef, basedRef }: { t: number; chipRef: React.Ref<HTMLSpanElement>; uclRef: React.Ref<HTMLSpanElement>; basedRef: React.Ref<HTMLDivElement> }) {
   const ran = t >= T.results;
   const on = t >= T.tap + 120;
   const working = t >= T.working && t < T.results;
@@ -150,8 +179,8 @@ function Browser({ t, chipRef, uclRef }: { t: number; chipRef: React.Ref<HTMLSpa
       <div className="grid gap-8 grid-cols-[minmax(0,1fr)_260px]">
         <div className="flex min-w-0 flex-col gap-4">
           {ran ? (
-            <div className="text-sm text-ink-secondary" style={rise(t, T.results, { y: 12, blur: 4 })}>
-              <p><strong className="font-semibold text-ink">Based on:</strong> {BASED_ON.map(([b, rest]) => <span key={b}><strong className="font-semibold text-ink">{b}</strong>{rest}</span>)}</p>
+            <div ref={basedRef} className="text-sm text-ink-secondary" style={rise(t, T.results - 60, { y: 12, blur: 4, dur: 450 })}>
+              <p><strong className="font-semibold text-ink">Based on:</strong> {BASED_ON.map(([b, rest], i) => { const m = BASED_MARK[i]; const body = <><strong className="font-semibold text-ink">{b}</strong>{rest}</>; return <span key={b}>{m ? <Underline p={prog(t, MARK_AT[m], 420, EASE.inOut)}>{body}</Underline> : body}</span>; })}</p>
               <p>Fit is guidance on how well a university matches, never a prediction of admission.</p>
             </div>
           ) : null}
@@ -225,7 +254,7 @@ function Detail({ t, whyRef }: { t: number; whyRef: React.Ref<HTMLElement> }) {
                 <div className="flex flex-wrap gap-2"><StatusPill status="reach" /><AiBadge label="AI-generated" /></div>
                 <p className="mt-3 text-ink">{UCL.paragraph}</p>
                 <ul className="mt-3 flex list-disc flex-col gap-1 pl-5 text-sm text-ink-secondary">
-                  {REASONS.map((r) => <li key={r.text}>{r.mark ? <Underline p={prog(t, MARK_AT[r.mark], 420, EASE.inOut)}>{r.text}</Underline> : r.text}</li>)}
+                  {REASONS.map((r) => <li key={r.text}>{r.mark ? <Underline p={1}>{r.text}</Underline> : r.text}</li>)}
                 </ul>
                 <p className="mt-3 text-xs text-ink-tertiary">Guidance on match, never a prediction of admission.</p>
               </div></div></Card>
