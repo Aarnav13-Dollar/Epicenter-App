@@ -2,7 +2,7 @@
 // dd-15-parent (Demo Day, 16:9): the generic email thread of scene 07 (THREAD, dd/shared.tsx) scrolls on
 // under "Four things. That's it.", collapses into four tiles, and the tiles fly onto the four items of the
 // real parent dashboard (Family view, desktop): Who Aniruddh is, Latest notes from the counsellor, Upcoming
-// meetings, Assessment scores. Each item lights in turn, one per beat; the last holds on "emails".
+// meetings, Assessment scores. Each item lights in turn, one per beat, after the line; the last holds.
 // Look: film-out/demo-day/reference/15-1-dashboard … 15-5-assessment-scores.png.
 // Real components: Card, CardHeader, CardTitle (@epicenter/ui), CompassScores. The page is
 // FamilyDashboard's markup (components/family/family-dashboard.tsx) with fixed data (data.ts), and the
@@ -19,10 +19,12 @@ import { CHILD, FACTS, FOUR, NOTES, SCORES, WHO } from "./data";
 
 const V = vo("dd-15-parent");
 export const DURATION = V.duration;
-const T = { thread: 0, eyebrow: 450, title: 600, collapse: 1300, tiles: 1500, fly: 2500, flyDur: 850, app: 2650 };
-// One item per beat; the last lights in time to be the hold on "No more lost emails".
-const LAST = Math.min(7000, Math.max(6600, V.word("emails") - 900));
-const LIGHT = [3700, 3700 + (LAST - 3700) / 3, 3700 + (2 * (LAST - 3700)) / 3, LAST];
+// Synced to take 14 (real VO: "Parents got a simple view, just the four things that actually matter.").
+// The thread collapses so the four tiles and the title land on "four" (+2 frames); the tiles fly onto the
+// dashboard after "matter"; then, in silence, the four items light one per beat and the last holds > 2 s.
+const FOUR_AT = V.word("four") + 67;
+const T = { thread: 0, eyebrow: 300, title: FOUR_AT, collapse: FOUR_AT - 320, tiles: FOUR_AT - 120, fly: V.word("matter") + 450, flyDur: 850, app: V.word("matter") + 600 };
+const LIGHT = [T.app + 1000, T.app + 2000, T.app + 3000, T.app + 4000];
 const K = DESKTOP.k;
 const ROW = 72; // thread row height, frame px
 const TILE = { w: 500, h: 132, gap: 24, cx: 960, cy: 690 };
@@ -79,7 +81,7 @@ function Title({ t }: { t: number }) {
     <div className="absolute inset-0" style={{ opacity: 1 - out, filter: out > 0 ? `blur(${(out * 5).toFixed(2)}px)` : undefined }}>
       <div className="absolute inset-x-0 top-[150px] flex flex-col items-center text-center">
         <p className="text-[22px] font-bold uppercase tracking-[0.18em] text-ink-secondary" style={rise(t, T.eyebrow, { y: 14, blur: 4 })}>Parent view</p>
-        <h2 className="mt-5 text-[100px] font-bold leading-none tracking-tight text-ink" style={rise(t, T.title, { y: 40, blur: 8 })}>Four things. That&rsquo;s it.</h2>
+        <h2 className="mt-5 text-[100px] font-bold leading-none tracking-tight text-ink" style={rise(t, T.title - 60, { y: 40, blur: 8, dur: 450 })}>Four things. That&rsquo;s it.</h2>
       </div>
       {/* The thread: a generic inbox list, no names or addresses */}
       <div className="absolute left-1/2 top-[420px] h-[520px] w-[1040px] overflow-hidden rounded-[24px] border border-black/[0.08] bg-[#FFFFFF] shadow-[0_30px_80px_rgba(0,0,0,.05)]"

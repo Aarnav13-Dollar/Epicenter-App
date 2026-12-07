@@ -21,13 +21,19 @@ import { EMAIL, FILTERS, GRID, ISHITA, ISHITA_INDEX, REQUEST, TOTAL } from "./da
 
 const V = vo("dd-13-alumni");
 export const DURATION = V.duration;
-// The avatars multiply so the grid fills on "network" (clamped so the title still gets its ~2.3 s).
-const MULTIPLY = Math.min(2700, Math.max(1900, V.word("network") - 700));
+// Synced to take 12 (real VO). Every title word lands on its spoken word + 2 frames; the avatars multiply
+// out into the grid just after "network"; the grid scrolls through "Indus graduates … around the world";
+// the pointer opens a demo alumna on "around"; Request mentoring is pressed on "ready" (to help).
+const F2 = 67;
+const w = (x: string, n = 1) => V.word(x, n) + F2;
+const MULTIPLY = w("network") + 250;
+const REQ = V.word("ready") + 50;
 const T = {
   stack: 250, title: 400, multiply: MULTIPLY, app: MULTIPLY + 350,
-  scroll: 5300, scrollDur: 800, pointer: 5800, card: 6400, tapCard: 6550, swap: 6700, profile: 6900,
-  request: 7550, tapRequest: 7700, dialog: 7850, typing: 8100, send: 9050, tapSend: 9200, close: 9300, requested: 9350,
+  scroll: w("graduates"), scrollDur: 1500, pointer: w("graduates") + 600, card: V.word("around") - 80, tapCard: V.word("around"), swap: V.word("around") + 150, profile: V.word("around") + 350,
+  request: REQ - 50, tapRequest: REQ, dialog: REQ + 150, typing: REQ + 400, send: REQ + 1350, tapSend: REQ + 1500, close: REQ + 1600, requested: REQ + 1650,
 };
+const TITLE_WORDS: [string, string][] = [["Access", "access"], ["to", "to"], ["a", "a"], ["whole", "whole"], ["alumni", "alumni"], ["network.", "network"]];
 const K = DESKTOP.k; // surface px → frame px
 const LANDED = 9; // ghost avatars: the first three rows
 const STACK_C: [number, number] = [1390, 560]; // frame px, centre of the avatar stack
@@ -101,12 +107,12 @@ function Scene({ t }: { t: number }) {
 /** Title: left-aligned line; the five avatars stack on the right. */
 function Title({ t }: { t: number }) {
   const out = prog(t, T.multiply, 450, EASE.inOut);
-  const words = ["Access", "to", "a", "whole", "alumni", "network."];
+  const words = TITLE_WORDS.map(([d]) => d);
   return (
     <div className="absolute left-[150px] top-1/2 w-[920px] -translate-y-1/2" style={{ opacity: 1 - out, transform: `translate3d(${lerp(0, -40, out)}px, -50%, 0)`, filter: out > 0 ? `blur(${(out * 6).toFixed(2)}px)` : undefined }}>
       <p className="text-[22px] font-bold uppercase tracking-[0.18em] text-ink-secondary" style={rise(t, T.title - 150, { y: 14, blur: 4 })}>Alumni network</p>
       <h2 className="mt-6 text-[96px] font-bold leading-[1.02] tracking-tight text-ink">
-        {words.map((w, i) => <span key={i} className="mr-[0.24em] inline-block" style={rise(t, T.title + i * 110, { y: 40, blur: 8 })}>{w === "network." ? <span className="relative inline-block"><span aria-hidden className="absolute inset-x-[-0.08em] bottom-[0.06em] h-[0.34em] rounded-md bg-yellow" style={{ transformOrigin: "0 50%", transform: `scaleX(${prog(t, T.title + 900, 520, EASE.inOut)})` }} /><span className="relative">{w}</span></span> : w}</span>)}
+        {words.map((word, i) => <span key={i} className="mr-[0.24em] inline-block" style={rise(t, w(TITLE_WORDS[i]![1]) - 60, { y: 40, blur: 8, dur: 450 })}>{word === "network." ? <span className="relative inline-block"><span aria-hidden className="absolute inset-x-[-0.08em] bottom-[0.06em] h-[0.34em] rounded-md bg-yellow" style={{ transformOrigin: "0 50%", transform: `scaleX(${prog(t, T.multiply - 250, 380, EASE.inOut)})` }} /><span className="relative">{word}</span></span> : word}</span>)}
       </h2>
     </div>
   );
