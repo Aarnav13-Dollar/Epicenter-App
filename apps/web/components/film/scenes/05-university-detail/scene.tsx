@@ -8,7 +8,7 @@ import { BookOpen, Bookmark, ChevronLeft, CircleDollarSign, FileText, Graduation
 import { Button, Card, StatusPill, cn } from "@epicenter/ui";
 import { FitRing } from "@/components/universities/fit-ring";
 import { monogram } from "@/lib/university-format";
-import { FilmScene, PhoneSurface } from "@/components/film/timeline";
+import { FilmScene, PhoneSurface, framed, type Box } from "@/components/film/timeline";
 import { EASE, countUp, lerp, prog, rise, tween } from "@/components/film/motion";
 import { UCL } from "./data";
 
@@ -20,7 +20,7 @@ const META_ICONS: LucideIcon[] = [MapPin, GraduationCap, Trophy];
 
 export function UniversityDetailScene() { return <FilmScene duration={DURATION}>{(t) => <Frame t={t} />}</FilmScene>; }
 
-export function Frame({ t }: { t: number }) {
+function FrameInner({ t }: { t: number }) {
   const sw = prog(t, T.switch, 700, EASE.inOut); // Overview → Costs
   const costsOn = t >= T.switch + 120;
   // Parallax scroll: the hero moves up slower than the content below it.
@@ -94,3 +94,7 @@ export function Frame({ t }: { t: number }) {
     </PhoneSurface>
   );
 }
+
+/** Content box in layout coordinates: centred and scaled to fill the frame (timeline.tsx Reframe). */
+export const BOX: Box = { x0: 92, x1: 861, y0: 150, y1: 1500 };
+export const Frame = framed(FrameInner, BOX);

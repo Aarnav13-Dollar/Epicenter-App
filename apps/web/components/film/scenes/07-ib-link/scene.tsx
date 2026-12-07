@@ -6,7 +6,7 @@
 // "Built for the IB" is the storyboard's label, set like the app's yellow-box headings (Alumni Network).
 import { CalendarDays, Clock } from "lucide-react";
 import { Card } from "@epicenter/ui";
-import { FilmScene, PhoneSurface } from "@/components/film/timeline";
+import { FilmScene, PhoneSurface, framed, type Box } from "@/components/film/timeline";
 import { Highlight, press, useAnchor } from "@/components/film/fx";
 import { EASE, lerp, prog, rise, tween } from "@/components/film/motion";
 import { EE, LABEL, PUB } from "./data";
@@ -17,7 +17,7 @@ const S = 1.95;
 
 export function IbLinkScene() { return <FilmScene duration={DURATION}>{(t) => <Frame t={t} />}</FilmScene>; }
 
-export function Frame({ t }: { t: number }) {
+function FrameInner({ t }: { t: number }) {
   const [eeRef, eeAt] = useAnchor<HTMLDivElement>();
   const [bulletRef, bulletAt] = useAnchor<HTMLLIElement>();
   const inL = prog(t, T.ee, 850, EASE.out), inR = prog(t, T.pub, 850, EASE.out);
@@ -80,3 +80,7 @@ function Link({ t, from, to }: { t: number; from: { x: number; y: number }; to: 
     </svg>
   );
 }
+
+/** Content box in layout coordinates: centred and scaled to fill the frame (timeline.tsx Reframe). */
+export const BOX: Box = { x0: 17, x1: 731, y0: 80, y1: 1540 };
+export const Frame = framed(FrameInner, BOX);

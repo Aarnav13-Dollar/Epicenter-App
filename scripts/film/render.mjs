@@ -1,7 +1,7 @@
-// pnpm film:render [scene ...] [--stills] [--at=ms,ms] [--no-alpha] [--url=http://localhost:3200] [--port=3200]
+// pnpm film:render [scene ...] [--stills] [--at=ms,ms] [--no-alpha] [--fps=30] [--blur=3] [--url=http://localhost:3200] [--port=3200]
 //
 // Renders launch-film scenes frame by frame. For each scene: open /film/<id>?render=1 in headless
-// Chromium at the scene's size (1080×1920, device scale 1), drive window.__seek(ms) at 60fps,
+// Chromium at the scene's size (1080×1920, device scale 1), drive window.__seek(ms) at --fps (default 30),
 // screenshot every frame, then encode with ffmpeg:
 //   film-out/<id>.mp4          H.264, CRF 16, 60fps, #FDFDFD background
 //   film-out/<id>_alpha.mov    ProRes 4444 with alpha (UI only, transparent background)
@@ -26,7 +26,12 @@ const val = (n) => flag(n)?.split("=")[1];
 const STILLS_ONLY = Boolean(flag("stills"));
 const ALPHA = !flag("no-alpha");
 const AT = (val("at") ?? "").split(",").filter(Boolean).map(Number);
-const FPS = 60;
+const FPS = Number(val("fps") ?? 30); // the edit's frame rate
+// Motion blur: each output frame averages --blur sub-frames spread over a 180° shutter (half a frame),
+// centred on the frame time. Still frames are unchanged; fast moves get a true, deterministic blur.
+const SUB = Math.max(1, Number(val("blur") ?? 3));
+const SHUTTER = 0.5;
+const subTimes = (i, duration) => Array.from({ length: SUB }, (_, j) => Math.min(duration, Math.max(0, ((i + (SUB > 1 ? (j / (SUB - 1) - 0.5) * SHUTTER : 0)) * 1000) / FPS)));
 
 const registry = readFileSync(join(web, "components/film/registry.ts"), "utf8");
 const all = [...registry.matchAll(/\{ id: "([^"]+)"[^}]*?(?:size: \[(\d+), (\d+)\][^}]*?)?hero: (\d+) \}/g)].map((m) => ({ id: m[1], w: Number(m[2] ?? 1080), h: Number(m[3] ?? 1920), hero: Number(m[4]) }));
@@ -104,15 +109,18 @@ for (const scene of scenes) {
       preview = spawn(previewFfmpeg, ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "pipe:0", "-c:v", "libvpx", "-qmin", "0", "-qmax", "8", "-b:v", "30M", "-deadline", "good", "-cpu-used", "1", "-auto-alt-ref", "0", "-r", String(FPS), join(OUT, "preview", `${scene.id}.webm`)], { stdio: ["pipe", "inherit", "inherit"] });
     }
     for (let i = 0; i < frames; i++) {
-      await seek(pass.page, (i * 1000) / FPS);
-      await pass.page.screenshot({ path: join(dir, `${String(i).padStart(5, "0")}.png`), omitBackground: pass.alpha });
+      const ts = subTimes(i, duration);
+      for (let j = 0; j < SUB; j++) {
+        await seek(pass.page, ts[j]);
+        await pass.page.screenshot({ path: join(dir, `${String(i * SUB + j).padStart(6, "0")}.png`), omitBackground: pass.alpha });
+      }
       if (preview) { const jpg = await pass.page.screenshot({ type: "jpeg", quality: 95 }); if (!preview.stdin.write(jpg)) await new Promise((r) => preview.stdin.once("drain", r)); }
-      if (i % 60 === 0) process.stdout.write(pass.alpha ? "a" : ".");
+      if (i % FPS === 0) process.stdout.write(pass.alpha ? "a" : ".");
     }
     if (preview) { preview.stdin.end(); await new Promise((r) => preview.on("close", r)); }
     await pass.ctx.close();
     if (!ffmpeg) continue;
-    const input = ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(dir, "%05d.png")];
+    const input = ["-y", "-loglevel", "error", "-framerate", String(FPS * SUB), "-i", join(dir, "%06d.png"), ...(SUB > 1 ? ["-vf", `tmix=frames=${SUB},select='eq(mod(n+1,${SUB}),0)',setpts=N/(${FPS}*TB)`] : [])];
     if (pass.alpha) execFileSync(ffmpeg, [...input, "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-vendor", "apl0", "-r", String(FPS), join(OUT, `${scene.id}_alpha.mov`)], { stdio: "inherit" });
     else execFileSync(ffmpeg, [...input, "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart", "-r", String(FPS), join(OUT, `${scene.id}.mp4`)], { stdio: "inherit" });
     rmSync(dir, { recursive: true, force: true });

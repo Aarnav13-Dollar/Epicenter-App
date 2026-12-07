@@ -6,7 +6,7 @@
 // said) with it, and leaves measured "suggest" sentences plain. The film never marks anything the
 // app doesn't.
 import { Card, CardDescription, CardHeader, CardTitle } from "@epicenter/ui";
-import { FilmScene, PhoneSurface } from "@/components/film/timeline";
+import { FilmScene, PhoneSurface, framed, type Box } from "@/components/film/timeline";
 import { EASE, countUp, lerp, prog, rise, tween } from "@/components/film/motion";
 import { INTERESTS, INTEREST_MAX, REASONING, THRIVE, WHO, type Sentence } from "./data";
 
@@ -16,7 +16,7 @@ const S = 2.2;
 
 export function CompassScene() { return <FilmScene duration={DURATION}>{(t) => <Frame t={t} />}</FilmScene>; }
 
-export function Frame({ t }: { t: number }) {
+function FrameInner({ t }: { t: number }) {
   // Scores slide aside to the left as the portrait arrives from the right.
   const aside = prog(t, T.aside, 750, EASE.inOut);
   const enter = prog(t, T.portrait, 850, EASE.out);
@@ -85,3 +85,7 @@ function Part({ t, name, xs, start }: { t: number; name: string; xs: Sentence[];
     </div>
   );
 }
+
+/** Content box in layout coordinates: centred and scaled to fill the frame (timeline.tsx Reframe). */
+export const BOX: Box = { x0: 64, x1: 816, y0: 110, y1: 1564 };
+export const Frame = framed(FrameInner, BOX);

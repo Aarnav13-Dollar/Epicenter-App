@@ -10,7 +10,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Bell, Mic, Pause, Search, Sparkles, Square, Trash2 } from "lucide-react";
 import { AiBadge, Button, cn } from "@epicenter/ui";
-import { FilmScene, PhoneSurface } from "@/components/film/timeline";
+import { FilmScene, PhoneSurface, framed, type Box } from "@/components/film/timeline";
 import { Collapse, Rings, press, useAnchor } from "@/components/film/fx";
 import { DUR, EASE, lerp, prog, rand, rise, tween } from "@/components/film/motion";
 import { NOTE_LINES, SAVED_DATE } from "./data";
@@ -35,7 +35,7 @@ export function VoiceNotesScene() {
 }
 
 /** One frame of the scene. A component (not an inline render prop) so its hooks can read t. */
-export function Frame({ t }: { t: number }) {
+function FrameInner({ t }: { t: number }) {
   const [recRef, recAt] = useAnchor<HTMLSpanElement>({ t, at: T.tap1 });
   const [stopRef, stopAt] = useAnchor<HTMLSpanElement>({ t, at: T.tap2 });
   const [shareRef, shareAt] = useAnchor<HTMLSpanElement>({ t, at: T.tap3 });
@@ -46,7 +46,7 @@ export function Frame({ t }: { t: number }) {
     const recording = t >= T.live && t < T.writing;
     const writing = t >= T.writing && t < T.idle;
     const pSettle = prog(t, T.settle, 620, EASE.out); // collapse starts fast so no gap opens
-    const fadeOut = 1 - prog(t, T.settle - 120, 180); // composer-only parts leave before they collapse
+    const fadeOut = 1 - prog(t, T.settle - 160, 260); // ≥8 frames at 30fps: no pop // composer-only parts leave before they collapse
     const settled = t >= T.settle;
     // Camera: centred on the card, rises as the draft grows, recentres on the saved note.
     const camY = t < T.settle ? tween(t, T.melt, 800, 250, -40, EASE.inOut) : tween(t, T.settle, 800, -40, 170, EASE.inOut);
@@ -91,7 +91,7 @@ export function Frame({ t }: { t: number }) {
           >
             {/* Label row: "Add an update" → the saved note's date, type and AI badge */}
             <div className="relative" style={{ height: settled ? lerp(20, 24, pSettle) : 20 }}>
-              <span className="absolute inset-x-0 top-0 text-sm font-semibold text-ink" style={{ opacity: 1 - prog(t, T.settle - 120, 160) }}>Add an update</span>
+              <span className="absolute inset-x-0 top-0 text-sm font-semibold text-ink" style={{ opacity: 1 - prog(t, T.settle - 160, 260) }}>Add an update</span>
               {settled ? (
                 <div className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-2" style={{ opacity: prog(t, T.settle + 80, 280), transform: `translate3d(0, ${tween(t, T.settle + 80, 420, 8, 0)}px, 0)` }}>
                   <span className="text-sm font-bold text-ink">{SAVED_DATE}</span>
@@ -107,15 +107,15 @@ export function Frame({ t }: { t: number }) {
             <Collapse p={1 - pSettle} o={fadeOut}>
               <div className="flex flex-col gap-1.5">
                 <div className="relative" style={{ height: ctrlH }}>
-                  {t < T.live || t >= T.idle ? (
-                    <div className="absolute left-0 top-0" style={t < T.live ? { ...rise(t, T.rec, { dur: 520, y: 10, scale: 0.9, blur: 0 }), opacity: Math.min(prog(t, T.rec, 400), 1 - prog(t, T.tap1 + 120, 120)) } : { opacity: prog(t, T.idle, 260) }}>
+                  {t < T.tap1 + 280 || t >= T.idle ? (
+                    <div className="absolute left-0 top-0" style={t < T.idle ? { ...rise(t, T.rec, { dur: 520, y: 10, scale: 0.9, blur: 0 }), opacity: Math.min(prog(t, T.rec, 400), 1 - prog(t, T.tap1 + 60, 220, EASE.inOut)) } : { opacity: prog(t, T.idle, 260) }}>
                       <span ref={recRef} className="relative inline-flex" style={{ transform: `scale(${press(t, T.tap1)})` }}>
                         <Button type="button" size="sm" variant="secondary" tabIndex={-1}><Mic aria-hidden />Record meeting</Button>
                       </span>
                     </div>
                   ) : null}
-                  {recording || (t >= T.writing && t < T.writing + 140) ? (
-                    <div className="absolute left-0 top-0 flex w-full flex-col items-start gap-2" style={{ opacity: t >= T.writing ? 1 - prog(t, T.writing, 140) : 1 }}>
+                  {recording || (t >= T.writing && t < T.writing + 240) ? (
+                    <div className="absolute left-0 top-0 flex w-full flex-col items-start gap-2" style={{ opacity: t >= T.writing ? 1 - prog(t, T.writing, 240, EASE.inOut) : 1 }}>
                       <div className="flex items-center gap-2" style={rise(t, T.live, { dur: 420, y: 8, blur: 0 })}>
                         <span role="status" className="inline-flex items-center gap-2 rounded-pill border border-error-border bg-error-bg px-3 py-1.5 text-sm font-bold text-error-ink">
                           <span className="size-2.5 rounded-full bg-error-ink" style={{ opacity: 0.55 + 0.45 * Math.cos(((t - T.live) / 2000) * Math.PI * 2) }} aria-hidden />
@@ -129,7 +129,7 @@ export function Frame({ t }: { t: number }) {
                       <span style={rise(t, T.live + 120, { dur: 420, y: 8, blur: 0 })}><Button type="button" size="sm" variant="ghost" tabIndex={-1}><Trash2 aria-hidden />Discard</Button></span>
                     </div>
                   ) : null}
-                  {writing ? <p role="status" className="absolute left-0 top-0 text-sm text-ink-secondary" style={{ opacity: Math.min(prog(t, T.writing + 60, 200), 1 - prog(t, T.idle - 150, 150)) }}>Writing up your meeting…</p> : null}
+                  {writing ? <p role="status" className="absolute left-0 top-0 text-sm text-ink-secondary" style={{ opacity: Math.min(prog(t, T.writing + 60, 200), 1 - prog(t, T.idle - 220, 220)) }}>Writing up your meeting…</p> : null}
                 </div>
                 <p className="text-xs text-ink-secondary">In a meeting with your counsellor? Record it and get a draft note. Once you share it, you both see it.</p>
               </div>
@@ -220,3 +220,7 @@ function Waveform({ t, widths, offsetX, on }: { t: number; widths: number[]; off
     </div>
   );
 }
+
+/** Content box in layout coordinates: centred and scaled to fill the frame (timeline.tsx Reframe). */
+export const BOX: Box = { x0: 64, x1: 816, y0: 172, y1: 1516 };
+export const Frame = framed(FrameInner, BOX);

@@ -9,7 +9,7 @@ import { Archive, BarChart3, Calendar, ClipboardList, GraduationCap, Handshake, 
 import { Card, cn } from "@epicenter/ui";
 import { AttentionListCard } from "@/components/counsellor/attention-list-card";
 import { OverdueCard } from "@/components/counsellor/overdue-card";
-import { FilmScene, PhoneSurface } from "@/components/film/timeline";
+import { FilmScene, PhoneSurface, framed, type Box } from "@/components/film/timeline";
 import { Highlight } from "@/components/film/fx";
 import { EASE, lerp, prog, rise, tween, typed } from "@/components/film/motion";
 import { AWAITING, EMAIL, EYEBROW, FIRST_NAME, OVERDUE } from "./data";
@@ -21,7 +21,7 @@ const MAIN_X = 312, MAIN_W = 470; // CSS px on the stage
 
 export function DashboardScene() { return <FilmScene duration={DURATION}>{(t) => <Frame t={t} />}</FilmScene>; }
 
-export function Frame({ t }: { t: number }) {
+function FrameInner({ t }: { t: number }) {
   // Camera: wide on sidebar + greeting, then pushes in on the widget column.
   const p = prog(t, T.push, 1000, EASE.inOut);
   const scale = lerp(1.25, 1.72, p);
@@ -85,3 +85,7 @@ export function Frame({ t }: { t: number }) {
     </PhoneSurface>
   );
 }
+
+/** Content box in layout coordinates: centred and scaled to fill the frame (timeline.tsx Reframe). */
+export const BOX: Box = { x0: 80, x1: 878, y0: 118, y1: 1458 };
+export const Frame = framed(FrameInner, BOX);

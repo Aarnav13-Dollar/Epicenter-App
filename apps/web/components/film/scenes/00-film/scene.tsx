@@ -14,11 +14,11 @@ import * as S08 from "../08-alumni/scene";
 import * as S09 from "../09-approve/scene";
 import * as S10 from "../10-parent/scene";
 import * as S11 from "../11-archive/scene";
-import * as END from "../end-card/scene";
+import * as END from "../end-card-v2/scene";
 
 export const PARTS: Part[] = [
   ["01-dashboard", S01], ["02-voice-notes", S02], ["03-compass", S03], ["04-universities", S04], ["05-university-detail", S05], ["06-profile-builder", S06],
-  ["07-ib-link", S07], ["08-alumni", S08], ["09-approve", S09], ["10-parent", S10], ["11-archive", S11], ["end-card", END],
+  ["07-ib-link", S07], ["08-alumni", S08], ["09-approve", S09], ["10-parent", S10], ["11-archive", S11], ["end-card-v2", END],
 ].map(([id, m]) => { const mod = m as { Frame: Part["Frame"]; DURATION: number }; return { id: id as string, Frame: mod.Frame, duration: mod.DURATION }; });
 
 export const DURATION = sequenceDuration(PARTS);

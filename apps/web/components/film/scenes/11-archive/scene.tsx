@@ -6,7 +6,7 @@
 // Brief doesn't exist yet: its pages are placeholders from data.ts (BRIEF_PAGES), easy to swap.
 import { ChevronRight, Pencil } from "lucide-react";
 import { Button, Card, StatusPill } from "@epicenter/ui";
-import { FilmScene, PhoneSurface } from "@/components/film/timeline";
+import { FilmScene, PhoneSurface, framed, type Box } from "@/components/film/timeline";
 import { Rings, press, useAnchor } from "@/components/film/fx";
 import { EASE, lerp, prog, rise, tween } from "@/components/film/motion";
 import { BRIEF_PAGES, GRAD, type BriefPage } from "./data";
@@ -17,7 +17,7 @@ const S = 1.9, W = 440;
 
 export function ArchiveScene() { return <FilmScene duration={DURATION}>{(t) => <Frame t={t} />}</FilmScene>; }
 
-export function Frame({ t }: { t: number }) {
+function FrameInner({ t }: { t: number }) {
   const [rowRef, rowAt] = useAnchor<HTMLDivElement>({ t, at: T.tap });
   const open = prog(t, T.open, 650, EASE.inOut);
   // The entry slides up out of the archive like a file pulled from a drawer.
@@ -94,3 +94,7 @@ function Page({ pg, cover }: { pg: BriefPage; cover: boolean }) {
     </div>
   );
 }
+
+/** Content box in layout coordinates: centred and scaled to fill the frame (timeline.tsx Reframe). */
+export const BOX: Box = { x0: 50, x1: 949, y0: 209, y1: 1334 };
+export const Frame = framed(FrameInner, BOX);

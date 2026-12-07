@@ -23,7 +23,8 @@ export function bezier(x1: number, y1: number, x2: number, y2: number): Ease {
 /** The house curves. No overshoot, no bounce, anywhere. */
 export const EASE = {
   /** Default for entrances and moves: fast start, long soft landing. */
-  out: bezier(0.2, 0.7, 0.2, 1),
+  // Softened for 30fps delivery: gentler first frames (no jump on frame 1), longer settle.
+  out: bezier(0.22, 0.61, 0.16, 1),
   /** Camera moves and big transforms that start from rest. */
   inOut: bezier(0.65, 0, 0.35, 1),
   /** Exits only. */
@@ -36,10 +37,10 @@ export const EASE = {
 /** Standard timings, ms. The skill documents these; scenes should not invent new ones. */
 export const DUR = {
   micro: 180, // press, tick, pill pop
-  enter: 600, // a card or element arriving
+  enter: 700, // a card or element arriving
   move: 900, // a camera push or a cross-screen move
   draw: 1000, // ring, bar or line drawing on
-  stagger: 70, // between siblings in a list
+  stagger: 60, // between siblings in a list
   type: 28, // per character for type-on text
   hold: 500, // still frames at the end of every scene, for the cut
 } as const;

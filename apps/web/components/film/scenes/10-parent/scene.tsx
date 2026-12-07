@@ -6,7 +6,7 @@
 // assemble into the one read-only page a parent sees.
 import { Card, CardHeader, CardTitle } from "@epicenter/ui";
 import { CompassScores } from "@/components/compass/compass-scores";
-import { FilmScene, PhoneSurface } from "@/components/film/timeline";
+import { FilmScene, PhoneSurface, framed, type Box } from "@/components/film/timeline";
 import { EASE, explodeLayer, explodeStage, lerp, prog } from "@/components/film/motion";
 import { CHILD, FACTS, INTEREST_SCORES, NOTES, WHO } from "./data";
 
@@ -16,7 +16,7 @@ const S = 1.25, W = 460;
 
 export function ParentScene() { return <FilmScene duration={DURATION}>{(t) => <Frame t={t} />}</FilmScene>; }
 
-export function Frame({ t }: { t: number }) {
+function FrameInner({ t }: { t: number }) {
   const p = prog(t, T.assemble, 1500, EASE.inOut);
   // A slow drift while exploded, so the layers read as floating, not frozen.
   const drift = (1 - p) * Math.sin(t / 700) * 4;
@@ -51,3 +51,7 @@ export function Frame({ t }: { t: number }) {
     </PhoneSurface>
   );
 }
+
+/** Content box in layout coordinates: centred and scaled to fill the frame (timeline.tsx Reframe). */
+export const BOX: Box = { x0: 222, x1: 777, y0: 75, y1: 1458 };
+export const Frame = framed(FrameInner, BOX);

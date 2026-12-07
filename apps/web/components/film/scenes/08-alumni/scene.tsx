@@ -7,7 +7,7 @@
 import { ChevronLeft, HandHelping, Landmark, MapPin, School, Share } from "lucide-react";
 import { Button, buttonVariants, cn } from "@epicenter/ui";
 import { AlumniCard, Avatar, LinkedInGlyph } from "@/components/alumni/alumni-card";
-import { FilmScene, PhoneSurface } from "@/components/film/timeline";
+import { FilmScene, PhoneSurface, framed, type Box } from "@/components/film/timeline";
 import { Rings, press, useAnchor } from "@/components/film/fx";
 import { EASE, lerp, prog, rise, tween, typed } from "@/components/film/motion";
 import { AARNAV, GRID, PROFILE, REQUEST } from "./data";
@@ -18,7 +18,7 @@ const GRID_W = 760;
 
 export function AlumniScene() { return <FilmScene duration={DURATION}>{(t) => <Frame t={t} />}</FilmScene>; }
 
-export function Frame({ t }: { t: number }) {
+function FrameInner({ t }: { t: number }) {
   const push = prog(t, T.push, 800, EASE.inOut);
   const expand = prog(t, T.expand, 450, EASE.inOut);
   return (
@@ -105,3 +105,7 @@ function Profile({ t }: { t: number }) {
     </PhoneSurface>
   );
 }
+
+/** Content box in layout coordinates: centred and scaled to fill the frame (timeline.tsx Reframe). */
+export const BOX: Box = { x0: 17, x1: 772, y0: 260, y1: 1820 };
+export const Frame = framed(FrameInner, BOX);

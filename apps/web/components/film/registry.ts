@@ -18,5 +18,11 @@ export const SCENES: SceneDef[] = [
   { id: "t-ripple-yellow", beat: "Transition: rings ripple wipe (yellow)", hero: 600 },
   { id: "t-highlight", beat: "Transition: highlighter sweep", hero: 500 },
   { id: "end-card", beat: "End card", hero: 3600 },
+  { id: "end-card-v2", beat: "End card v2: the real mark draws, wordmark, tagline", hero: 4200 },
+  { id: "type-01", beat: "Typography card 1", hero: 3000 },
+  { id: "type-02", beat: "Typography card 2", hero: 3000 },
+  { id: "type-03", beat: "Typography card 3", hero: 3000 },
+  { id: "type-04", beat: "Typography card 4", hero: 3000 },
+  { id: "type-05", beat: "Typography card 5", hero: 3000 },
   { id: "wide-frame", beat: "16:9 projector frame", size: [1920, 1080], hero: 4600 },
 ];

@@ -7,7 +7,7 @@
 import { Bookmark, ChevronRight, GraduationCap, MapPin, Sparkles, Trophy, type LucideIcon } from "lucide-react";
 import { Card, StatusPill, cn } from "@epicenter/ui";
 import { FitRing, Monogram } from "@/components/universities/fit-ring";
-import { FilmScene, PhoneSurface } from "@/components/film/timeline";
+import { FilmScene, PhoneSurface, framed, type Box } from "@/components/film/timeline";
 import { Rings, press, useAnchor } from "@/components/film/fx";
 import { EASE, countUp, depth, prog, rise, tween } from "@/components/film/motion";
 import { NOT_VERIFIED, UNIS } from "./data";
@@ -19,7 +19,7 @@ const CHIPS: [string, LucideIcon][] = [["Find my best matches", Sparkles], ["Whe
 
 export function UniversitiesScene() { return <FilmScene duration={DURATION}>{(t) => <Frame t={t} />}</FilmScene>; }
 
-export function Frame({ t }: { t: number }) {
+function FrameInner({ t }: { t: number }) {
   const [chipRef, chipAt] = useAnchor<HTMLSpanElement>({ t, at: T.tap });
   const on = t >= T.tap + 120;
   return (
@@ -83,3 +83,7 @@ export function Frame({ t }: { t: number }) {
     </PhoneSurface>
   );
 }
+
+/** Content box in layout coordinates: centred and scaled to fill the frame (timeline.tsx Reframe). */
+export const BOX: Box = { x0: 52, x1: 884, y0: 4, y1: 1412 };
+export const Frame = framed(FrameInner, BOX);

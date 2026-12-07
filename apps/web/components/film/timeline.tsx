@@ -88,3 +88,30 @@ export function PhoneSurface({ x, y, scale, width = 390, style, children }: { x:
     </div>
   );
 }
+
+/**
+ * Framing: every product scene's content box (canvas px, as the scene lays it out) is centred in the
+ * 1080×1920 frame and scaled up to fill it: at most 920px wide (80px margins) and 1500px tall,
+ * centred on y=880, never shrunk, at most 1.3×. Scenes were laid out hugging the left edge (for the
+ * Reels right-hand safe zone); the edit plays them full-frame, so they are centred here instead.
+ */
+export type Box = { x0: number; x1: number; y0: number; y1: number };
+const FIT = { w: 920, h: 1500, cx: 540, cy: 880 };
+export function reframe(box: Box) {
+  const k = Math.min(1.3, Math.max(1, Math.min(FIT.w / (box.x1 - box.x0), FIT.h / (box.y1 - box.y0))));
+  return { k, tx: FIT.cx - (k * (box.x0 + box.x1)) / 2, ty: FIT.cy - (k * (box.y0 + box.y1)) / 2 };
+}
+export function Reframe({ box, children }: { box: Box; children: ReactNode }) {
+  const { k, tx, ty } = reframe(box);
+  return <div data-film-reframe className="absolute left-0 top-0 h-full w-full" style={{ transform: `translate3d(${tx}px, ${ty}px, 0) scale(${k})`, transformOrigin: "0 0" }}>{children}</div>;
+}
+/** Cancels the scene's Reframe for an element laid out in frame coordinates (e.g. a centred toast). */
+export function unframe(box: Box): React.CSSProperties {
+  const { k, tx, ty } = reframe(box);
+  return { position: "absolute", left: 0, top: 0, width: CANVAS.w, height: CANVAS.h, transform: `scale(${1 / k}) translate3d(${-tx}px, ${-ty}px, 0)`, transformOrigin: "0 0" };
+}
+/** Wraps a scene's Frame in its Reframe. */
+export function framed(Inner: (p: { t: number }) => React.ReactElement, box: Box) {
+  const Framed = ({ t }: { t: number }) => <Reframe box={box}><Inner t={t} /></Reframe>;
+  return Framed;
+}

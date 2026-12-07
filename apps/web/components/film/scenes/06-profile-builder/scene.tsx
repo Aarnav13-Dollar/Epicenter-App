@@ -10,7 +10,7 @@ import { Check, Circle, ExternalLink, Plus, Search, X } from "lucide-react";
 import { Button, Card, StatusPill } from "@epicenter/ui";
 import { OpportunityCard } from "@/components/opportunities/opportunity-card";
 import { TrackControl } from "@/components/builder/builder-browse";
-import { FilmScene, PhoneSurface } from "@/components/film/timeline";
+import { FilmScene, PhoneSurface, framed, type Box, unframe } from "@/components/film/timeline";
 import { Rings, press, useAnchor } from "@/components/film/fx";
 import { EASE, curve, lerp, motionBlur, prog, rise, tween, typed } from "@/components/film/motion";
 import { ECONOMETRICS, EXISTING, MILESTONE, QUERY } from "./data";
@@ -21,7 +21,7 @@ const S = 2.2;
 
 export function ProfileBuilderScene() { return <FilmScene duration={DURATION}>{(t) => <Frame t={t} />}</FilmScene>; }
 
-export function Frame({ t }: { t: number }) {
+function FrameInner({ t }: { t: number }) {
   const [addRef, addAt] = useAnchor<HTMLSpanElement>({ t, at: T.tap });
   const [slotRef, slotAt] = useAnchor<HTMLDivElement>({ t, at: T.fly });
   const added = t >= T.tap + 140;
@@ -40,7 +40,7 @@ export function Frame({ t }: { t: number }) {
                 {t >= T.type && t < T.results + 200 ? <span className="ml-px inline-block h-[1em] w-px translate-y-[2px] bg-ink" style={{ opacity: Math.floor(t / 350) % 2 ? 0.2 : 1 }} /> : null}
               </span>
             </label>
-            <p className="text-sm text-ink-secondary" style={{ opacity: prog(t, T.results, 300) }}>Matching “{QUERY}”</p>
+            <p className="text-sm text-ink-secondary" style={rise(t, T.results, { dur: 420, y: 8, blur: 0 })}>Matching “{QUERY}”</p>
             <div style={rise(t, T.results + 80, { y: 50, blur: 10, dur: 700 })}>
               <OpportunityCard o={ECONOMETRICS}>
                 <TrackControl id={ECONOMETRICS.id} title={ECONOMETRICS.title} selfDirected={false} initial={null} />
@@ -81,8 +81,8 @@ export function Frame({ t }: { t: number }) {
       </PhoneSurface>
 
       {/* Toast (components/shared/toast.tsx), above the unsafe bottom band */}
-      {t >= T.toast && t < T.land + 300 ? (
-        <div className="absolute inset-x-0 flex justify-center px-10" style={{ top: 1290, opacity: Math.min(prog(t, T.toast, 220), 1 - prog(t, T.land, 300)), transform: `translate3d(0, ${tween(t, T.toast, 450, -24, 0)}px, 0)` }}>
+      {t >= T.toast && t < T.land + 360 ? (<div style={unframe(BOX)}>
+        <div className="absolute inset-x-0 flex justify-center px-10" style={{ top: 1450, opacity: Math.min(prog(t, T.toast, 320), 1 - prog(t, T.land, 360)), transform: `translate3d(0, ${tween(t, T.toast, 450, -24, 0)}px, 0)` }}>
           <div className="flex max-w-xl origin-top items-center gap-3 rounded-lg border border-black/[0.08] bg-glass-heavy px-4 py-3 text-sm text-ink shadow-glass-float" style={{ transform: "scale(2)" }}>
             <span className="grid size-7 shrink-0 place-items-center rounded-pill bg-yellow text-ink"><Check className="size-4" aria-hidden /></span>
             <p>Added to your roadmap under <em className="font-semibold not-italic">{MILESTONE}</em></p>
@@ -90,7 +90,7 @@ export function Frame({ t }: { t: number }) {
             <span className="grid size-8 shrink-0 place-items-center rounded-md text-ink-secondary"><X className="size-4" aria-hidden /></span>
           </div>
         </div>
-      ) : null}
+      </div>) : null}
     </>
   );
 }
@@ -115,16 +115,20 @@ function DrawnCheck({ p }: { p: number }) {
 
 /** The added item as a chip, flying on a curve from the Add button into its roadmap slot. */
 function FlyingItem({ t, from, to }: { t: number; from: { x: number; y: number }; to: { x: number; y: number } }) {
-  if (t < T.fly || t >= T.land + 80) return null;
+  if (t < T.fly || t >= T.land + 240) return null;
   const at = (tt: number) => prog(tt, T.fly, T.land - T.fly, EASE.inOut);
   const ctrl: [number, number] = [(from.x + to.x) / 2 + 120, Math.min(from.y, to.y) - 140];
   const [x, y] = curve(at(t), [from.x, from.y], ctrl, [to.x, to.y]);
   const blur = motionBlur((tt) => curve(at(tt), [from.x, from.y], ctrl, [to.x, to.y])[1], t, 1.2);
   return (
-    <div className="absolute left-0 top-0" style={{ transform: `translate3d(${x - 90}px, ${y - 18}px, 0) scale(${lerp(1.05, 0.92, at(t))})`, filter: blur, opacity: 1 - prog(t, T.land, 80) }}>
+    <div className="absolute left-0 top-0" style={{ transform: `translate3d(${x - 90}px, ${y - 18}px, 0) scale(${lerp(1.05, 0.92, at(t))})`, filter: blur, opacity: 1 - prog(t, T.land, 220) }}>
       <span className="inline-flex h-9 w-[180px] items-center gap-2 rounded-md border border-border-soft bg-surface-raised px-3 text-sm font-medium text-ink shadow-glass-float">
         <span className="size-2 rounded-full bg-yellow" aria-hidden />{ECONOMETRICS.title}
       </span>
     </div>
   );
 }
+
+/** Content box in layout coordinates: centred and scaled to fill the frame (timeline.tsx Reframe). */
+export const BOX: Box = { x0: 64, x1: 816, y0: 216, y1: 1400 };
+export const Frame = framed(FrameInner, BOX);

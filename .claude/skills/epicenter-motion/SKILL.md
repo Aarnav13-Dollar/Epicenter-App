@@ -63,14 +63,19 @@ state a live demo depends on (check `docs/DEMO_SCRIPT_STAGE*.md`).
 
 | | |
 |---|---|
-| Vertical (Reels, film) | 1080×1920, 9:16, **60fps**, device scale 1 |
-| Safe zones | nothing key in the **bottom 20%** (y > 1536) or **right 15%** (x > 918). Check with `?guides=1` |
+| Vertical (Reels, film) | 1080×1920, 9:16, **30fps (the edit's rate), rendered with 3-sample motion blur**, device scale 1. Match the edit's fps exactly: a 60fps clip dropped into a 30fps timeline loses every other frame and fast moves step |
+| Safe zones | keep captions/CTAs out of the **bottom 20%** (y > 1536); the UI itself is centred and may use the full width (see Framing) |
 | Length | 3–5 s per scene, the last ~0.5 s still (a hold for the cut). A signature shot may run a little longer; log why |
 | Projector | `wide-frame`: 1920×1080, the vertical film centred, yellow side panels with the logo and a headline slot |
 | Text | **No captions or voiceover text baked in.** Those go in the edit. Real on-screen UI text is fine |
 
-Framing that works: phone-width UI (390 CSS px) scaled ~2.2× with `PhoneSurface`, card left edge at
-x≈64, right edge ≤ ~850, so content sits inside the safe area with air around it.
+**Framing: centred and filling the frame.** Lay a scene out however is convenient (phone-width UI,
+390 CSS px, ~2.2× with `PhoneSurface`), then give it a content box and export
+`Frame = framed(FrameInner, BOX)` (`timeline.tsx`). `Reframe` centres the box on x=540, y=880 and
+scales it to ≤920px wide / ≤1500px tall (never shrinks, ≤1.3×). The first film hugged the left edge
+for the Reels right-hand safe zone and the PO found it "too left sided" once it played full-frame:
+centre, don't left-align. Measure the box from the hero still (content, not shadows). Anything laid
+out in frame coordinates inside the scene (a centred toast) goes in `<div style={unframe(BOX)}>`.
 
 ## Motion language
 
@@ -79,11 +84,12 @@ All from `apps/web/components/film/motion.ts` and `fx.tsx`; code for each is in
 
 | Thing | Value |
 |---|---|
-| Default ease (entrances, moves) | `EASE.out` = `cubic-bezier(0.2, 0.7, 0.2, 1)` |
+| Default ease (entrances, moves) | `EASE.out` = `cubic-bezier(0.22, 0.61, 0.16, 1)`: a gentle first frame and a long soft settle (the old 0.2, 0.7 curve jumped on frame 1 at 30fps) |
 | Camera / big transforms from rest | `EASE.inOut` = `cubic-bezier(0.65, 0, 0.35, 1)` |
 | Strokes, fills, count-ups | `EASE.draw` = `cubic-bezier(0.33, 0, 0.15, 1)` |
 | Exits | `EASE.in`; exits are faster than entrances |
-| Durations (`DUR`) | micro 180 (press, pill pop) · enter 600 · move 900 · draw 1000 · stagger 70 · type 28/char · hold 500 |
+| Durations (`DUR`) | micro 180 (press, pill pop) · enter 700 · move 900 · draw 1000 · stagger 60 (siblings overlap) · type 28/char · hold 500 |
+| Minimum fade | **≥ 200ms (6 frames at 30fps) for anything that appears or disappears.** 80–150ms fades read as pops in the edit. Never unmount an element before its fade-out ends |
 | Entrance (`rise`) | 24px up, fade, 6px de-blur, 600ms |
 | Press (`press`) | scale to 0.96 and back, 2×180ms: the Button's own `active:scale`, made seekable |
 | Camera | slow push-ins of 2–3% over the shot; pans with `EASE.inOut` over 700–900ms; parallax chrome (topbar) out faster than content |
@@ -106,7 +112,13 @@ Signature patterns (each in `references/patterns.md` with code):
   assembling over ~1200ms `EASE.inOut`.
 - **Count-up**: `countUp(t, start, to)` with `EASE.draw`, synced to the bar or ring drawing it.
 - **Collapse/settle**: when a composer becomes the saved thing, fade its extra parts first
-  (180ms), then collapse heights with `EASE.out` so no gap opens.
+  (260ms), then collapse heights with `EASE.out` so no gap opens.
+- **Typography card** (`scenes/type-cards`): Satoshi Bold on white, word by word (`rise` 700ms,
+  46px, 8px blur, 110ms apart, overlapping), then one highlighter sweep across the key words
+  (300ms between words so it reads as one stroke), still hold. Size so the longest line fits 900px.
+- **Logo reveal** (`end-card-v2`): the real `brand/logo/epicenter-mark.svg` (served unchanged by
+  `/film/asset/[name]`), drawn through a mask of 2° sectors whose radius grows in a clockwise
+  staggered wave. Never redraw the mark; slow rotation must come to rest before the hold.
 
 ## Between scenes: the hand-off (never a hard cut, never a crossfade)
 
@@ -143,10 +155,12 @@ transitions (they're frozen anyway), no fetches. Pattern:
 ```tsx
 export const DURATION = 4500;
 export function MyScene() { return <FilmScene duration={DURATION}>{(t) => <Frame t={t} />}</FilmScene>; }
-function Frame({ t }: { t: number }) {   // a component, so hooks (useAnchor, measuring) can read t
+function FrameInner({ t }: { t: number }) {   // a component, so hooks (useAnchor, measuring) can read t
   const [ref, at] = useAnchor<HTMLSpanElement>({ t, at: T.tap });
   return (<PhoneSurface x={64 - 24 * 2.2} y={200} scale={2.2}> … </PhoneSurface>);
 }
+export const BOX: Box = { x0: 64, x1: 816, y0: 200, y1: 1400 }; // content box, layout coords
+export const Frame = framed(FrameInner, BOX);   // centred + scaled to fill
 ```
 
 Then register it in `registry.ts` (`hero` = the ms of its best still, inside the hold).
@@ -156,11 +170,12 @@ Then register it in `registry.ts` (`hero` = the ms of its best still, inside the
 
 ```
 pnpm film:render <id> --stills --at=1200,2400   # hero still + extra frames only (fast, for checking)
-pnpm film:render <id>                            # full: frames at 60fps, then encode
+pnpm film:render <id>                            # full: 30fps, 3 sub-frames per frame (180° shutter), encode
+pnpm film:render <id> --fps=60 --blur=1          # other rates / no motion blur
 pnpm film:render                                 # every clip in the registry, incl. 00-film
 ```
 
-Outputs: `film-out/<id>.mp4` (H.264, CRF 16, 60fps, yuv420p, white), `film-out/<id>_alpha.mov`
+Outputs: `film-out/<id>.mp4` (H.264, CRF 16, 30fps, yuv420p, white), `film-out/<id>_alpha.mov`
 (ProRes 4444 with alpha, UI only), `film-out/stills/<id>.png` (hero) and `<id>@<ms>.png`. It needs a
 real ffmpeg (`brew install ffmpeg`); without one it keeps the PNG frames in `film-out/frames/` and
 writes a review-only `film-out/preview/<id>.webm` with Playwright's bundled ffmpeg. Never install
@@ -189,6 +204,12 @@ system packages silently. Use `--port=` to keep parallel previews apart.
   ~100ms and keep the camera still while they swap.
 - Next's dev error badge is hidden in film pages; still, check the console is clean.
 - `--stills --at=` writes `<id>@<ms>.png`; the hero is always `<id>.png`.
+- **Review the edit, not just the clip.** Diff consecutive frames of the edit (`scratch: mean |Δ|`
+  per frame): a single-frame spike with still neighbours is a pop; a zero inside motion is a
+  duplicated frame. Fix pops at the source (fade length), not with a dissolve in the edit.
+- **SFX** come from `scripts/film/sfx.py`: synthesised clicks, pops, ticks, whooshes, a shimmer and
+  one low hit, placed from the scenes' `T` beats and snapped to the edit's frames. Stem only; never
+  touch the edit's own mix.
 
 ## Guardrails
 
@@ -207,7 +228,7 @@ system packages silently. Use `--port=` to keep parallel previews apart.
 ## Checklist before calling a clip done
 
 1. Hero still beside its reference screenshot: same layout, copy, icons, colours?
-2. `?guides=1`: nothing key in the bottom 20% or right 15%?
-3. Every move uses `EASE`/`DUR`; nothing bounces; the last ~0.5 s is still?
+2. Centred: the content box's centre at x≈540, filling ~85% of the width? Nothing key in the bottom 20%?
+3. Every move uses `EASE`/`DUR`; nothing bounces; no fade under 200ms; the last ~0.5 s is still?
 4. White background, yellow the only accent, logo untouched?
-5. Rendered with `pnpm film:render`, and the frames scrubbed at each beat (taps, hand-offs, settle)?
+5. Rendered with `pnpm film:render` at the edit's fps, and the frames scrubbed at each beat (taps, hand-offs, settle)?

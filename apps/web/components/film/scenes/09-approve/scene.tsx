@@ -7,7 +7,7 @@
 // product's rule: nothing reaches the student until the counsellor approves.
 import { Calendar, Check, Circle, Trash2 } from "lucide-react";
 import { Button, Card, CardDescription, CardTitle } from "@epicenter/ui";
-import { FilmScene, PhoneSurface } from "@/components/film/timeline";
+import { FilmScene, PhoneSurface, framed, type Box } from "@/components/film/timeline";
 import { Cursor, Rings, press, useAnchor } from "@/components/film/fx";
 import { EASE, lerp, prog, rise, tween } from "@/components/film/motion";
 import { FIRST, MILESTONE, REQUEST, TASKS, WINDOW } from "./data";
@@ -19,7 +19,7 @@ const field = "rounded-md border border-border-strong bg-surface-raised px-3 py-
 
 export function ApproveScene() { return <FilmScene duration={DURATION}>{(t) => <Frame t={t} />}</FilmScene>; }
 
-export function Frame({ t }: { t: number }) {
+function FrameInner({ t }: { t: number }) {
   const [reviewRef, reviewAt] = useAnchor<HTMLSpanElement>({ t, at: T.tap1 });
   const [approveRef, approveAt] = useAnchor<HTMLSpanElement>({ t, at: T.tap2 });
   const dOpen = Math.min(prog(t, T.dialog, 260), 1 - prog(t, T.close, 220));
@@ -109,3 +109,7 @@ function Sheen({ t }: { t: number }) {
   if (p <= 0 || p >= 1) return null;
   return <span aria-hidden className="pointer-events-none absolute inset-y-0 w-1/3" style={{ left: `${lerp(-40, 110, p)}%`, background: "linear-gradient(100deg, transparent, rgba(237,192,1,.10), transparent)" }} />;
 }
+
+/** Content box in layout coordinates: centred and scaled to fill the frame (timeline.tsx Reframe). */
+export const BOX: Box = { x0: 64, x1: 747, y0: 60, y1: 1340 };
+export const Frame = framed(FrameInner, BOX);
