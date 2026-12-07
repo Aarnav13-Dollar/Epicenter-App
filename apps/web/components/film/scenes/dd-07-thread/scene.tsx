@@ -1,7 +1,7 @@
 "use client";
 // dd-07-thread: EVIDENCE, email thread. "PAIN 04" eyebrow. A generic thread (THREAD, dd/shared: no
 // real names or addresses) scrolls up slowly and endlessly behind, muted; it eases to rest a second
-// before the end so the hold is still. "Parents left guessing." lands at the bottom on "parents";
+// before the end so the hold is still. "Parents left guessing." lands at the bottom on "parents" (word + 2 frames);
 // the sub-line (the storyboard card's own thread text) lands on "emails". Scene 15 collapses this
 // same THREAD into the four parent tiles.
 import { Paperclip } from "lucide-react";
@@ -9,10 +9,11 @@ import { FilmScene } from "@/components/film/timeline";
 import { prog, rise } from "@/components/film/motion";
 import { DepthDrift, H, THREAD, W } from "@/components/film/dd/shared";
 import { vo } from "@/components/film/dd/vo";
+import { land } from "../dd-03-turn-heard/words";
 
 const V = vo("dd-07-thread");
 export const DURATION = V.duration;
-const T = { eyebrow: 150, headline: V.word("parents") - 80, sub: V.word("emails") - 60, stop: DURATION - 1000 };
+const T = { eyebrow: 150, headline: V.word("parents"), sub: V.word("emails"), stop: DURATION - 750 };
 const ROW_H = 148, SPEED = 0.07; // px per ms
 
 export function Dd07ThreadScene() { return <FilmScene duration={DURATION} width={W} height={H}>{(t) => <Frame t={t} />}</FilmScene>; }
@@ -51,8 +52,8 @@ export function Frame({ t }: { t: number }) {
       <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(rgba(253,253,253,1) 0%, rgba(253,253,253,0) 22%, rgba(253,253,253,0) 45%, rgba(253,253,253,.96) 70%, #FDFDFD 100%)" }} />
       <p className="absolute font-bold uppercase text-ink" style={{ left: 160, top: 120, fontSize: 24, letterSpacing: "0.16em", ...rise(t, T.eyebrow, { y: 12, blur: 0, dur: 500 }) }}>Pain 04</p>
       <div className="absolute" style={{ left: 160, bottom: 130 }}>
-        <p className="font-bold text-ink" style={{ fontSize: 128, letterSpacing: "-0.04em", lineHeight: 1, ...rise(t, T.headline, { dur: 800, y: 50, blur: 10 }) }}>Parents left guessing.</p>
-        <div style={rise(t, T.sub, { dur: 600, y: 20, blur: 6 })}>
+        <p className="font-bold text-ink" style={{ fontSize: 128, letterSpacing: "-0.04em", lineHeight: 1, ...land(t, T.headline, { dur: 550, y: 44, blur: 10 }) }}>Parents left guessing.</p>
+        <div style={land(t, T.sub, { dur: 450, y: 20, blur: 6 })}>
           <p className="mt-7 flex items-center gap-4 font-medium text-ink" style={{ fontSize: 38, opacity: 0.6 }}>Re: Re: Fwd: Term 2 update, shortlist v4 (final) <span className="flex items-center gap-2 rounded-full border border-black/25 px-4 py-1 text-[30px]"><Paperclip className="size-7" aria-hidden />FINAL.xlsx</span></p>
         </div>
       </div>
