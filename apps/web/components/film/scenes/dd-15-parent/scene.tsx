@@ -11,7 +11,7 @@ import { Mail } from "lucide-react";
 import { Card, CardHeader, CardTitle } from "@epicenter/ui";
 import { CompassScores } from "@/components/compass/compass-scores";
 import { FilmScene } from "@/components/film/timeline";
-import { EASE, lerp, prog, rise } from "@/components/film/motion";
+import { EASE, lerp, motionBlur, prog, rise, tween } from "@/components/film/motion";
 import { DepthDrift, DesktopSurface, DESKTOP, H, THREAD, W } from "@/components/film/dd/shared";
 import { vo } from "@/components/film/dd/vo";
 import { MAIN, Shell, useBox } from "../dd-12-universities/shell";
@@ -19,12 +19,19 @@ import { CHILD, FACTS, FOUR, NOTES, SCORES, WHO } from "./data";
 
 const V = vo("dd-15-parent");
 export const DURATION = V.duration;
-// Synced to take 14 (real VO: "Parents got a simple view, just the four things that actually matter.").
+// Driven by take 14 ("Parents got a simple view, just the four things that actually matter.").
 // The thread collapses so the four tiles and the title land on "four" (+2 frames); the tiles fly onto the
-// dashboard after "matter"; then, in silence, the four items light one per beat and the last holds > 2 s.
+// dashboard's four items on "things"; the items light in turn and stay lit through "actually matter"
+// (the scene's one hold, while the voice says it). The dashboard is framed whole (no scrolling), with a
+// slow camera drift.
 const FOUR_AT = V.word("four") + 67;
-const T = { thread: 0, eyebrow: 300, title: FOUR_AT, collapse: FOUR_AT - 320, tiles: FOUR_AT - 120, fly: V.word("matter") + 450, flyDur: 850, app: V.word("matter") + 600 };
-const LIGHT = [T.app + 1000, T.app + 2000, T.app + 3000, T.app + 4000];
+const T = { thread: 0, eyebrow: 300, title: FOUR_AT, collapse: FOUR_AT - 320, tiles: FOUR_AT - 120, fly: V.word("things") + 60, flyDur: 650, app: V.word("things") + 120 };
+const LIGHT = [0, 1, 2, 3].map((i) => T.fly + T.flyDur + i * 70 - 120 + i * 180);
+// Camera: one continuous scroll brings the fourth item (Assessment scores) into view by ~4.3 s (the shell
+// clips its content to the viewport, so a zoom-out can't show it), with a slow push. frame = O + (P − O)·s.
+const CAM_O: [number, number] = [W * 0.5, H * 0.5];
+const camScale = (t: number) => tween(t, T.app, DURATION - T.app, 1, 1.015, EASE.linear);
+const SCROLL_END = 4300;
 const K = DESKTOP.k;
 const ROW = 72; // thread row height, frame px
 const TILE = { w: 500, h: 132, gap: 24, cx: 960, cy: 690 };
@@ -40,6 +47,8 @@ export function Frame({ t }: { t: number }) {
 }
 
 type Box = { x: number; y: number; w: number; h: number } | null;
+/** One unbroken scroll from the top to the scores, from the app's entrance to SCROLL_END. */
+const scrollAt = (t: number, max: number) => tween(t, T.app, SCROLL_END - T.app, 0, max, EASE.inOut);
 
 function Scene({ t }: { t: number }) {
   const [whoRef, who] = useBox<HTMLDivElement>();
@@ -48,25 +57,22 @@ function Scene({ t }: { t: number }) {
   const [scoresRef, scores] = useBox<HTMLElement>();
   const boxes: Box[] = [who, notes, meet, scores];
   // Scroll so each lit item is in view (main shows ~700 px below its top at y=88).
-  const view = 690;
-  const need = (b: Box, max = Infinity) => (b ? Math.max(0, b.y - MAIN.parent.y + Math.min(b.h, max) - view) : 0);
-  const targets = [0, need(notes), need(notes), need(scores, 330)];
-  let scroll = 0;
-  for (let i = 1; i < 4; i++) scroll = lerp(scroll, targets[i]!, prog(t, LIGHT[i]! - 700, 650, EASE.inOut));
+  const scrollMax = scores ? Math.max(0, scores.y - MAIN.parent.y + Math.min(scores.h, 190) - 690) : 0; // the scores header and first rows
+  const scroll = scrollAt(t, scrollMax);
   const appIn = prog(t, T.app, 500, EASE.out);
   return (
     <>
       {t < T.fly + 500 ? <Title t={t} /> : null}
       {t >= T.app - 50 ? (
         <div className="absolute inset-0" style={{ opacity: appIn }}>
-          <DesktopSurface>
+          <DesktopSurface camera={{ scale: camScale(t), origin: CAM_O }} style={{ filter: motionBlur((tt) => scrollAt(tt, scrollMax), t, 4) }}>
             <Shell role="parent" active="Dashboard" email="" scrollY={scroll}>
               <Dashboard t={t} refs={[whoRef, notesRef, meetRef, scoresRef]} />
             </Shell>
           </DesktopSurface>
         </div>
       ) : null}
-      {t >= T.tiles && t < T.fly + T.flyDur + 400 ? <Tiles t={t} boxes={boxes} /> : null}
+      {t >= T.tiles && t < T.fly + T.flyDur + 400 ? <Tiles t={t} boxes={boxes} scroll={scroll} /> : null}
     </>
   );
 }
@@ -103,7 +109,7 @@ function Title({ t }: { t: number }) {
 }
 
 /** Four tiles grow from the collapsed thread, then fly onto the dashboard's four items. */
-function Tiles({ t, boxes }: { t: number; boxes: Box[] }) {
+function Tiles({ t, boxes, scroll }: { t: number; boxes: Box[]; scroll: number }) {
   const fly = (i: number) => prog(t, T.fly + i * 70, T.flyDur, EASE.inOut);
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -112,7 +118,8 @@ function Tiles({ t, boxes }: { t: number; boxes: Box[] }) {
         const x0 = TILE.cx + (i % 2 ? TILE.gap / 2 : -TILE.gap / 2 - TILE.w);
         const y0 = TILE.cy + (i < 2 ? -TILE.gap / 2 - TILE.h : TILE.gap / 2);
         const b = boxes[i];
-        const to = b ? { x: b.x * K, y: b.y * K, w: b.w * K, h: Math.min(b.h, 340) * K } : { x: x0, y: y0, w: TILE.w, h: TILE.h };
+        const sc = camScale(t); const cam = (v: number, o: number) => o + (v - o) * sc;
+        const to = b ? { x: cam(b.x * K, CAM_O[0]), y: cam((b.y - scroll) * K, CAM_O[1]), w: b.w * K * sc, h: Math.min(b.h, 340) * K * sc } : { x: x0, y: y0, w: TILE.w, h: TILE.h };
         const p = fly(i);
         const x = lerp(x0, to.x, p), y = lerp(y0, to.y, p), w = lerp(TILE.w, to.w, p), h = lerp(TILE.h, to.h, p);
         const fade = 1 - prog(t, T.fly + T.flyDur + i * 70 - 120, 300);
@@ -129,7 +136,7 @@ function Tiles({ t, boxes }: { t: number; boxes: Box[] }) {
 }
 
 function Lit({ t, i, children, innerRef }: { t: number; i: number; children: React.ReactNode; innerRef: React.Ref<HTMLDivElement> }) {
-  const on = prog(t, LIGHT[i]!, 350, EASE.out) * (i < 3 ? 1 - prog(t, LIGHT[i + 1]! - 100, 350, EASE.inOut) : 1);
+  const on = prog(t, LIGHT[i]!, 350, EASE.out); // items stay lit: all four together is the hold
   return (
     <div ref={innerRef} className="rounded-lg" style={{ boxShadow: on > 0 ? `0 0 0 ${(3 * on).toFixed(2)}px rgba(237,192,1,${on.toFixed(3)}), 0 18px 50px rgba(0,0,0,${(0.08 * on).toFixed(3)})` : undefined, transform: `translate3d(0, ${(-4 * on).toFixed(2)}px, 0)` }}>
       {children}

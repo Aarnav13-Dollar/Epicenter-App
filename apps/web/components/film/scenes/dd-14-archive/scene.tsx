@@ -5,8 +5,8 @@
 // "gets lost" was not said). The tabs are a title graphic only, never an app filter.
 // Then the folder opens into the real Graduates Archive list (counsellor, desktop) on "the graduates
 // archive"; the pointer opens the row on "keeps"; the record's sections fill in through "every student
-// journey"; the UCL "Offer accepted" row lands on "so" and holds to the end (≈3.8 s, through "learns
-// from the last").
+// journey"; the UCL "Offer accepted" row lands on "class" (so each new class…) and holds ≈2.1 s through
+// "learns from the last" to the hand-off. The camera drifts slowly the whole time (no still frames).
 // FILM-ONLY RECORD (PO, 7 Dec 2026): the real record is empty, which must never appear, so the record is
 // an animated screen with invented content (data.ts). It is never written to the database, and the app
 // and seed are unchanged. Its shell, header, Card, StatusPill, Button, ApplicationStatusPill and the
@@ -41,7 +41,7 @@ const T = {
   swap: w("keeps") + 200, record: w("keeps") + 320,
   dest: w("every"), apps: w("student"), rows: w("journey"), miles: w("as"), note: w("is", 2),
   push: V.word("is", 2) + 100, pushDur: 800,
-  accept: w("so"),
+  accept: w("class", 2), // "so each new CLASS learns from the last": the one hold, ≈2.1 s to the hand-off
 };
 
 export function Dd14ArchiveScene() { return <FilmScene duration={DURATION} width={W} height={H}>{(t) => <Frame t={t} />}</FilmScene>; }
@@ -103,7 +103,7 @@ function App({ t }: { t: number }) {
     <div className="absolute inset-0" style={{ opacity: Math.min(1, enter * 1.6), transform: `translate3d(0, ${lerp(30, 0, enter)}px, ${lerp(-160, 0, enter)}px)`, filter: enter < 1 ? `blur(${lerp(8, 0, enter).toFixed(2)}px)` : undefined }}>
       {/* The whole record stays in frame (5% overscan): the app sits at 0.92 and eases to 0.94 before the
           "Accepted" hold; the emphasis is the yellow row, not a crop. */}
-      <DesktopSurface camera={{ scale: lerp(0.92, 0.94, push), origin: [W / 2, H * 0.55] }}>
+      <DesktopSurface camera={{ scale: lerp(0.92, 0.935, prog(t, T.app, DURATION - T.app, EASE.linear)) + 0.01 * push, origin: [W / 2, H * 0.55] }}>
         <Shell role="counsellor" active="Graduates Archive" email={EMAIL}>
           <div className="relative">
             {t < T.swap + 300 ? (

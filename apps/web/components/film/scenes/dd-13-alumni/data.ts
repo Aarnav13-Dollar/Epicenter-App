@@ -43,4 +43,4 @@ export const ISHITA = {
 };
 export const EMAIL = "aniruddh.kulkarni@indusdemo.test";
 // RequestMentoring's dialog: topic from her own "Ask me about" list; the reason is illustrative demo text.
-export const REQUEST = { topic: UK, why: "Studying Economics at UCL." };
+export const REQUEST = { topic: UK, why: "Economics at UCL." };

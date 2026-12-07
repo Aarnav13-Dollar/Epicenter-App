@@ -1,5 +1,6 @@
 "use client";
-// dd-13-alumni (Demo Day, 16:9): five avatars stack beside "Access to a whole alumni network.", then
+// dd-13-alumni (Demo Day, 16:9): five avatars stack beside "Every student gets access to a whole alumni network."
+// (built word by word on the take), then
 // multiply outward and land as the avatars of the real Alumni Network grid (desktop, 3 columns) → the
 // network scrolls → a demo alumna (Ishita Raghunathan) → Request mentoring (the app's label; the PO
 // approved it in place of the shot sheet's "Connect") → the request dialog → Send to counsellor → Requested.
@@ -21,19 +22,21 @@ import { EMAIL, FILTERS, GRID, ISHITA, ISHITA_INDEX, REQUEST, TOTAL } from "./da
 
 const V = vo("dd-13-alumni");
 export const DURATION = V.duration;
-// Synced to take 12 (real VO). Every title word lands on its spoken word + 2 frames; the avatars multiply
-// out into the grid just after "network"; the grid scrolls through "Indus graduates … around the world";
-// the pointer opens a demo alumna on "around"; Request mentoring is pressed on "ready" (to help).
+// Driven by take 12 (product section pacing, PO 7 Dec 2026). Every title word lands on its spoken word
+// + 2 frames; the avatars multiply out into the grid just after "network"; the grid scrolls through
+// "Indus graduates"; the demo alumna opens on "universities"; the request flow (an undescribed step) is
+// quick, so "Requested" lands on "ready" and holds (the scene's one hold, ≤2 s) through "to help them"
+// until the hand-off. The camera drifts slowly the whole time (no still frames).
 const F2 = 67;
 const w = (x: string, n = 1) => V.word(x, n) + F2;
 const MULTIPLY = w("network") + 250;
-const REQ = V.word("ready") + 50;
+const REQ = V.word("around") - 250; // Request mentoring pressed; Requested by "ready"
 const T = {
-  stack: 250, title: 400, multiply: MULTIPLY, app: MULTIPLY + 350,
-  scroll: w("graduates"), scrollDur: 1500, pointer: w("graduates") + 600, card: V.word("around") - 80, tapCard: V.word("around"), swap: V.word("around") + 150, profile: V.word("around") + 350,
-  request: REQ - 50, tapRequest: REQ, dialog: REQ + 150, typing: REQ + 400, send: REQ + 1350, tapSend: REQ + 1500, close: REQ + 1600, requested: REQ + 1650,
+  stack: 120, title: 250, multiply: MULTIPLY, app: MULTIPLY + 350,
+  scroll: V.word("indus"), scrollDur: 1000, pointer: V.word("indus") + 300, card: V.word("universities") - 300, tapCard: V.word("universities") - 250, swap: V.word("universities") - 100, profile: V.word("universities") + 100,
+  request: REQ - 30, tapRequest: REQ, dialog: REQ + 130, typing: REQ + 250, send: REQ + 860, tapSend: REQ + 920, close: REQ + 1020, requested: REQ + 1060,
 };
-const TITLE_WORDS: [string, string][] = [["Access", "access"], ["to", "to"], ["a", "a"], ["whole", "whole"], ["alumni", "alumni"], ["network.", "network"]];
+const TITLE_WORDS: [string, string][] = [["Every", "every"], ["student", "student"], ["gets", "gets"], ["access", "access"], ["to", "to"], ["a", "a"], ["whole", "whole"], ["alumni", "alumni"], ["network.", "network"]];
 const K = DESKTOP.k; // surface px → frame px
 const LANDED = 9; // ghost avatars: the first three rows
 const STACK_C: [number, number] = [1390, 560]; // frame px, centre of the avatar stack
@@ -68,15 +71,15 @@ function Scene({ t }: { t: number }) {
   const keys: Key[] = [
     { at: T.pointer, x: 1180, y: 640 },
     { at: T.card, x: ishCard[0], y: ishCard[1], dur: 650 },
-    { at: T.request, x: req ? req.x + req.w / 2 : 420, y: req ? req.y + req.h / 2 : 300, dur: 700 },
-    { at: T.send, x: send ? send.x + send.w / 2 : 800, y: send ? send.y + send.h / 2 : 520, dur: 650 },
+    { at: T.request, x: req ? req.x + req.w / 2 : 420, y: req ? req.y + req.h / 2 : 300, dur: 450 }, // starts after the profile mounts (its button is measured)
+    { at: T.send, x: send ? send.x + send.w / 2 : 800, y: send ? send.y + send.h / 2 : 520, dur: 600 },
   ];
   return (
     <>
       {t < T.multiply + 600 ? <Title t={t} /> : null}
       {t >= T.app - 50 ? (
         <div className="absolute inset-0" style={{ opacity: Math.min(1, appIn * 1.4) }}>
-          <DesktopSurface>
+          <DesktopSurface camera={{ scale: tween(t, T.app, DURATION - T.app, 1, 1.02, EASE.linear), origin: [W * 0.5, H * 0.45] }}>
             <Shell role="student" active="Alumni Network" email={EMAIL}>
               <div className="relative">
                 {t < T.swap + 300 ? (
@@ -109,7 +112,7 @@ function Title({ t }: { t: number }) {
   const out = prog(t, T.multiply, 450, EASE.inOut);
   const words = TITLE_WORDS.map(([d]) => d);
   return (
-    <div className="absolute left-[150px] top-1/2 w-[920px] -translate-y-1/2" style={{ opacity: 1 - out, transform: `translate3d(${lerp(0, -40, out)}px, -50%, 0)`, filter: out > 0 ? `blur(${(out * 6).toFixed(2)}px)` : undefined }}>
+    <div className="absolute left-[150px] top-1/2 w-[920px]" style={{ opacity: 1 - out, transform: `translate3d(${lerp(0, -40, out)}px, -50%, 0) scale(${tween(t, 0, T.multiply + 450, 1, 1.025, EASE.linear).toFixed(4)})`, transformOrigin: "0 50%", filter: out > 0 ? `blur(${(out * 6).toFixed(2)}px)` : undefined }}>
       <p className="text-[22px] font-bold uppercase tracking-[0.18em] text-ink-secondary" style={rise(t, T.title - 150, { y: 14, blur: 4 })}>Alumni network</p>
       <h2 className="mt-6 text-[96px] font-bold leading-[1.02] tracking-tight text-ink">
         {words.map((word, i) => <span key={i} className="mr-[0.24em] inline-block" style={rise(t, w(TITLE_WORDS[i]![1]) - 60, { y: 40, blur: 8, dur: 450 })}>{word === "network." ? <span className="relative inline-block"><span aria-hidden className="absolute inset-x-[-0.08em] bottom-[0.06em] h-[0.34em] rounded-md bg-yellow" style={{ transformOrigin: "0 50%", transform: `scaleX(${prog(t, T.multiply - 250, 380, EASE.inOut)})` }} /><span className="relative">{word}</span></span> : word}</span>)}
@@ -229,7 +232,7 @@ function Dialog({ t, sendRef }: { t: number; sendRef: React.Ref<HTMLSpanElement>
   const sIn = prog(t, T.dialog, 320, EASE.out);
   const field = "w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2.5 text-sm font-normal text-ink";
   const press = t >= T.tapSend && t < T.tapSend + 360 ? lerp(0.96, 1, prog(t, T.tapSend + 180, 180)) : 1;
-  const why = typed(REQUEST.why, t, T.typing, 30);
+  const why = typed(REQUEST.why, t, T.typing, 32);
   return (
     <>
       <div className="absolute inset-0" style={{ background: "rgba(253,253,253,.82)", opacity: o }} />
