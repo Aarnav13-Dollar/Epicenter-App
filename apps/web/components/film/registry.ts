@@ -49,5 +49,6 @@ export const SCENES: SceneDef[] = [
   { id: "dd-15-parent", beat: "Demo Day 15: parent view, four things", size: [1920, 1080], hero: 10300 },
   { id: "dd-16-one-platform", beat: "Demo Day 16: one platform, stacked", size: [1920, 1080], hero: 5300 },
   { id: "dd-17-turn-epicenter", beat: "Demo Day 17: yellow turn, This is Epicenter", size: [1920, 1080], hero: 3367 },
+  { id: "dd-product-section", beat: "Demo Day product section 09–15, one continuous take", size: [1920, 1080], hero: 30000 },
   { id: "dd-18-end-card", beat: "Demo Day 18: end card, mark and tagline", size: [1920, 1080], hero: 6300 },
 ];

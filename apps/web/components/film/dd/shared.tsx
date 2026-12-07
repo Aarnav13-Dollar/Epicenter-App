@@ -2,7 +2,7 @@
 // Demo Day Pitch Video (16:9, 1920×1080, 30 fps): shared frame, safe area, hand-off and cross-scene
 // data. SHARED (Phase 1); scene agents read, never edit. Motion stays the epicenter-motion skill's
 // (motion.ts, fx.tsx); this file only adds what a landscape frame and the cross-scene callbacks need.
-import type { CSSProperties, ReactNode } from "react";
+import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
 import { EASE, lerp, prog } from "@/components/film/motion";
 
 export const W = 1920, H = 1080;
@@ -36,15 +36,25 @@ export function DesktopSurface({ children, camera, style }: { children: ReactNod
  *    (default 450, done 100 ms before the last frame). The 0.5 s stillness comes before it.
  * Yellow-ground scenes pass `ground={YELLOW}` (and `clearTo` when they hand to a yellow scene).
  */
+/**
+ * Inside a sequence where scenes overlap (dd-product-section), the sequence provides the ground and the
+ * hand-off shape: a transparent ground, the out-drift over the scene's last `overlap` ms (no white tail),
+ * and an in-drift whose opacity lags its motion so the two layers never read as a double exposure.
+ */
+export const DriftCtx = createContext<{ overlap: number } | null>(null);
 export function DepthDrift({ t, duration, children, inDur = 700, outDur = 450, noIn, noOut, ground = PAPER }: {
   t: number; duration: number; children: ReactNode; inDur?: number; outDur?: number; noIn?: boolean; noOut?: boolean; ground?: string;
 }) {
-  const i = noIn ? 1 : prog(t, 0, inDur, EASE.out);
-  const o = noOut ? 0 : prog(t, duration - 100 - outDur, outDur, EASE.inOut);
+  const seq = useContext(DriftCtx);
+  const inD = seq ? seq.overlap : inDur;
+  const i = noIn && !seq ? 1 : prog(t, 0, inD, EASE.out);
+  const o = noOut && !seq ? 0 : seq ? prog(t, duration - seq.overlap, seq.overlap, EASE.inOut) : prog(t, duration - 100 - outDur, outDur, EASE.inOut);
+  // In a sequence the incoming layer stays clear for its first 35% while the outgoing one lifts away.
+  const inOpacity = seq ? Math.min(1, Math.max(0, (i - 0.35) / 0.5)) : Math.min(1, i * 1.6);
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: ground, perspective: 1600 }}>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: seq ? "transparent" : ground, perspective: 1600 }}>
       <div className="absolute inset-0" style={{
-        opacity: Math.min(1, i * 1.6) * (1 - o),
+        opacity: inOpacity * (1 - o),
         transform: `translate3d(0, ${lerp(30, 0, i) + lerp(0, -60, o)}px, ${lerp(-220, 0, i)}px) scale(${lerp(1, 0.97, o)})`,
         filter: i < 1 || o > 0 ? `blur(${(lerp(10, 0, i) + o * 6).toFixed(2)}px)` : undefined,
         transformOrigin: "50% 45%",

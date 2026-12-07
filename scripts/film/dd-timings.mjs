@@ -20,6 +20,7 @@
 // Durations (PO, 7 Dec 2026): 01 untouched (8 s, the v1 film's first 8 s). 02, 03, 16 = take + 0.8 s.
 // 17 = take + 2 s hold. 04–07 = take + 0.6 s. 08 = take + 1.5 s of silence. 09–15 keep their lengths
 // (lengthened only if a take doesn't fit). 18 = 7 s. All lengths are whole frames.
+// Product section rework (same day): 09–15 are take-driven, voIn 0.1 s, length = last word + 0.3 s + 0.6 s overlap.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -34,6 +35,7 @@ const REAL = args.includes("--real");
 const VO_DIR = val("vo") ?? [join(root, "../VO updated"), join(root, "../VO Demo Day"), join(root, "../Demo Day VO")].find((d) => existsSync(d));
 const MODEL = val("model") ?? process.env.WHISPER_MODEL;
 const FRAME = 1000 / 30;
+const SECTION_OVERLAP = 600; // ms the product scenes overlap in dd-product-section
 const PROMPT = "Counsellors from Indus. Epicenter. UCL. Indus alumnus. caseload. roadmap. ticks a task. family context. psychometric tests. alumni network.";
 
 // The storyboard (canvas "Demo Day Pitch Video: Storyboard", 7 Dec 2026). `ms` = its length; `voIn` =
@@ -47,13 +49,13 @@ export const SCENES = [
   { id: "dd-06-split", n: "06", ms: 10000, voIn: 400, rule: "take+600", vo: "Psychometric tests only measure interest. They miss your grades. Your goals. Your family context. And careers that actually fit Indians." },
   { id: "dd-07-thread", n: "07", ms: 7000, voIn: 400, rule: "take+600", vo: "And parents? Their updates get lost in long emails and Excel sheets." },
   { id: "dd-08-turn-solves", n: "08", ms: 6000, voIn: 400, rule: "take+1500", vo: "Epicenter solves all of this." },
-  { id: "dd-09-dashboard", n: "09", ms: 11000, voIn: 300, rule: "fixed", vo: "Every counsellor gets one home: their whole caseload, today's meetings, and what needs review, all in one place." },
-  { id: "dd-10-profile-notes", n: "10", ms: 12000, voIn: 300, rule: "fixed", vo: "Every student has one living profile. AI tidies the meeting notes, but only the counsellor can save them. No one repeats their story again." },
-  { id: "dd-11-roadmap", n: "11", ms: 12000, voIn: 300, rule: "fixed", vo: "The roadmap replaces the forms and email chains. A student ticks a task, the counsellor confirms it, and only then is it done." },
-  { id: "dd-12-universities", n: "12", ms: 12000, voIn: 300, rule: "fixed", vo: "Recommendations read the whole profile: grades, interests, goals and context. They aren't built on one interest test, and they're made for Indian students applying anywhere." },
-  { id: "dd-13-alumni", n: "13", ms: 11000, voIn: 300, rule: "fixed", vo: "Every student gets access to a whole alumni network: Indus graduates at universities around the world, ready to help." },
-  { id: "dd-14-archive", n: "14", ms: 11000, voIn: 300, rule: "fixed", vo: "And when a class graduates, nothing is lost. The graduates archive keeps every journey, so each new class learns from the last." },
-  { id: "dd-15-parent", n: "15", ms: 11000, voIn: 300, rule: "fixed", vo: "Parents get a simple view, just the four things that matter. No more lost emails." },
+  { id: "dd-09-dashboard", n: "09", ms: 11000, voIn: 100, rule: "flow", vo: "Every counsellor gets one home: their whole caseload, today's meetings, and what needs review, all in one place." },
+  { id: "dd-10-profile-notes", n: "10", ms: 12000, voIn: 100, rule: "flow", vo: "Every student has one living profile. AI tidies the meeting notes, but only the counsellor can save them. No one repeats their story again." },
+  { id: "dd-11-roadmap", n: "11", ms: 12000, voIn: 100, rule: "flow", vo: "The roadmap replaces the forms and email chains. A student ticks a task, the counsellor confirms it, and only then is it done." },
+  { id: "dd-12-universities", n: "12", ms: 12000, voIn: 100, rule: "flow", vo: "Recommendations read the whole profile: grades, interests, goals and context. They aren't built on one interest test, and they're made for Indian students applying anywhere." },
+  { id: "dd-13-alumni", n: "13", ms: 11000, voIn: 100, rule: "flow", vo: "Every student gets access to a whole alumni network: Indus graduates at universities around the world, ready to help." },
+  { id: "dd-14-archive", n: "14", ms: 11000, voIn: 100, rule: "flow", vo: "And when a class graduates, nothing is lost. The graduates archive keeps every journey, so each new class learns from the last." },
+  { id: "dd-15-parent", n: "15", ms: 11000, voIn: 100, rule: "flow", vo: "Parents get a simple view, just the four things that matter. No more lost emails." },
   { id: "dd-16-one-platform", n: "16", ms: 7000, voIn: 400, rule: "take+800", vo: "One platform, for every student, every counsellor, and every parent." },
   { id: "dd-17-turn-epicenter", n: "17", ms: 5000, voIn: 400, rule: "take+2000", vo: "This is Epicenter." },
   { id: "dd-18-end-card", n: "18", ms: 7000, vo: null, note: "No VO. Music resolves to silence." },
@@ -162,6 +164,10 @@ for (const s of SCENES) {
       ws = ws.map((w) => ({ w: w.w, start: shift(w.start), end: Math.min(shift(w.end), s.voIn + speech) }));
       const rule = s.rule;
       if (rule === "fixed") ms = Math.max(s.ms, s.voIn + speech + 1000);
+      // Product section (PO, 7 Dec 2026): driven by the take. ~0.3 s of the feature after the last word,
+      // then the 0.6 s depth-drift that overlaps the next scene (SECTION_OVERLAP), so the silence between
+      // takes stays ≈0.4–0.5 s.
+      else if (rule === "flow") ms = ws.at(-1).end + 300 + SECTION_OVERLAP; // from the last spoken word, not the room tone
       else ms = s.voIn + speech + Number(rule.split("+")[1]);
       ms = frames(ms);
       vo = { file: file.slice(join(root, "..").length + 1), take, in: s.voIn, trimIn, trimOut, takeMs: e.dur, speechStart: s.voIn, speechEnd: s.voIn + speech, script: s.vo, text: ws.map((w) => w.w).join(" "), words: ws };
@@ -172,6 +178,11 @@ for (const s of SCENES) {
   at += ms;
 }
 out.total = Math.round(at);
+// The product section (09–15) plays as one overlapping sequence: each scene starts SECTION_OVERLAP ms
+// before the previous one ends. Starts below are section time.
+{ const ids = Object.keys(out.scenes).filter((k) => Number(out.scenes[k].n) >= 9 && Number(out.scenes[k].n) <= 15); let t = 0; const starts = {};
+  for (const id of ids) { starts[id] = Math.round(t); t += out.scenes[id].duration - SECTION_OVERLAP; }
+  out.section = { id: "dd-product-section", overlap: SECTION_OVERLAP, ids, starts, total: Math.round(t + SECTION_OVERLAP) }; }
 mkdirSync(join(root, "film-out/demo-day"), { recursive: true });
 writeFileSync(OUT, JSON.stringify(out, null, 2) + "\n");
 if (diff.length) console.log("Script vs spoken:\n" + diff.join("\n") + (out.corrections.length ? `\nCorrected mishearings: ${out.corrections.map((c) => `${c.scene}: "${c.heard}" → "${c.as}"`).join(", ")}` : ""));
