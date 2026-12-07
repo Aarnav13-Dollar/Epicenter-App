@@ -25,8 +25,8 @@ const V = vo("dd-11-roadmap");
 export const DURATION = V.duration;
 const F2 = 67; // two frames: every beat lands on its word's start + 2 frames
 const w = (x: string, n = 1) => V.word(x, n) + F2;
-// Beats (ms), from the real take (starts at 100 ms): roadmap@710 forms@2070 chains@2920
-// student@3780 ticks@4030 task@4510 confirms@5750 done@7060 (ends 7220). Product section pacing: the
+// Beats (ms), from the real take (corrected alignment): roadmap@546 forms@1846 chains@2626
+// student@3506 ticks@3806 task@4256 confirms@5486 done@6826 (ends 6996). Product section pacing: the
 // scene ends 0.3 s after the last word plus the 0.6 s overlapping hand-off (OUT = DURATION − 600).
 // The process-line title is up from the start and docks by "student"; the student's Mark done click
 // lands on "ticks" (overlay: Ticked); the dialog opens with the evidence already attached, Submit for

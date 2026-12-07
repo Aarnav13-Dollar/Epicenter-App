@@ -22,11 +22,11 @@ import { ACHIEVEMENTS, CLEANED, EXTRACURRICULARS, GRADES, NOTES, PREFERENCES, RO
 
 const V = vo("dd-10-profile-notes");
 export const DURATION = V.duration;
-const PER_CHAR = 45; // readable typing (16 characters, ~0.7 s)
+const PER_CHAR = 40; // readable typing (16 characters, ~0.65 s)
 const F2 = 67; // two frames: every beat lands on its word's start + 2 frames
 const w = (x: string, n = 1) => V.word(x, n) + F2;
-// Beats (ms), from the real take (starts at 100 ms): every@680 living@1790 profile@2310
-// completely@3190 AI@3800 native@4050 (ends 4860). Product section pacing: the scene ends 0.3 s after
+// Beats (ms), from the real take (corrected alignment): every@338 living@1378 profile@1958
+// completely@2838 AI@3528 native@3698 (ends 4050). Product section pacing: the scene ends 0.3 s after
 // the last word plus the 0.6 s overlapping hand-off (OUT = DURATION − 600), so everything resolves
 // under the voice. Title on "every"; the ghost of Aniruddh's workspace sharpens on "living profile";
 // the rough note is typed; Clean up with AI is clicked just before "AI" and the AI-assisted draft
@@ -34,12 +34,13 @@ const w = (x: string, n = 1) => V.word(x, n) + F2;
 // with the AiBadge before OUT. The deliberate hold is the draft + Save, under "AI native".
 // A slow 1.5% drift runs under everything, so no frame is ever still.
 const T = {
-  title: 120, h2: w("every"), titleOut: 1750, sharpen: w("living") - 360, cursorIn: 1800, toCard: -9999, openCard: -9999, overview: -9999,
-  scrollDown: 99999, toTab: 99999, scrollUp: 99999, openNotes: -9999, notes: -9999, toBox: 1900, clickBox: 2450,
-  type: 2470, toClean: w("AI") - 670, clean: w("AI") - 120, draft: w("AI"), toSave: w("AI") + 40, save: w("AI") + 640, saved: 0,
+  title: 80, h2: w("every"), titleOut: 1400, sharpen: w("living") - 360, cursorIn: 1450, toCard: -9999, openCard: -9999, overview: -9999,
+  scrollDown: 99999, toTab: 99999, scrollUp: 99999, openNotes: -9999, notes: -9999, toBox: 1500, clickBox: 2080,
+  type: 2100, toClean: w("AI") - 670, clean: w("AI") - 120, draft: w("AI"), toSave: w("AI") + 5, save: w("AI") + 445, saved: 0,
   out: DURATION - 600,
 };
-T.saved = T.save + 110;
+T.saved = T.save + 70;
+const DRAFT_STAGGER = 70, DRAFT_LINE = 260; // the draft writes on in ~0.4 s, so Save lands inside the line
 const drift = (t: number) => 1 + 0.015 * Math.min(1, Math.max(0, t / DURATION));
 const SCROLL = 360;
 
@@ -100,7 +101,7 @@ function App({ t }: { t: number }) {
   const typedO = 1 - prog(t, T.draft - 100, 220);
   const draftOn = prog(t, T.draft, 260);
   const focused = t >= T.clickBox && t < T.save;
-  const saved = prog(t, T.saved, 420, EASE.out);
+  const saved = prog(t, T.saved, 300, EASE.out);
   const composerReset = t >= T.saved;
 
   return (
@@ -152,7 +153,7 @@ function App({ t }: { t: number }) {
                         {typedText ? <span className="absolute left-3 top-2 whitespace-pre" style={{ opacity: typedO, transform: `translate3d(0, ${-6 * (1 - typedO)}px, 0)` }}>{typedText}<Caret t={t} on={focused && t < T.draft - 100} /></span> : null}
                         {t >= T.draft && !composerReset ? (
                           <div>{CLEANED.map((line, i) => {
-                            const w = prog(t, T.draft + i * 110, 360, EASE.draw);
+                            const w = prog(t, T.draft + i * DRAFT_STAGGER, DRAFT_LINE, EASE.draw);
                             return <div key={i} className="leading-6" style={{ clipPath: `inset(-2px ${(1 - w) * 100}% -2px -2px)` }}>{line}</div>;
                           })}</div>
                         ) : null}
@@ -176,9 +177,9 @@ function App({ t }: { t: number }) {
 
                 {/* Notes list (app/counsellor/students/[id]/notes/page.tsx item markup) */}
                 <ul className="flex flex-col gap-3">
-                  <Collapse p={saved} o={prog(t, T.saved + 120, 400)} gap={0}>
+                  <Collapse p={saved} o={prog(t, T.saved + 40, 260)} gap={0}>
                     <li className="rounded-lg border border-border-soft bg-surface-raised p-4" style={{ boxShadow: `0 0 0 ${2 * (1 - prog(t, T.saved + 1400, 800))}px rgba(237,192,1,${0.9 * (1 - prog(t, T.saved + 1400, 800))})` }}>
-                      <NoteHead date={SAVED_DATE} vis="Shared" badge={t >= T.saved + 180} badgeP={prog(t, T.saved + 180, 300)} />
+                      <NoteHead date={SAVED_DATE} vis="Shared" badge={t >= T.saved + 110} badgeP={prog(t, T.saved + 110, 240)} />
                       <p className="whitespace-pre-wrap text-sm text-ink">{CLEANED.join("\n")}</p>
                     </li>
                   </Collapse>
@@ -194,11 +195,11 @@ function App({ t }: { t: number }) {
           </div>
         </div>
       </Shell>
-      <Pointer t={t} from={[880, 560]} show={[T.cursorIn, T.out - 300]} clicks={[T.clickBox, T.clean, T.save]}
+      <Pointer t={t} from={[880, 560]} show={[T.cursorIn, T.save + 250]} clicks={[T.clickBox, T.clean, T.save]}
         moves={[
-          { at: T.toBox, dur: 550, to: boxPt },
+          { at: T.toBox, dur: 560, to: boxPt },
           { at: T.toClean, dur: 520, to: cleanPt },
-          { at: T.toSave, dur: 560, to: savePt },
+          { at: T.toSave, dur: 420, to: savePt },
         ]} />
       <Tap t={t} at={T.clean} pt={cleanPt} />
       <Tap t={t} at={T.save} pt={savePt} />
