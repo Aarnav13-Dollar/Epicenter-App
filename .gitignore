@@ -69,3 +69,4 @@ film-out/demo-day/**/*.m4a
 film-out/demo-day/frames/
 film-out/demo-day/preview/
 film-out/demo-day/work/
+__pycache__/

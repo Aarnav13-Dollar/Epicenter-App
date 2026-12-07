@@ -77,6 +77,44 @@ for the Reels right-hand safe zone and the PO found it "too left sided" once it 
 centre, don't left-align. Measure the box from the hero still (content, not shadows). Anything laid
 out in frame coordinates inside the scene (a centred toast) goes in `<div style={unframe(BOX)}>`.
 
+## Widescreen (16:9): the Demo Day cut
+
+The vertical rules above are for 9:16. A landscape film (1920×1080, 30 fps, projector or laptop) is
+**rebuilt, never rescaled**: never crop, scale, pillarbox or blur-fill a 9:16 render. Each scene gets a
+new `dd-*` copy with `size: [1920, 1080]` in `registry.ts`; the vertical originals and their registry
+entries stay untouched so the 9:16 film still renders exactly as before.
+
+- **Shared kit:** `components/film/dd/` (`shared.tsx`, `vo.ts`, `cast.ts`). Scene agents read it, never edit it.
+- **Desktop, not a phone column.** `DesktopSurface` lays the app out at its real desktop layout
+  (sidebar + content, a 1440×810 laptop viewport) scaled 4/3 to fill the frame; camera moves go on its
+  `camera` prop (push-ins, focus crops). `PhoneSurface` and `framed()`/`Reframe` are 9:16 only.
+- **Safe area:** projector overscan, so nothing important in the outer 5% (`SAFE`: 96 px / 54 px).
+  The Reels bottom-20% rule doesn't apply.
+- **Hand-off:** scenes are cut back to back, so each one wraps its content in `DepthDrift` (rises in
+  from z −220 px and 10 px blur; lifts, drifts back and clears in its last 450 ms, after the 0.5 s
+  stillness). Cuts land on the ground colour, never on a double exposure. Full-bleed yellow only at the
+  act turns; elsewhere yellow is a highlight bar.
+- **Timing from the voice:** every scene takes `DURATION` and its sync points from
+  `vo("<id>")` → `film-out/demo-day/vo-timings.json` (`scripts/film/dd-timings.mjs`: placeholders from
+  the storyboard, or `--real` with ffprobe/ffmpeg silencedetect and local whisper.cpp). Re-timing is
+  "regenerate the JSON, re-render": no scene edits.
+- **Product scenes at a management pace:** about a 2.5 s title (each title a different layout), then
+  8.5–9.5 s of workflow: a rendered cursor at 0.6–0.8 s per move, a beat before and after each
+  click, type at 55–70 ms per character, a 2 s hold on the moment that answers the pain point, no
+  cuts inside a workflow.
+- **Palette over fidelity:** white, black and `#EDC001` only. The app's pastel card tints and any
+  green "Complete" or gold accents are neutralised to white/black/yellow in the film, keeping the
+  layout; the logo's own gradient is the only exception.
+- **No real staff names.** `cast.ts` holds the film-only counsellor (`COUNSELLOR`) and `scrub()`.
+  `dd-capture.mjs` swaps names before first paint, so even the references are clean.
+- **Captures:** `node scripts/film/dd-capture.mjs` (1920×1080 @2x, demo accounts read only, test
+  accounts for writes, a real-time `.webm` per flow) → `film-out/demo-day/reference/`.
+- **Render and assemble:** `pnpm film:render <dd ids> --out=film-out/demo-day [--stills] [--no-alpha]`
+  (the script holds a machine-wide lock, so two renders never run at once), then
+  `python3 scripts/film/dd-assemble.py`. That builds scene 01 from the launch film's opening as a centred
+  portrait panel, concatenates, mixes (voice untouched, music lowered per scene, minimal SFX) and
+  writes hold-frame stills plus a palette check.
+
 ## Motion language
 
 All from `apps/web/components/film/motion.ts` and `fx.tsx`; code for each is in
