@@ -1,18 +1,207 @@
 "use client";
-// dd-09-dashboard: Demo Day 09: 01 counsellor dashboard. STUB (Phase 1): Agent B replaces this file. 16:9, 1920×1080.
+// dd-09-dashboard (Demo Day 09, 16:9): "Every counsellor gets one home". Answers pain 02 (5 tools).
+// Look: film-out/demo-day/reference/09-1-home.png, 09-2-today.png, 09-3-review.png (1920 viewport);
+// laid out here at the app's 1440 desktop layout (sidebar + content) on DesktopSurface.
+// Title: an outlined "01" draws its stroke, then "Everything, in one place.". The five tool tags
+// from dd-05 (dd/shared TAGS, same positions and tilt) fly along curves onto the real dashboard
+// cards and are absorbed into them. Workflow: the dashboard lands; the camera pushes in on Today's
+// meetings (cursor hovers the first), then the page scrolls to the review queue and the cursor
+// settles on "Awaiting your review" (the app's Pending review queue) with a 2 s hold on its count.
+// Real components: AttentionListCard, OverdueCard, AiBadge, Card. Rebuilt (markup copied): sidebar,
+// topbar (usePathname/server actions), DigestCard (client state), MiniCalendarCard (reads the
+// wall clock). Tinted surfaces neutralised to white (kit.tsx header).
+import { Clock, ChevronRight, X } from "lucide-react";
+import { AiBadge, Card } from "@epicenter/ui";
+import { AttentionListCard } from "@/components/counsellor/attention-list-card";
+import { OverdueCard } from "@/components/counsellor/overdue-card";
 import { FilmScene } from "@/components/film/timeline";
-import { DepthDrift, H, W } from "@/components/film/dd/shared";
+import { EASE, curve, lerp, prog, rise } from "@/components/film/motion";
+import { DepthDrift, DesktopSurface, DESKTOP, H, TAGS, ToolTag, W } from "@/components/film/dd/shared";
+import { COUNSELLOR } from "@/components/film/dd/cast";
 import { vo } from "@/components/film/dd/vo";
+import { Pointer, Shell, Tap, useSurfacePoint, type P } from "./kit";
+import { ATTENTION, AWAITING, DEADLINES, DIGEST, EYEBROW, MEETINGS, OVERDUE } from "./data";
 
 const V = vo("dd-09-dashboard");
 export const DURATION = V.duration;
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+// Beats (ms). The hover on the review count lands on the VO's "review" when the take allows it.
+const REVIEW = clamp(V.word("review"), 6500, DURATION - 3400);
+const T = {
+  numeral: 150, eyebrow: 900, title: 1050, titleOut: 2150, tagsIn: 1850, dash: 2300, fly: 2550, land: 3450,
+  pushToday: 3700, cursorIn: 3900, toMeeting: 4050, scroll: 5300, toReview: REVIEW - 750, review: REVIEW,
+  pullBack: REVIEW + 2100, still: DURATION - 1050,
+};
+const SCROLL = 440; // CSS px: brings the Requires attention / Overdue / Awaiting row into view
 
 export function Dd09DashboardScene() { return <FilmScene duration={DURATION} width={W} height={H}>{(t) => <Frame t={t} />}</FilmScene>; }
 
+type Cam = { s: number; x: number; y: number };
+const O: P = [W / 2, H / 2];
+/** Camera that puts surface point q (CSS px) at frame point F with scale s. */
+const camOn = (q: P | null, s: number, F: P = O): Cam => (q ? { s, x: F[0] - O[0] - s * (DESKTOP.k * q[0] - O[0]), y: F[1] - O[1] - s * (DESKTOP.k * q[1] - O[1]) } : { s: 1, x: 0, y: 0 });
+const mix = (a: Cam, b: Cam, p: number): Cam => ({ s: lerp(a.s, b.s, p), x: lerp(a.x, b.x, p), y: lerp(a.y, b.y, p) });
+const toFrame = (q: P, c: Cam): P => [O[0] + c.x + c.s * (DESKTOP.k * q[0] - O[0]), O[1] + c.y + c.s * (DESKTOP.k * q[1] - O[1])];
+
 export function Frame({ t }: { t: number }) {
   return (
-    <DepthDrift t={t} duration={DURATION}>
-      <div className="grid h-full w-full place-items-center text-5xl font-bold text-ink">dd-09-dashboard</div>
+    <DepthDrift t={t} duration={DURATION} noIn>
+      <Title t={t} />
+      <Dashboard t={t} />
     </DepthDrift>
+  );
+}
+
+function Title({ t }: { t: number }) {
+  if (t > T.titleOut + 500) return null;
+  const draw = prog(t, T.numeral, 1300, EASE.draw);
+  const out = prog(t, T.titleOut, 380, EASE.in);
+  return (
+    <div className="absolute inset-0" style={{ opacity: 1 - out, transform: `translate3d(0, ${-50 * out}px, 0)`, filter: out ? `blur(${(out * 6).toFixed(2)}px)` : undefined }}>
+      {/* Outlined numeral: Satoshi Bold outline drawn by its stroke; a faint yellow fill settles in after. */}
+      <svg aria-hidden className="absolute" style={{ left: 170, top: 265, overflow: "visible" }} width={640} height={520}>
+        <text x={0} y={470} fontSize={560} fontWeight={700} letterSpacing={-30} fill="none" stroke="#000" strokeWidth={3.5} strokeDasharray={1300} strokeDashoffset={1300 * (1 - draw)} style={{ fontFamily: "inherit" }}>01</text>
+      </svg>
+      <div className="absolute" style={{ left: 900, top: 380, width: 860 }}>
+        <p className="text-[22px] font-bold uppercase tracking-[0.14em] text-ink-secondary" style={rise(t, T.eyebrow, { y: 18, blur: 4, dur: 600 })}>Counsellor dashboard</p>
+        <h2 className="mt-5 text-[96px] font-bold leading-[1.02] tracking-[-0.03em] text-ink">
+          <span className="block" style={rise(t, T.title, { y: 40, blur: 8, dur: 700 })}>Everything,</span>
+          <span className="block" style={rise(t, T.title + 160, { y: 40, blur: 8, dur: 700 })}>in one place.</span>
+        </h2>
+      </div>
+    </div>
+  );
+}
+
+function Dashboard({ t }: { t: number }) {
+  // Targets (surface CSS px), measured from the real elements.
+  const [digestRef, digestPt] = useSurfacePoint<HTMLDivElement>(0.12, 0.2);
+  const [digestRef2, digestPt2] = useSurfacePoint<HTMLDivElement>(0.62, 0.55);
+  const [todayRef, todayPt] = useSurfacePoint<HTMLDivElement>(0.16, 0.12);
+  const [calRef, calPt] = useSurfacePoint<HTMLDivElement>(0.3, 0.1);
+  const [planRef, planPt] = useSurfacePoint<HTMLDivElement>(0.1, 0.25);
+  const [meetRef, meetPt] = useSurfacePoint<HTMLLIElement>(0.35, 0.5);
+  const [rowRef, rowPt] = useSurfacePoint<HTMLDivElement>(0.6, 0.42);
+  const [reviewRef, reviewPt] = useSurfacePoint<HTMLDivElement>(0.5, 0.5, "[role=region] > div:first-child > span");
+
+  // Camera: identity → push on Today's meetings → follow the scroll to the review row → hold → pull back.
+  const scroll = lerp(0, SCROLL, prog(t, T.scroll, 1100, EASE.inOut));
+  const base: Cam = { s: 0.9, x: 0, y: 0 }; // at rest the whole app sits inside the 5% overscan margin
+  const today = camOn(meetPt, 1.18, [W / 2 + 60, H / 2 - 30]);
+  const row = camOn(rowPt, 1.14, [W / 2 - 60, H / 2]);
+  let cam = mix(base, today, prog(t, T.pushToday, 1000, EASE.inOut));
+  cam = mix(cam, row, prog(t, T.scroll, 1100, EASE.inOut));
+  cam = mix(cam, { s: 0.9, x: 0, y: -10 }, prog(t, T.pullBack, 1200, EASE.inOut)); // back inside the overscan margin
+
+  const enter = prog(t, T.dash, 800, EASE.out);
+  const absorb = (i: number) => prog(t, T.land + i * 70, 320); // card accepts the tag
+  const tagTargets: (P | null)[] = [planPt, calPt, digestPt2, digestPt, todayPt]; // forms→plan deadlines, outlook→calendar, drive→digest, email→digest title, unrecorded→Today // forms, outlook, drive, email, unrecorded
+  const hoverMeeting = t >= T.toMeeting + 700 && t < T.scroll + 200;
+  const reviewOn = prog(t, T.review + 80, 360);
+
+  return (
+    <>
+      <DesktopSurface camera={{ scale: cam.s, x: cam.x, y: cam.y, origin: O }} style={{ opacity: Math.min(1, enter * 1.5), filter: enter < 1 ? `blur(${lerp(10, 0, enter).toFixed(2)}px)` : undefined }}>
+        <div className="dd09" style={{ transform: `scale(${lerp(0.965, 1, enter)})`, transformOrigin: "50% 40%" }}>
+          {/* Neutralise the app's tinted attention cards to white (palette rule); count pill turns yellow on the hover. */}
+          <style>{`.dd09 [role=region]{background:#FDFDFD!important;border-color:rgba(0,0,0,.08)!important}
+.dd09 [role=region] [class*="-ink"]{color:#000!important}
+.dd09-review [role=region]{box-shadow:0 0 0 ${2 * reviewOn}px rgba(237,192,1,${reviewOn}),0 8px 30px rgba(0,0,0,.06)!important}
+.dd09-review [role=region]>div:first-child>span{background:rgba(237,192,1,${reviewOn})!important;transform:scale(${1 + 0.12 * Math.sin(Math.PI * prog(t, T.review + 80, 420))})}`}</style>
+          <Shell role="counsellor" active="Dashboard" scroll={scroll}>
+            <div className="flex flex-col gap-6">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wide text-ink-tertiary">{EYEBROW}</p>
+                <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">Good day, {COUNSELLOR.first}</h1>
+              </div>
+              <div className="flex flex-col gap-6">
+                {/* DigestCard markup (white surface instead of its pink gradient) */}
+                <div className="relative rounded-lg border border-border-soft bg-surface-raised p-6 shadow-glass">
+                  <div ref={digestRef} className="pointer-events-none absolute inset-0" />
+                  <div ref={digestRef2} className="pointer-events-none absolute inset-0" />
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2"><h2 className="text-base font-bold text-ink">Daily digest</h2><AiBadge label="AI-generated" /></div>
+                    <span className="rounded-md p-1 text-ink-tertiary"><X className="size-4" aria-hidden /></span>
+                  </div>
+                  <ul className="mt-3 flex flex-col gap-1.5">{DIGEST.map((l) => <li key={l} className="text-sm text-ink-secondary">{l}</li>)}</ul>
+                </div>
+                <div className="grid grid-cols-3 gap-4">
+                  <div ref={todayRef} className="col-span-2">
+                    <Card className="h-full">
+                      <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold text-ink">Today</h2><p className="text-xs text-ink-secondary">{MEETINGS.length} counselling meetings</p></div>
+                      <ul className="mt-3 flex flex-col divide-y divide-border-soft">
+                        {MEETINGS.map((m, i) => (
+                          <li key={m.name} ref={i === 0 ? meetRef : undefined}>
+                            <span className={`-mx-1 flex items-center gap-3 rounded-md px-1 py-2 text-sm ${i === 0 && hoverMeeting ? "bg-surface-muted" : ""}`}>
+                              <Clock className="size-4 shrink-0 text-ink-tertiary" aria-hidden />
+                              <span className="w-16 shrink-0 font-semibold text-ink">{m.time}</span>
+                              <span className="text-ink">{m.name}</span>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </Card>
+                  </div>
+                  <div ref={calRef}><MiniCalendar /></div>
+                </div>
+                <div ref={planRef}>
+                  <AttentionListCard title="Plan deadlines" description="Closing in the next three weeks on your students' plans." tone="review" items={DEADLINES} emptyLabel="" />
+                </div>
+                <div ref={rowRef} className="grid items-start gap-4 grid-cols-3">
+                  <AttentionListCard title="Requires attention" description="Prioritised by risk and stalled progress." tone="overdue" items={ATTENTION} emptyLabel="" />
+                  <OverdueCard students={OVERDUE} />
+                  <div ref={reviewRef} className="dd09-review">
+                    <AttentionListCard title="Awaiting your review" description="Open the exact task, requirement, or suggestion." tone="review" items={AWAITING} emptyLabel="" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Shell>
+          <Pointer t={t} from={[980, 700]} show={[T.cursorIn, Infinity]}
+            moves={[{ at: T.toMeeting, dur: 700, to: meetPt }, { at: T.toReview, dur: 750, to: reviewPt }]} />
+          <Tap t={t} at={T.review} pt={reviewPt} />
+        </div>
+      </DesktopSurface>
+
+      {/* The five tool tags from dd-05, flying onto the cards that replace them */}
+      {t < T.land + 900 ? TAGS.map((tag, i) => {
+        const target = tagTargets[i];
+        const appear = prog(t, T.tagsIn + i * 60, 420);
+        const p = prog(t, T.fly + i * 80, 900, EASE.inOut);
+        const end: P = target ? toFrame(target, cam) : [tag.end[0], tag.end[1]];
+        const ctrl: P = [(tag.end[0] + end[0]) / 2 + (i % 2 ? 120 : -120), Math.min(tag.end[1], end[1]) - 160];
+        const [x, y] = curve(p, [tag.end[0], tag.end[1]], ctrl, end);
+        const gone = absorb(i);
+        return (
+          <div key={tag.id} className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate3d(${x}px, ${y}px, 0)` }}>
+            <ToolTag label={tag.label} dashed={tag.dashed} style={{
+              transform: `translate(-50%, -50%) rotate(${lerp(tag.rot, 0, p)}deg) scale(${lerp(1, 0.5, p) * (1 - 0.06 * Math.sin(Math.PI * gone))})`,
+              opacity: appear * (1 - gone),
+              filter: appear < 1 ? `blur(${lerp(6, 0, appear).toFixed(2)}px)` : p > 0.05 && p < 0.95 ? "blur(0.6px)" : undefined,
+            }} />
+          </div>
+        );
+      }) : null}
+    </>
+  );
+}
+
+/** MiniCalendarCard markup for December 2026 with Monday 7th as today (the app reads the clock; white, not reach-bg). */
+function MiniCalendar() {
+  const start = 29; // Sun 29 Nov
+  const cells = Array.from({ length: 42 }, (_, i) => { const d = i < 2 ? start + i : i - 1 <= 31 ? i - 1 : i - 32; const inMonth = i >= 2 && i - 1 <= 31; return { d, inMonth, today: inMonth && d === 7, event: inMonth && d === 11 }; });
+  return (
+    <div className="flex h-full flex-col rounded-lg border border-border-soft bg-surface-raised p-5 shadow-glass">
+      <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-semibold text-ink">December 2026</h2><ChevronRight className="size-4 shrink-0 text-ink-tertiary" /></div>
+      <div className="mt-3 grid grid-cols-7 gap-y-1 text-center">
+        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="text-[11px] font-semibold uppercase text-ink-tertiary">{d}</span>)}
+        {cells.map((c, i) => (
+          <div key={i} className="flex flex-col items-center gap-0.5 py-0.5">
+            <span className={c.today ? "grid size-6 place-items-center rounded-full border border-ink/25 bg-glass-heavy text-xs font-bold text-ink shadow-glass" : `grid size-6 place-items-center text-xs ${c.inMonth ? "text-ink" : "text-ink-tertiary"}`}>{c.d}</span>
+            <span className={`size-1 rounded-full ${c.event ? "bg-ink/60" : "bg-transparent"}`} />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
