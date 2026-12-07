@@ -26,8 +26,8 @@ const V = vo("dd-09-dashboard");
 export const DURATION = V.duration;
 const F2 = 67; // two frames: every beat lands on its word's start + 2 frames
 const w = (x: string, n = 1) => V.word(x, n) + F2;
-// Beats (ms), from the real take (vo-timings.json, take at 100 ms): every@180 counselor@360 home@1410
-// caseload@2430 today's@3160 review@4790 one@5780 place@6060 (ends 6530). Product section pacing: the
+// Beats (ms), from the real take (corrected alignment): every@180 counselor@270 home@1400
+// caseload@2440 today's@3160 review@4920 all@5310 place@6040 (ends 6520). Product section pacing: the
 // scene ends 0.3 s after the last word plus the 0.6 s overlapping hand-off (OUT). Title on "every";
 // tags fly on "home"; the dashboard has landed by "caseload"; the cursor reaches Today's first meeting
 // on "today's"; the review count lights on "review" and holds (~1 s) while the voice says "what needs
