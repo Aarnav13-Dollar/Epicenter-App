@@ -1,6 +1,6 @@
 # Demo Day Pitch Video (16:9)
 
-`Demo Day Pitch Video.mp4`: 1920×1080, 30 fps, H.264 CRF 16, AAC 48 kHz. Also copied to the outer project folder.
+`Demo Day Pitch Video v2.mp4` (current, on the real voiceover) and `Demo Day Pitch Video.mp4` (v1, placeholder timings): 1920×1080, 30 fps, H.264 CRF 16, AAC 48 kHz. Also copied to the outer project folder.
 
 | Path | What |
 |---|---|
@@ -12,7 +12,7 @@
 
 ## Re-time on the real takes
 
-1. Put `02.wav` … `17.wav` (and optionally `music.*`) in `../Demo Day VO/`.
+1. Takes go in `../VO updated/` or `../VO Demo Day/` as `1.m4a` … `16.m4a` (take N = scene N+1), plus an optional `music.*`.
 2. `node scripts/film/dd-timings.mjs --real --model=/path/to/ggml-small.en.bin` (local whisper.cpp; audio never leaves the machine).
 3. `pnpm film:render $(grep -o 'id: "dd-[^"]*"' apps/web/components/film/registry.ts | cut -d'"' -f2) --out=film-out/demo-day --no-alpha`
 4. `python3 scripts/film/dd-assemble.py`
