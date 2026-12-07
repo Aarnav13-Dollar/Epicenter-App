@@ -1,6 +1,10 @@
 # python3 scripts/film/dd-assemble.py
 #
-# Demo Day Pitch Video, Step 3: assemble and mix → film-out/demo-day/Demo Day Pitch Video.mp4
+# Demo Day Pitch Video v2, Step 3: assemble and mix → film-out/demo-day/Demo Day Pitch Video v2.mp4.
+# 0:00–0:08 is the v1 film's first 8 s, frames and audio as they are (PO, 7 Dec 2026); everything after is
+# rebuilt on the real takes. v1 (Demo Day Pitch Video.mp4) and Epicenter Launch Video.mov are read only.
+#
+# (v1 notes follow.) Assemble and mix
 # (H.264 CRF 16, 30 fps, 1920×1080, AAC 48 kHz), then copy it to the outer project folder.
 #
 # Inputs (all read only):
@@ -20,12 +24,12 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 OUTER = os.path.abspath(os.path.join(ROOT, ".."))
 DD = os.path.join(ROOT, "film-out/demo-day")
-WORK = os.path.join(DD, "work")
-FINAL = os.path.join(DD, "Demo Day Pitch Video.mp4")
+WORK = os.path.join(DD, "work-v2")
+V1 = os.path.join(DD, "Demo Day Pitch Video.mp4")
+FINAL = os.path.join(DD, "Demo Day Pitch Video v2.mp4")
 LAUNCH = os.path.join(OUTER, "Epicenter Launch Video.mov")
 VO_DIR = os.path.join(OUTER, "Demo Day VO")
 SR, FPS = 48000, 30
-INTRO_CUT = 7.6  # s: end of the launch film's first sentence ("…who they were."), on the breath (RMS dip)
 sys.path.insert(0, os.path.dirname(__file__))
 import sfx  # synthesised tick / click, shared with the launch film (numpy only)
 
@@ -35,23 +39,11 @@ os.makedirs(WORK, exist_ok=True)
 def ff(*a): subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
 def probe(p, what="format=duration"): return subprocess.run(["ffprobe", "-v", "error", "-show_entries", what, "-of", "csv=p=0", p], capture_output=True, text=True, check=True).stdout.strip()
 
-# ---------- scene 01: the launch film's intro as a centred portrait panel on #FDFDFD ----------
-# Never crop-zoomed: the whole 9:16 frame, rounded (radius 48 source px), on a soft shadow, with a
-# slow 4% push over the shot, clearing to white over its last 450 ms (the film's depth-drift out).
+# ---------- scene 01: the v1 film's first 8 s, unchanged ----------
 intro = os.path.join(WORK, "dd-01-intro.mp4")
 d01 = SC["dd-01-intro"]["duration"] / 1000
-h0, h1 = 900, 936  # panel height (px) at the start / end of the push
-r = 48
-alpha = f"if(gt(abs(X-W/2),W/2-{r})*gt(abs(Y-H/2),H/2-{r}),if(lte(hypot(abs(X-W/2)-(W/2-{r}),abs(Y-H/2)-(H/2-{r})),{r}),255,0),255)"
-ff("-i", LAUNCH, "-f", "lavfi", "-i", f"color=c=0xFDFDFD:s=1920x1080:r={FPS}:d={d01}",
-   "-f", "lavfi", "-i", f"color=c=black@0.10:s=520x930:r={FPS}:d={d01},format=rgba",
-   "-filter_complex",
-   f"[0:v]trim=0:{d01},setpts=PTS-STARTPTS,fps={FPS},format=yuva444p,geq=lum='lum(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='{alpha}',"
-   f"scale=w=-2:h='{h0}+{h1 - h0}*t/{d01}':eval=frame:flags=lanczos[p];"
-   f"[2:v]pad=720:1130:100:100:color=black@0,gblur=sigma=34[s];"
-   f"[1:v][s]overlay=x=(W-w)/2:y=(H-h)/2+14[bg];[bg][p]overlay=x='(W-w)/2':y='(H-h)/2':eval=frame,"
-   f"fade=t=out:st={d01 - 0.55:.3f}:d=0.45:color=0xFDFDFD,format=yuv420p",
-   "-t", f"{d01}", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-r", str(FPS),
+assert os.path.exists(V1), f"Missing {V1}: v2 takes its first 8 s from v1"
+ff("-i", V1, "-frames:v", str(round(d01 * FPS)), "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "12", "-pix_fmt", "yuv420p", "-r", str(FPS),
    "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", intro)
 
 # ---------- picture: every scene in order ----------
@@ -77,22 +69,22 @@ def place(bus, s, at):
     if j > i: bus[:, i:j] += s[:, : j - i]
 
 voice = np.zeros((2, N)); music = np.zeros((2, N)); fx = np.zeros((2, N)); notes = []
-# 01: the intro's own audio, untouched, cut on the breath at INTRO_CUT with a 40 ms de-click at the cut only.
-a = decode(LAUNCH, 0, INTRO_CUT); k = int(0.04 * SR); a[:, -k:] *= np.linspace(1, 0, k)
-place(voice, a, 0)
+# 01: the v1 film's own audio for 0–8 s, untouched.
+place(voice, decode(V1, 0, d01), 0)
 # 02–17: the takes, as delivered, trimmed only at their silent edges.
 takes = 0
 for sid in IDS:
     v = SC[sid]["vo"]
     if not v: continue
-    f = os.path.join(VO_DIR, f"{SC[sid]['n']}.wav")
+    f = os.path.join(OUTER, v["file"]) if v.get("file") else os.path.join(VO_DIR, f"{SC[sid]['n']}.wav")
     if not os.path.exists(f): continue
     if v.get("trimIn") is None: notes.append(f"{sid}: take present but timings are placeholders: re-run dd-timings.mjs --real first"); continue
     place(voice, decode(f, v["trimIn"] / 1000, v["trimOut"] / 1000), (SC[sid]["start"] + v["in"]) / 1000); takes += 1
-if not takes: notes.append("No VO takes in ../Demo Day VO/: rendered with scene 01's own audio and SFX only.")
+if not takes: notes.append("No VO takes found: rendered with scene 01's own audio and SFX only.")
 
 # Music bed, level automation per scene (dB; None = off), 0.5 s ramps between levels.
-mfile = next(iter(sorted(glob.glob(os.path.join(VO_DIR, "music.*")))), None)
+VO_DIRS = [os.path.join(OUTER, d) for d in ("VO updated", "VO Demo Day", "Demo Day VO")]
+mfile = next(iter(sorted(f for d in VO_DIRS for f in glob.glob(os.path.join(d, "music.*")))), None)
 if mfile:
     m = decode(mfile)[:, :N]; music[:, : m.shape[1]] = m
     LEVEL = {"01": 0, "02": -24, "03": -24, "04": None, "05": None, "06": None, "07": None, "08": None,
@@ -107,17 +99,20 @@ if mfile:
     ramp = int(0.5 * SR); kern = np.ones(ramp) / ramp
     g = np.convolve(tgt, kern, mode="same")
     music *= g
-else: notes.append("No ../Demo Day VO/music.*: no music bed (voice and SFX only).")
+else: notes.append("No music.* in the VO folder: no music bed (voice and SFX only).")
 
 # SFX from the scenes' own sync points (the same vo-timings words the scenes animate on).
+def norm(w): return "".join(c for c in w.lower() if c.isalnum() or c == "'")
 def word(sid, w, nth=1, key="start"):
     seen = 0
     for x in SC[sid]["vo"]["words"]:
-        if x["w"].lower().strip("'’") == w and (seen := seen + 1) == nth: return (SC[sid]["start"] + x[key]) / 1000
+        if norm(x["w"]) == w and (seen := seen + 1) == nth: return (SC[sid]["start"] + x[key]) / 1000
     raise KeyError(f"{w} not in {sid}")
-cues = [(word("dd-04-ticker", "hundred", key="end"), "tick", -30, "04: the ticker lands on 300")]
-cues += [(word("dd-05-scatter", w), "click", -32, f"05: tag drops ({w})") for w in ["google", "email", "drive", "outlook", "recorded"]]
-cues += [(word("dd-06-split", w) + 2 / FPS, "click", -32, f"06: strike ({w})") for w in ["grades", "goals", "family", "careers"]]
+F2 = 2 / FPS  # text lands at word start + 2 frames; its sound lands with it
+cues = [(word("dd-04-ticker", "200") + F2, "tick", -30, "04: first group lands on 200"),
+        (word("dd-04-ticker", "300") + F2, "tick", -30, "04: second group lands on 300")]
+cues += [(word("dd-05-scatter", w) + F2, "click", -32, f"05: tag drops ({w})") for w in ["spread", "across", "many", "workspaces", "never"]]
+cues += [(word("dd-06-split", w) + F2, "click", -32, f"06: strike ({w})") for w in ["grades", "goals", "family", "careers"]]
 extra = os.path.join(DD, "sfx-extra.json")  # optional: [[scene_id, ms, "click", dB, "what"], …] from scene beats
 if os.path.exists(extra):
     for sid, ms, kind, db, what in json.load(open(extra)): cues.append(((SC[sid]["start"] + ms) / 1000, kind, db, what))
@@ -136,14 +131,14 @@ with wave.open(wav, "wb") as w:
 ff("-i", picture, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p",
    "-r", str(FPS), "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
    "-c:a", "aac", "-b:a", "256k", "-ar", str(SR), "-movflags", "+faststart", "-shortest", FINAL)
-dest = os.path.join(OUTER, "Demo Day Pitch Video.mp4")
+dest = os.path.join(OUTER, "Demo Day Pitch Video v2.mp4")
 shutil.copyfile(FINAL, dest)
 
 # ---------- checks: hold stills, palette ----------
 stills = os.path.join(DD, "stills"); os.makedirs(stills, exist_ok=True)
 for sid in IDS:
     s = SC[sid]; at = (s["start"] + s["duration"] - 700) / 1000
-    ff("-ss", f"{at:.3f}", "-i", FINAL, "-frames:v", "1", os.path.join(stills, f"final-{sid}.png"))
+    ff("-ss", f"{at:.3f}", "-i", FINAL, "-frames:v", "1", os.path.join(stills, f"final-v2-{sid}.png"))
 def off_palette(sid):
     # Pixels that are clearly coloured but not Epicenter Yellow (hue ≈ 45–55°): green, gold-brown, blue, pink…
     s = SC[sid]; raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{(s['start'] + 300) / 1000}", "-t", f"{(s['duration'] - 600) / 1000}", "-i", FINAL,
