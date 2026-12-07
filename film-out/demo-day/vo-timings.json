@@ -1,6 +1,6 @@
 {
   "status": "real",
-  "generated": "2026-12-07T16:17:28.583Z",
+  "generated": "2026-12-07T16:54:35.827Z",
   "fps": 30,
   "voDir": "/Users/aarnav/Desktop/Epicenter-Architecture/VO Demo Day",
   "note": "Spoken words from the takes (whisper.cpp, local) are the source of truth for on-screen text.",
@@ -715,103 +715,103 @@
         "file": "VO Demo Day/8.0.m4a",
         "take": 8,
         "in": 100,
-        "trimIn": 170,
-        "trimOut": 7024,
+        "trimIn": 180,
+        "trimOut": 6750,
         "takeMs": 7152,
         "speechStart": 100,
-        "speechEnd": 6954,
+        "speechEnd": 6670,
         "script": "Every counsellor gets one home: their whole caseload, today's meetings, and what needs review, all in one place.",
         "text": "every counselor gets one home their whole caseload today's meetings and what needs review all in one place",
         "words": [
           {
             "w": "every",
             "start": 180,
-            "end": 280
+            "end": 270
           },
           {
             "w": "counselor",
-            "start": 360,
-            "end": 910
+            "start": 270,
+            "end": 900
           },
           {
             "w": "gets",
-            "start": 960,
-            "end": 1200
+            "start": 900,
+            "end": 1190
           },
           {
             "w": "one",
-            "start": 1170,
-            "end": 1410
+            "start": 1190,
+            "end": 1400
           },
           {
             "w": "home",
-            "start": 1410,
-            "end": 1770
+            "start": 1400,
+            "end": 1760
           },
           {
             "w": "their",
             "start": 2000,
-            "end": 2100
+            "end": 2090
           },
           {
             "w": "whole",
-            "start": 2200,
-            "end": 2450
+            "start": 2190,
+            "end": 2440
           },
           {
             "w": "caseload",
-            "start": 2430,
-            "end": 2930
+            "start": 2440,
+            "end": 2920
           },
           {
             "w": "today's",
             "start": 3160,
-            "end": 3400
+            "end": 3390
           },
           {
             "w": "meetings",
-            "start": 3450,
-            "end": 3920
+            "start": 3390,
+            "end": 3910
           },
           {
             "w": "and",
-            "start": 3920,
-            "end": 3960
+            "start": 3910,
+            "end": 3950
           },
           {
             "w": "what",
-            "start": 4340,
-            "end": 4460
+            "start": 4330,
+            "end": 4450
           },
           {
             "w": "needs",
-            "start": 4560,
-            "end": 4930
+            "start": 4450,
+            "end": 4920
           },
           {
             "w": "review",
-            "start": 4790,
-            "end": 5310
+            "start": 4920,
+            "end": 5300
           },
           {
             "w": "all",
-            "start": 5320,
-            "end": 5500
+            "start": 5310,
+            "end": 5490
           },
           {
             "w": "in",
             "start": 5710,
-            "end": 5780
+            "end": 5770
           },
           {
             "w": "one",
-            "start": 5780,
-            "end": 5990
+            "start": 5770,
+            "end": 5980
           },
           {
             "w": "place",
-            "start": 6060,
-            "end": 6530
+            "start": 6040,
+            "end": 6520
           }
         ]
       }
@@ -819,750 +819,750 @@
     "dd-10-profile-notes": {
       "n": "10",
       "start": 62300,
-      "duration": 5767,
+      "duration": 4967,
       "vo": {
         "file": "VO Demo Day/9.0.m4a",
         "take": 9,
         "in": 100,
-        "trimIn": 0,
-        "trimOut": 4783,
+        "trimIn": 352,
+        "trimOut": 4452,
         "takeMs": 4783,
         "speechStart": 100,
-        "speechEnd": 4883,
+        "speechEnd": 4200,
         "script": "Every student has one living profile. AI tidies the meeting notes, but only the counsellor can save them. No one repeats their story again.",
         "text": "and every student has a living profile completely AI native",
         "words": [
           {
             "w": "and",
-            "start": 150,
-            "end": 360
+            "start": 180,
+            "end": 8
           },
           {
             "w": "every",
-            "start": 680,
-            "end": 790
+            "start": 338,
+            "end": 438
           },
           {
             "w": "student",
-            "start": 790,
-            "end": 1390
+            "start": 438,
+            "end": 1038
           },
           {
             "w": "has",
-            "start": 1310,
-            "end": 1650
+            "start": 1038,
+            "end": 1298
           },
           {
             "w": "a",
-            "start": 1620,
-            "end": 1730
+            "start": 1298,
+            "end": 1378
           },
           {
             "w": "living",
-            "start": 1790,
-            "end": 2220
+            "start": 1378,
+            "end": 1868
           },
           {
             "w": "profile",
-            "start": 2310,
-            "end": 3020
+            "start": 1958,
+            "end": 2668
           },
           {
             "w": "completely",
-            "start": 3190,
-            "end": 3880
+            "start": 2838,
+            "end": 3528
           },
           {
             "w": "AI",
-            "start": 3800,
-            "end": 4050
+            "start": 3528,
+            "end": 3698
           },
           {
             "w": "native",
-            "start": 4050,
-            "end": 4860
+            "start": 3698,
+            "end": 4050
           }
         ]
       }
     },
     "dd-11-roadmap": {
       "n": "11",
-      "start": 68067,
-      "duration": 8133,
+      "start": 67267,
+      "duration": 7900,
       "vo": {
         "file": "VO Demo Day/10.0.m4a",
         "take": 10,
         "in": 100,
-        "trimIn": 0,
-        "trimOut": 7275,
+        "trimIn": 224,
+        "trimOut": 7270,
         "takeMs": 7500,
         "speechStart": 100,
-        "speechEnd": 7375,
+        "speechEnd": 7146,
         "script": "The roadmap replaces the forms and email chains. A student ticks a task, the counsellor confirms it, and only then is it done.",
         "text": "the epicenter roadmap replaces the messy forms and email chains a student ticks a task the counselor confirms it and then it's done",
         "words": [
           {
             "w": "the",
-            "start": 110,
-            "end": 270
+            "start": 180,
+            "end": 46
           },
           {
             "w": "epicenter",
-            "start": 400,
-            "end": 770
+            "start": 186,
+            "end": 546
           },
           {
             "w": "roadmap",
-            "start": 710,
-            "end": 1170
+            "start": 546,
+            "end": 946
           },
           {
             "w": "replaces",
-            "start": 1170,
-            "end": 1620
+            "start": 946,
+            "end": 1396
           },
           {
             "w": "the",
-            "start": 1510,
-            "end": 1790
+            "start": 1396,
+            "end": 1566
           },
           {
             "w": "messy",
-            "start": 1800,
-            "end": 2070
+            "start": 1566,
+            "end": 1846
           },
           {
             "w": "forms",
-            "start": 2070,
-            "end": 2350
+            "start": 1846,
+            "end": 2126
           },
           {
             "w": "and",
-            "start": 2230,
-            "end": 2450
+            "start": 2126,
+            "end": 2226
           },
           {
             "w": "email",
-            "start": 2630,
-            "end": 2850
+            "start": 2406,
+            "end": 2626
           },
           {
             "w": "chains",
-            "start": 2920,
-            "end": 3310
+            "start": 2626,
+            "end": 3086
           },
           {
             "w": "a",
-            "start": 3430,
-            "end": 3490
+            "start": 3206,
+            "end": 3266
           },
           {
             "w": "student",
-            "start": 3780,
-            "end": 4010
+            "start": 3506,
+            "end": 3786
           },
           {
             "w": "ticks",
-            "start": 4030,
-            "end": 4410
+            "start": 3806,
+            "end": 4186
           },
           {
             "w": "a",
-            "start": 4420,
-            "end": 4480
+            "start": 4186,
+            "end": 4256
           },
           {
             "w": "task",
-            "start": 4510,
-            "end": 4970
+            "start": 4256,
+            "end": 4746
           },
           {
             "w": "the",
-            "start": 5120,
-            "end": 5180
+            "start": 4756,
+            "end": 4936
           },
           {
             "w": "counselor",
-            "start": 5120,
-            "end": 5710
+            "start": 4936,
+            "end": 5486
           },
           {
             "w": "confirms",
-            "start": 5750,
-            "end": 6200
+            "start": 5486,
+            "end": 5976
           },
           {
             "w": "it",
-            "start": 6200,
-            "end": 6420
+            "start": 5976,
+            "end": 6196
           },
           {
             "w": "and",
-            "start": 6550,
-            "end": 6610
+            "start": 6196,
+            "end": 6326
           },
           {
             "w": "then",
-            "start": 6550,
-            "end": 6630
+            "start": 6326,
+            "end": 6406
           },
           {
             "w": "it's",
-            "start": 6710,
-            "end": 6880
+            "start": 6466,
+            "end": 6656
           },
           {
             "w": "done",
-            "start": 7060,
-            "end": 7220
+            "start": 6826,
+            "end": 6996
           }
         ]
       }
     },
     "dd-12-universities": {
       "n": "12",
-      "start": 76200,
+      "start": 75167,
       "duration": 13267,
       "vo": {
         "file": "VO Demo Day/11.0.m4a",
         "take": 11,
         "in": 100,
-        "trimIn": 290,
+        "trimIn": 300,
         "trimOut": 12710,
         "takeMs": 13166,
         "speechStart": 100,
-        "speechEnd": 12520,
+        "speechEnd": 12510,
         "script": "Recommendations read the whole profile: grades, interests, goals and context. They aren't built on one interest test, and they're made for Indian students applying anywhere.",
         "text": "Recommendations are completely AI native They read the whole profile of the student Their grades their interests their goals and context They aren't built on one interest test and they're made for Indian students applying anywhere",
         "words": [
           {
             "w": "Recommendations",
             "start": 180,
-            "end": 940
+            "end": 930
           },
           {
             "w": "are",
-            "start": 940,
-            "end": 1060
+            "start": 930,
+            "end": 1050
           },
           {
             "w": "completely",
             "start": 1250,
-            "end": 1950
+            "end": 1940
           },
           {
             "w": "AI",
-            "start": 1820,
-            "end": 2040
+            "start": 1940,
+            "end": 2030
           },
           {
             "w": "native",
-            "start": 2040,
-            "end": 2470
+            "start": 2030,
+            "end": 2460
           },
           {
             "w": "They",
-            "start": 2640,
-            "end": 2700
+            "start": 2630,
+            "end": 2670
           },
           {
             "w": "read",
-            "start": 2680,
-            "end": 2860
+            "start": 2670,
+            "end": 2850
           },
           {
             "w": "the",
             "start": 2920,
-            "end": 3010
+            "end": 3000
           },
           {
             "w": "whole",
-            "start": 3100,
-            "end": 3250
+            "start": 3000,
+            "end": 3240
           },
           {
             "w": "profile",
-            "start": 3350,
-            "end": 3590
+            "start": 3240,
+            "end": 3580
           },
           {
             "w": "of",
-            "start": 3530,
-            "end": 3720
+            "start": 3580,
+            "end": 3710
           },
           {
             "w": "the",
-            "start": 3770,
-            "end": 3830
+            "start": 3720,
+            "end": 3800
           },
           {
             "w": "student",
-            "start": 3770,
-            "end": 4410
+            "start": 3800,
+            "end": 4400
           },
           {
             "w": "Their",
-            "start": 4660,
-            "end": 4720
+            "start": 4710,
+            "end": 4710
           },
           {
             "w": "grades",
-            "start": 4910,
-            "end": 5220
+            "start": 4780,
+            "end": 5210
           },
           {
             "w": "their",
-            "start": 5310,
-            "end": 5530
+            "start": 5210,
+            "end": 5520
           },
           {
             "w": "interests",
-            "start": 5450,
-            "end": 6150
+            "start": 5520,
+            "end": 6140
           },
           {
             "w": "their",
-            "start": 6250,
-            "end": 6530
+            "start": 6210,
+            "end": 6520
           },
           {
             "w": "goals",
-            "start": 6560,
-            "end": 6830
+            "start": 6520,
+            "end": 6820
           },
           {
             "w": "and",
-            "start": 6860,
-            "end": 7020
+            "start": 6820,
+            "end": 7010
           },
           {
             "w": "context",
-            "start": 7100,
-            "end": 7610
+            "start": 7020,
+            "end": 7600
           },
           {
             "w": "They",
-            "start": 7710,
-            "end": 7860
+            "start": 7700,
+            "end": 7850
           },
           {
             "w": "aren't",
-            "start": 8030,
-            "end": 8310
+            "start": 7950,
+            "end": 8300
           },
           {
             "w": "built",
-            "start": 8450,
-            "end": 8620
+            "start": 8300,
+            "end": 8610
           },
           {
             "w": "on",
-            "start": 8640,
-            "end": 8750
+            "start": 8610,
+            "end": 8740
           },
           {
             "w": "one",
-            "start": 8880,
-            "end": 9010
+            "start": 8770,
+            "end": 9000
           },
           {
             "w": "interest",
-            "start": 9110,
-            "end": 9410
+            "start": 9000,
+            "end": 9400
           },
           {
             "w": "test",
-            "start": 9500,
-            "end": 9690
+            "start": 9460,
+            "end": 9680
           },
           {
             "w": "and",
-            "start": 9940,
-            "end": 10000
+            "start": 9830,
+            "end": 9840
           },
           {
             "w": "they're",
-            "start": 9940,
-            "end": 10220
+            "start": 9840,
+            "end": 10210
           },
           {
             "w": "made",
-            "start": 10100,
-            "end": 10450
+            "start": 10220,
+            "end": 10440
           },
           {
             "w": "for",
-            "start": 10530,
-            "end": 10610
+            "start": 10440,
+            "end": 10600
           },
           {
             "w": "Indian",
-            "start": 10680,
-            "end": 10940
+            "start": 10600,
+            "end": 10930
           },
           {
             "w": "students",
-            "start": 11080,
-            "end": 11380
+            "start": 10930,
+            "end": 11370
           },
           {
             "w": "applying",
-            "start": 11350,
-            "end": 11820
+            "start": 11370,
+            "end": 11810
           },
           {
             "w": "anywhere",
-            "start": 11950,
-            "end": 12370
+            "start": 11810,
+            "end": 12360
           }
         ]
       }
     },
     "dd-13-alumni": {
       "n": "13",
-      "start": 89467,
-      "duration": 9000,
+      "start": 88433,
+      "duration": 8300,
       "vo": {
         "file": "VO Demo Day/12.0.m4a",
         "take": 12,
         "in": 100,
-        "trimIn": 0,
+        "trimIn": 702,
         "trimOut": 8140,
         "takeMs": 9451,
         "speechStart": 100,
-        "speechEnd": 8240,
+        "speechEnd": 7538,
         "script": "Every student gets access to a whole alumni network: Indus graduates at universities around the world, ready to help.",
         "text": "Every student gets access to a whole alumni network Indus graduates and universities around the world ready to help them",
         "words": [
           {
             "w": "Every",
-            "start": 150,
-            "end": 460
+            "start": 180,
+            "end": -242
           },
           {
             "w": "student",
-            "start": 870,
-            "end": 960
+            "start": 178,
+            "end": 258
           },
           {
             "w": "gets",
-            "start": 1080,
-            "end": 1240
+            "start": 258,
+            "end": 538
           },
           {
             "w": "access",
-            "start": 1300,
-            "end": 1650
+            "start": 538,
+            "end": 948
           },
           {
             "w": "to",
-            "start": 1630,
-            "end": 1800
+            "start": 968,
+            "end": 1098
           },
           {
             "w": "a",
-            "start": 1850,
-            "end": 1910
+            "start": 1158,
+            "end": 1178
           },
           {
             "w": "whole",
-            "start": 1930,
-            "end": 2240
+            "start": 1178,
+            "end": 1538
           },
           {
             "w": "alumni",
-            "start": 2190,
-            "end": 2670
+            "start": 1538,
+            "end": 1968
           },
           {
             "w": "network",
-            "start": 2670,
-            "end": 3410
+            "start": 1968,
+            "end": 2708
           },
           {
             "w": "Indus",
-            "start": 3380,
-            "end": 3900
+            "start": 2708,
+            "end": 3198
           },
           {
             "w": "graduates",
-            "start": 4010,
-            "end": 4790
+            "start": 3318,
+            "end": 4088
           },
           {
             "w": "and",
-            "start": 4850,
-            "end": 4940
+            "start": 4138,
+            "end": 4238
           },
           {
             "w": "universities",
-            "start": 4850,
-            "end": 5600
+            "start": 4238,
+            "end": 4898
           },
           {
             "w": "around",
-            "start": 5710,
-            "end": 6100
+            "start": 5018,
+            "end": 5398
           },
           {
             "w": "the",
-            "start": 6150,
-            "end": 6250
+            "start": 5398,
+            "end": 5548
           },
           {
             "w": "world",
-            "start": 6280,
-            "end": 6500
+            "start": 5548,
+            "end": 5798
           },
           {
             "w": "ready",
-            "start": 6500,
-            "end": 6840
+            "start": 5798,
+            "end": 6138
           },
           {
             "w": "to",
-            "start": 6820,
-            "end": 6970
+            "start": 6138,
+            "end": 6268
           },
           {
             "w": "help",
-            "start": 6990,
-            "end": 7240
+            "start": 6268,
+            "end": 6538
           },
           {
             "w": "them",
-            "start": 7240,
-            "end": 8090
+            "start": 6538,
+            "end": 7388
           }
         ]
       }
     },
     "dd-14-archive": {
       "n": "14",
-      "start": 98467,
-      "duration": 10167,
+      "start": 96733,
+      "duration": 9667,
       "vo": {
         "file": "VO Demo Day/13.0.m4a",
         "take": 13,
         "in": 100,
-        "trimIn": 0,
-        "trimOut": 9218,
+        "trimIn": 255,
+        "trimOut": 9084,
         "takeMs": 9218,
         "speechStart": 100,
-        "speechEnd": 9318,
+        "speechEnd": 8929,
         "script": "And when a class graduates, nothing is lost. The graduates archive keeps every journey, so each new class learns from the last.",
         "text": "and when a class graduates nothing is lost the graduates archive keeps every student journey as is so each new class learns from the last",
         "words": [
           {
             "w": "and",
-            "start": 100,
-            "end": 300
+            "start": 180,
+            "end": 45
           },
           {
             "w": "when",
-            "start": 430,
-            "end": 560
+            "start": 185,
+            "end": 305
           },
           {
             "w": "a",
-            "start": 560,
-            "end": 620
+            "start": 305,
+            "end": 365
           },
           {
             "w": "class",
-            "start": 760,
-            "end": 950
+            "start": 365,
+            "end": 695
           },
           {
             "w": "graduates",
-            "start": 950,
-            "end": 1670
+            "start": 695,
+            "end": 1415
           },
           {
             "w": "nothing",
-            "start": 1840,
-            "end": 2140
+            "start": 1585,
+            "end": 1885
           },
           {
             "w": "is",
-            "start": 2120,
-            "end": 2270
+            "start": 1885,
+            "end": 2015
           },
           {
             "w": "lost",
-            "start": 2410,
-            "end": 2680
+            "start": 2015,
+            "end": 2425
           },
           {
             "w": "the",
-            "start": 2910,
-            "end": 2970
+            "start": 2655,
+            "end": 2715
           },
           {
             "w": "graduates",
-            "start": 3020,
-            "end": 3540
+            "start": 2715,
+            "end": 3285
           },
           {
             "w": "archive",
-            "start": 3500,
-            "end": 3930
+            "start": 3285,
+            "end": 3675
           },
           {
             "w": "keeps",
-            "start": 4080,
-            "end": 4270
+            "start": 3825,
+            "end": 4015
           },
           {
             "w": "every",
-            "start": 4360,
-            "end": 4620
+            "start": 4115,
+            "end": 4365
           },
           {
             "w": "student",
-            "start": 4620,
-            "end": 5020
+            "start": 4365,
+            "end": 4765
           },
           {
             "w": "journey",
-            "start": 4920,
-            "end": 5470
+            "start": 4765,
+            "end": 5215
           },
           {
             "w": "as",
-            "start": 5860,
-            "end": 6100
+            "start": 5595,
+            "end": 5845
           },
           {
             "w": "is",
-            "start": 6160,
-            "end": 6690
+            "start": 5895,
+            "end": 6435
           },
           {
             "w": "so",
-            "start": 6860,
-            "end": 6920
+            "start": 6585,
+            "end": 6585
           },
           {
             "w": "each",
-            "start": 6860,
-            "end": 7150
+            "start": 6615,
+            "end": 6895
           },
           {
             "w": "new",
-            "start": 7080,
-            "end": 7380
+            "start": 6895,
+            "end": 7125
           },
           {
             "w": "class",
-            "start": 7360,
-            "end": 7760
+            "start": 7125,
+            "end": 7505
           },
           {
             "w": "learns",
-            "start": 7840,
-            "end": 8200
+            "start": 7505,
+            "end": 7945
           },
           {
             "w": "from",
-            "start": 8220,
-            "end": 8530
+            "start": 7965,
+            "end": 8275
           },
           {
             "w": "the",
-            "start": 8410,
-            "end": 8750
+            "start": 8275,
+            "end": 8495
           },
           {
             "w": "last",
-            "start": 8830,
-            "end": 9260
+            "start": 8495,
+            "end": 8779
           }
         ]
       }
     },
     "dd-15-parent": {
       "n": "15",
-      "start": 108633,
-      "duration": 5067,
+      "start": 106400,
+      "duration": 4933,
       "vo": {
         "file": "VO Demo Day/14.0.m4a",
         "take": 14,
         "in": 100,
-        "trimIn": 210,
-        "trimOut": 4440,
+        "trimIn": 220,
+        "trimOut": 4305,
         "takeMs": 4690,
         "speechStart": 100,
-        "speechEnd": 4330,
+        "speechEnd": 4185,
         "script": "Parents get a simple view, just the four things that matter. No more lost emails.",
         "text": "parents got a simple view just the four things that actually matter",
         "words": [
           {
             "w": "parents",
             "start": 180,
-            "end": 380
+            "end": 370
           },
           {
             "w": "got",
-            "start": 380,
-            "end": 590
+            "start": 370,
+            "end": 580
           },
           {
             "w": "a",
-            "start": 550,
-            "end": 660
+            "start": 580,
+            "end": 650
           },
           {
             "w": "simple",
             "start": 650,
-            "end": 1030
+            "end": 1020
           },
           {
             "w": "view",
-            "start": 1080,
-            "end": 1500
+            "start": 1070,
+            "end": 1490
           },
           {
             "w": "just",
-            "start": 1450,
-            "end": 1720
+            "start": 1490,
+            "end": 1710
           },
           {
             "w": "the",
-            "start": 2000,
-            "end": 2060
+            "start": 1980,
+            "end": 1980
           },
           {
             "w": "four",
             "start": 2000,
-            "end": 2270
+            "end": 2260
           },
           {
             "w": "things",
             "start": 2410,
-            "end": 2590
+            "end": 2580
           },
           {
             "w": "that",
-            "start": 2700,
-            "end": 2960
+            "start": 2690,
+            "end": 2950
           },
           {
             "w": "actually",
-            "start": 3040,
-            "end": 3530
+            "start": 2960,
+            "end": 3520
           },
           {
             "w": "matter",
-            "start": 3530,
-            "end": 4180
+            "start": 3520,
+            "end": 4035
           }
         ]
       }
     },
     "dd-16-one-platform": {
       "n": "16",
-      "start": 113700,
+      "start": 111333,
       "duration": 6000,
       "vo": {
         "file": "VO Demo Day/15.0.m4a",
@@ -1631,7 +1631,7 @@
     },
     "dd-17-turn-epicenter": {
       "n": "17",
-      "start": 119700,
+      "start": 117333,
       "duration": 4067,
       "vo": {
         "file": "VO Demo Day/16.0.m4a",
@@ -1665,13 +1665,13 @@
     },
     "dd-18-end-card": {
       "n": "18",
-      "start": 123767,
+      "start": 121400,
       "duration": 7000,
       "vo": null,
       "note": "No VO. Music resolves to silence."
     }
   },
-  "total": 130767,
+  "total": 128400,
   "section": {
     "id": "dd-product-section",
     "overlap": 600,
@@ -1687,12 +1687,12 @@
     "starts": {
       "dd-09-dashboard": 0,
       "dd-10-profile-notes": 6833,
-      "dd-11-roadmap": 12000,
-      "dd-12-universities": 19533,
-      "dd-13-alumni": 32200,
-      "dd-14-archive": 40600,
-      "dd-15-parent": 50167
+      "dd-11-roadmap": 11200,
+      "dd-12-universities": 18500,
+      "dd-13-alumni": 31167,
+      "dd-14-archive": 38867,
+      "dd-15-parent": 47934
     },
-    "total": 55234
+    "total": 52867
   }
 }

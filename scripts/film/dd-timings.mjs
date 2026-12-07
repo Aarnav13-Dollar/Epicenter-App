@@ -98,13 +98,21 @@ function edges(file) {
   const lead = sil.find(([a]) => a < 30); const tail = sil.find(([, b]) => b >= dur - 30);
   return { dur: Math.round(dur), speechIn: lead ? lead[1] : 0, speechOut: tail && tail[0] > (lead?.[1] ?? 0) ? tail[0] : dur };
 }
+// Audible speech edges at −50 dB (the product section's gaps are measured at this level).
+function audible(file) {
+  const log = String(spawnSync("ffmpeg", ["-hide_banner", "-i", file, "-af", "silencedetect=noise=-50dB:d=0.15", "-f", "null", "-"], { encoding: "utf8" }).stderr ?? "");
+  const dur = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" }).trim()) * 1000;
+  const st = [...log.matchAll(/silence_start: ([\d.]+)/g)].map((m) => Number(m[1]) * 1000), en = [...log.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]) * 1000);
+  const i = st[0] !== undefined && st[0] < 30 ? en[0] : 0; const last = st.at(-1);
+  return { in: Math.round(i), out: Math.round(last !== undefined && last > i && (en.length < st.length || en.at(-1) >= dur - 30) ? last : dur) };
+}
 // whisper.cpp tokens → words. A token starting with a space starts a word; "-" between two numbers
 // splits ("200-300" → "200", "300"); punctuation attaches to the word before it.
-function whisper(file, tmp) {
+function whisper(file, tmp, nfa = false) {
   const wav = join(tmp, "in16k.wav");
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", file, "-ar", "16000", "-ac", "1", wav]);
   const base = join(tmp, "out");
-  execFileSync("whisper-cli", ["-m", MODEL, "-f", wav, "-l", "en", "-np", "-ojf", "--prompt", PROMPT, "-of", base], { stdio: ["ignore", "ignore", "ignore"] });
+  execFileSync("whisper-cli", ["-m", MODEL, "-f", wav, "-l", "en", "-np", "-ojf", ...(nfa ? ["-nfa"] : []), "--prompt", PROMPT, "-of", base], { stdio: ["ignore", "ignore", "ignore"] });
   const j = JSON.parse(readFileSync(`${base}.json`, "utf8")); const out = []; let split = false;
   for (const seg of j.transcription ?? []) for (const tk of seg.tokens ?? []) {
     const txt = tk.text; if (/\[_|<\||endoftext/.test(txt)) continue;
@@ -149,7 +157,17 @@ for (const s of SCENES) {
     const take = Number(s.n) - 1;
     if (REAL) {
       const file = takeFile(take); const e = edges(file); const tmp = join(tmpRoot, s.n); mkdirSync(tmp);
-      let ws = snap(whisper(file, tmp), onsets(file));
+      // Product section (09–15): whisper without flash attention (-nfa) gives token offsets that match the
+      // take's audible pauses (the default drifted up to 0.6 s), and the first word's start and the last
+      // word's end are clamped to the audible speech (−50 dB). Other scenes keep the original alignment.
+      const flow = s.rule === "flow";
+      let ws = flow ? whisper(file, tmp, true) : snap(whisper(file, tmp), onsets(file));
+      if (flow) {
+        const a = audible(file);
+        ws[0] = { ...ws[0], start: Math.max(ws[0].start, a.in) };
+        const L = ws.length - 1; ws[L] = { ...ws[L], end: Math.min(ws[L].end, a.out) };
+        e.speechIn = a.in; e.speechOut = a.out;
+      }
       for (const [tk, wrong, right, after] of FIX) {
         if (tk !== take) continue;
         const i = ws.findIndex((x, k) => norm(x.w) === wrong && (!after || norm(ws[k - 1]?.w ?? "") === after));
@@ -157,8 +175,8 @@ for (const s of SCENES) {
         out.corrections.push({ scene: s.n, take, heard: ws[i].w, as: right || "(dropped)" });
         if (right) ws[i] = { ...ws[i], w: right }; else ws.splice(i, 1);
       }
-      const trimIn = Math.max(0, Math.round(Math.min(e.speechIn, ws[0]?.start ?? e.speechIn) - 80));
-      const trimOut = Math.min(e.dur, Math.round(Math.max(e.speechOut, ws.at(-1)?.end ?? 0) + 150));
+      const trimIn = Math.max(0, Math.round((flow ? ws[0].start : Math.min(e.speechIn, ws[0]?.start ?? e.speechIn)) - 80));
+      const trimOut = Math.min(e.dur, Math.round((flow ? ws.at(-1).end : Math.max(e.speechOut, ws.at(-1)?.end ?? 0)) + 150));
       const speech = trimOut - trimIn;
       const shift = (x) => Math.round(x - trimIn + s.voIn);
       ws = ws.map((w) => ({ w: w.w, start: shift(w.start), end: Math.min(shift(w.end), s.voIn + speech) }));
