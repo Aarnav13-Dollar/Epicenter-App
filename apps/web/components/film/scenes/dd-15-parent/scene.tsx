@@ -31,7 +31,7 @@ const LIGHT = [0, 1, 2, 3].map((i) => T.fly + T.flyDur + i * 70 - 120 + i * 180)
 // clips its content to the viewport, so a zoom-out can't show it), with a slow push. frame = O + (P − O)·s.
 const CAM_O: [number, number] = [W * 0.5, H * 0.5];
 const camScale = (t: number) => tween(t, T.app, DURATION - T.app, 1, 1.015, EASE.linear);
-const SCROLL_END = 4300;
+const SCROLL_END = DURATION - 600 - 150; // done before the hand-off
 const K = DESKTOP.k;
 const ROW = 72; // thread row height, frame px
 const TILE = { w: 500, h: 132, gap: 24, cx: 960, cy: 690 };

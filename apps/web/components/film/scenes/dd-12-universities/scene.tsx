@@ -36,8 +36,8 @@ const w = (x: string, n = 1) => V.word(x, n) + F2;
 // are underlined on the spoken words (grades, interests, goals, context), the scene's one hold, while
 // the voice says them. The camera never stops: a slow push runs from the detail to the hand-off.
 const T = {
-  eyebrow: 150, line1: w("recommendations"), line2: w("completely"), titleOut: 2250,
-  app: 2300, pointer: 2300, chip: V.word("read") - 80, tap: V.word("read") + 20, working: V.word("read") + 150, results: V.word("whole") - 100,
+  eyebrow: 150, line1: w("recommendations"), line2: w("completely"), titleOut: 2100,
+  app: 2150, pointer: 2150, chip: V.word("read") - 80, tap: V.word("read") + 20, working: V.word("read") + 150, results: V.word("whole") - 100,
   scroll: V.word("whole") - 200, scrollDur: 900, ucl: V.word("whole") + 750, tapUcl: V.word("whole") + 770, swap: V.word("whole") + 850, detail: V.word("whole") + 950, focus: V.word("whole") + 1030, focusDur: 650,
   oneChip: w("one"), strike: w("test"), chipOut: w("anywhere") - 300,
 };
@@ -94,7 +94,7 @@ function App({ t }: { t: number }) {
   const uclAt: [number, number] = ucl ? [ucl.x + ucl.w * 0.35, ucl.y + ucl.h / 2 - listTarget] : [760, 420];
   const keys: Key[] = [
     { at: T.pointer, x: 1180, y: 700 },
-    { at: T.chip, x: chip ? chip.x + chip.w * 0.55 : 690, y: chip ? chip.y + chip.h / 2 : 300, dur: 600 },
+    { at: T.chip, x: chip ? chip.x + chip.w * 0.55 : 690, y: chip ? chip.y + chip.h / 2 : 300, dur: 500 },
     { at: T.ucl, x: uclAt[0], y: uclAt[1], dur: 640 },
   ];
   const detail = t >= T.detail;
