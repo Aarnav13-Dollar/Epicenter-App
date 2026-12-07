@@ -15,7 +15,7 @@ import { FileText, Plus, Sparkles, X } from "lucide-react";
 import { Button, Card } from "@epicenter/ui";
 import { FilmScene } from "@/components/film/timeline";
 import { Collapse, press } from "@/components/film/fx";
-import { EASE, lerp, prog, rise } from "@/components/film/motion";
+import { EASE, bezier, lerp, prog, rise } from "@/components/film/motion";
 import { DepthDrift, DesktopSurface, H, W } from "@/components/film/dd/shared";
 import { vo } from "@/components/film/dd/vo";
 import { Pill, Pointer, REST, Shell, StudentHeader, Tap, camOn, mixCam, swap, useSurfacePoint } from "../dd-09-dashboard/kit";
@@ -25,19 +25,23 @@ const V = vo("dd-11-roadmap");
 export const DURATION = V.duration;
 const F2 = 67; // two frames: every beat lands on its word's start + 2 frames
 const w = (x: string, n = 1) => V.word(x, n) + F2;
-// Beats (ms), from the real take: roadmap@910 forms@2270 chains@3120 student@3980 ticks@4230
-// task@4710 confirms@5950 done@7260. The process-line title is up from the start and docks by
-// "student"; the student's Mark done click lands on "ticks" (overlay: Ticked); the dialog opens with
-// the evidence already attached, Submit for review → "Pending review" just after "task"; the
-// counsellor's Confirm click lands on "confirms" (the app's own "Confirming…" while it saves);
-// Complete + the Confirmed pill fill yellow on "done", then a long silent hold.
+// Beats (ms), from the real take (starts at 100 ms): roadmap@710 forms@2070 chains@2920
+// student@3780 ticks@4030 task@4510 confirms@5750 done@7060 (ends 7220). Product section pacing: the
+// scene ends 0.3 s after the last word plus the 0.6 s overlapping hand-off (OUT = DURATION − 600).
+// The process-line title is up from the start and docks by "student"; the student's Mark done click
+// lands on "ticks" (overlay: Ticked); the dialog opens with the evidence already attached, Submit for
+// review → "Pending review" right after "task"; the counsellor's view holds on "Awaiting your review"
+// under "the counselor confirms it", the Confirm click lands on "confirms" (the app's own
+// "Confirming…" while it saves); Complete + the Confirmed pill fill yellow on "done".
+// A slow 1.5% drift runs under the whole scene, so no frame is ever still.
 const T = {
-  pills: 150, line1: 550, line2: 950, fill: 1350, title: 1150, titleOut: 2700, dock: 2800, student: 2850, push: 3100,
+  pills: 150, line1: 550, line2: 950, fill: 1350, title: 1150, titleOut: 2120, dock: 2420, student: 2780, push: 2780,
   cursorIn: 3000, toMark: w("ticks") - 800, mark: w("ticks"), dialog: w("ticks") + 120, toFile: -9999, file: -9999, fileShown: w("ticks") + 120,
-  toSubmit: w("ticks") + 140, submit: w("ticks") + 700, close: w("ticks") + 800, pending: w("ticks") + 860,
+  toSubmit: w("ticks") + 120, submit: w("ticks") + 560, close: w("ticks") + 640, pending: w("ticks") + 700,
   swapOut: w("confirms") - 560, counsellor: w("confirms") - 340, cursor2In: w("confirms") - 520, toConfirm: w("confirms") - 600,
-  confirm: w("confirms"), complete: w("done"),
+  confirm: w("confirms"), complete: w("done"), out: DURATION - 600,
 };
+const drift = (t: number) => 1 + 0.015 * Math.min(1, Math.max(0, t / DURATION));
 const STEPS = ["Ticked", "Pending review", "Confirmed"] as const;
 
 export function Dd11RoadmapScene() { return <FilmScene duration={DURATION} width={W} height={H}>{(t) => <Frame t={t} />}</FilmScene>; }
@@ -45,21 +49,25 @@ export function Dd11RoadmapScene() { return <FilmScene duration={DURATION} width
 export function Frame({ t }: { t: number }) {
   return (
     <DepthDrift t={t} duration={DURATION} noIn>
-      <App t={t} />
-      <Process t={t} />
+      <div className="absolute inset-0" style={{ transform: `scale(${drift(t)})`, transformOrigin: "50% 50%" }}>
+        <App t={t} />
+        <Process t={t} />
+      </div>
     </DepthDrift>
   );
 }
 
 /** The process line: big as the title, then docked as a small overlay tracking the on-screen state. */
 function Process({ t }: { t: number }) {
-  const dock = prog(t, T.dock, 750, EASE.inOut);
+  const dock = prog(t, T.dock, 1050, bezier(0.42, 0, 0.58, 1)); // slow enough not to strobe under motion blur
   const titleOut = prog(t, T.titleOut, 380, EASE.in);
   // Live state for the overlay: 0 none, 1 ticked, 2 pending, 3 confirmed.
   const state = t >= T.complete ? 3 : t >= T.pending ? 2 : t >= T.mark ? 1 : 0;
   // Title layout (frame px) → overlay layout (bottom centre, inside the 5% safe area).
   const big = { y: 440, k: 1, gap: 120 }, small = { y: 968, k: 0.42, gap: 50 };
-  const k = lerp(big.k, small.k, dock), y = lerp(big.y, small.y, dock), gap = lerp(big.gap, small.gap, dock);
+  // While it is the title, the process line drifts up 16 px and its gaps open 12 px: never a still frame.
+  const idle = prog(t, 0, T.dock, EASE.linear);
+  const k = lerp(big.k, small.k, dock), y = lerp(big.y - 16 * idle, small.y, dock), gap = lerp(big.gap + 12 * idle, small.gap, dock);
   const widths = [250, 420, 330].map((w) => w * k);
   const total = widths.reduce((a, b) => a + b, 0) + gap * 2;
   let x = W / 2 - total / 2;
@@ -68,7 +76,7 @@ function Process({ t }: { t: number }) {
   return (
     <>
       {/* Overlay plate, behind the docked pills */}
-      <div className="absolute rounded-pill border border-black/[0.08] bg-[#FDFDFD]/95 shadow-[0_8px_30px_rgba(0,0,0,.08)]" style={{ left: W / 2 - total / 2 - 26, width: total + 52, top: small.y - 38, height: 76, opacity: prog(t, T.dock + 400, 400) }} />
+      <div className="absolute rounded-pill border border-black/[0.08] bg-[#FDFDFD]/95 shadow-[0_8px_30px_rgba(0,0,0,.08)]" style={{ left: W / 2 - total / 2 - 26, width: total + 52, top: small.y - 38, height: 76, opacity: prog(t, T.dock + 650, 400) }} />
       {/* Connectors */}
       {[0, 1].map((i) => {
         const a = pos[i]! + widths[i]! / 2 + 10 * k, b = pos[i + 1]! - widths[i + 1]! / 2 - 10 * k;
@@ -92,7 +100,7 @@ function Process({ t }: { t: number }) {
         );
       })}
       {t < T.titleOut + 500 ? (
-        <h2 className="absolute inset-x-0 text-center text-[92px] font-bold tracking-[-0.03em] text-ink" style={{ top: 560, ...rise(t, T.title, { y: 36, blur: 8, dur: 700 }), opacity: Math.min(1, prog(t, T.title, 700) * 1.6) * (1 - titleOut) }}>
+        <h2 className="absolute inset-x-0 text-center text-[92px] font-bold tracking-[-0.03em] text-ink" style={{ top: 560 - 16 * prog(t, 0, T.dock, EASE.linear), ...rise(t, T.title, { y: 36, blur: 8, dur: 700 }), opacity: Math.min(1, prog(t, T.title, 700) * 1.6) * (1 - titleOut) }}>
           Tick. Then confirm.
         </h2>
       ) : null}
@@ -108,11 +116,12 @@ function App({ t }: { t: number }) {
   const [cRowRef, cRowPt] = useSurfacePoint<HTMLLIElement>(0.5, 0.5);
   const [confirmRef, confirmPt] = useSurfacePoint<HTMLSpanElement>(0.5, 0.5);
 
-  const counsellor = t >= T.swapOut + 60;
-  let cam = mixCam(REST, camOn(rowPt, 1.12, [960, 520]), prog(t, T.push, 1000, EASE.inOut));
-  // The dialog is centred on screen (CLAUDE.md §4): the camera recentres on it while it is open.
-  cam = mixCam(cam, camOn([720, 405], 1.06), prog(t, T.dialog - 150, 600, EASE.inOut) * (1 - prog(t, T.close, 650, EASE.inOut)));
-  if (counsellor) cam = mixCam(camOn(cRowPt, 1.1, [960, 470]), camOn(cRowPt, 1.15, [960, 470]), prog(t, T.complete + 400, 2400, EASE.inOut));
+  // One slow push across the whole student part (no recentring for the dialog: at this gentle scale the
+  // centred dialog stays centred, and stacked fast camera moves strobed under motion blur).
+  let cam = mixCam(REST, camOn(rowPt, 1.04, [960, 560]), prog(t, T.push, T.swapOut - T.push, EASE.inOut));
+  // Each screen keeps its own camera: switching one shared camera mid-crossfade made the fading
+  // student screen jump (a one-frame pop at the swap).
+  const cCam = mixCam(camOn(cRowPt, 1.1, [960, 470]), camOn(cRowPt, 1.13, [960, 470]), prog(t, T.counsellor, T.out - T.counsellor, EASE.inOut));
   const studentO = swap(t, T.student, T.swapOut);
   const counsellorO = swap(t, T.counsellor);
   const enter = prog(t, T.student, 700);
@@ -188,7 +197,7 @@ function App({ t }: { t: number }) {
             </>
           ) : null}
           <Pointer t={t} from={[1000, 700]} show={[T.cursorIn, T.swapOut - 250]} clicks={[T.mark, T.submit]}
-            moves={[{ at: T.toMark, dur: 750, to: markPt }, { at: T.toSubmit, dur: 560, to: submitPt }]} />
+            moves={[{ at: T.toMark, dur: 750, to: markPt }, { at: T.toSubmit, dur: 420, to: submitPt }]} />
           <Tap t={t} at={T.mark} pt={markPt} />
           <Tap t={t} at={T.submit} pt={submitPt} />
         </DesktopSurface>
@@ -196,7 +205,7 @@ function App({ t }: { t: number }) {
 
       {/* Counsellor: the same student's roadmap */}
       {t >= T.counsellor - 20 ? (
-        <DesktopSurface camera={{ scale: cam.s, x: cam.x, y: cam.y }} style={{ opacity: counsellorO }}>
+        <DesktopSurface camera={{ scale: cCam.s, x: cCam.x, y: cCam.y }} style={{ opacity: counsellorO }}>
           <Shell role="counsellor" active="Students">
             <div className="flex flex-col gap-6">
               <StudentHeader name="Aniruddh Kulkarni" sub="Grade 11 · Economics" tabs={["Overview", "Meeting Notes", "Compass", "Plan", "Roadmap", "Universities", "Shortlist", "Applications", "Documents", "Family"]} active="Roadmap" />
@@ -230,7 +239,7 @@ function App({ t }: { t: number }) {
               </Card>
             </div>
           </Shell>
-          <Pointer t={t} from={[1180, 640]} show={[T.cursor2In, DURATION - 1200]} clicks={[T.confirm]} moves={[{ at: T.toConfirm, dur: 600, to: confirmPt }]} />
+          <Pointer t={t} from={[1180, 640]} show={[T.cursor2In, T.out - 300]} clicks={[T.confirm]} moves={[{ at: T.toConfirm, dur: 600, to: confirmPt }]} />
           <Tap t={t} at={T.confirm} pt={confirmPt} />
         </DesktopSurface>
       ) : null}

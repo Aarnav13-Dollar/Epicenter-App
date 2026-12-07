@@ -22,23 +22,25 @@ import { ACHIEVEMENTS, CLEANED, EXTRACURRICULARS, GRADES, NOTES, PREFERENCES, RO
 
 const V = vo("dd-10-profile-notes");
 export const DURATION = V.duration;
-const PER_CHAR = 55; // readable typing
+const PER_CHAR = 45; // readable typing (16 characters, ~0.7 s)
 const F2 = 67; // two frames: every beat lands on its word's start + 2 frames
 const w = (x: string, n = 1) => V.word(x, n) + F2;
-// Beats (ms), from the real take: every@880 student@990 living@1990 profile@2510 completely@3390
-// AI@4000 native@4250 (line ends ≈4.6 s). Title on "every"; the ghost of Aniruddh's workspace
-// (his header, tabs and notes history: the living profile) sharpens on "living profile"; the rough
-// note is typed; Clean up with AI is clicked on "completely … AI" and the AI-assisted draft writes
-// on from "AI". Then, in silence: Save note, the note joins the list with the AiBadge, a long hold.
-// The v1 grid → Overview steps are dropped: the take is 4.6 s, not 9 s (logged in the report).
+// Beats (ms), from the real take (starts at 100 ms): every@680 living@1790 profile@2310
+// completely@3190 AI@3800 native@4050 (ends 4860). Product section pacing: the scene ends 0.3 s after
+// the last word plus the 0.6 s overlapping hand-off (OUT = DURATION − 600), so everything resolves
+// under the voice. Title on "every"; the ghost of Aniruddh's workspace sharpens on "living profile";
+// the rough note is typed; Clean up with AI is clicked just before "AI" and the AI-assisted draft
+// writes on from "AI"; the cursor glides to Save during "native" and saves; the note joins the list
+// with the AiBadge before OUT. The deliberate hold is the draft + Save, under "AI native".
+// A slow 1.5% drift runs under everything, so no frame is ever still.
 const T = {
-  title: 300, h2: w("every"), titleOut: 2150, sharpen: w("living") - 360, cursorIn: 2150, toCard: -9999, openCard: -9999, overview: -9999,
-  scrollDown: 99999, toTab: 99999, scrollUp: 99999, openNotes: -9999, notes: -9999, toBox: 2300, clickBox: 2900,
-  type: 2960, toClean: w("AI") - 780, clean: w("AI") - 120, draft: w("AI"), toSave: 0, save: 0, saved: 0,
+  title: 120, h2: w("every"), titleOut: 1750, sharpen: w("living") - 360, cursorIn: 1800, toCard: -9999, openCard: -9999, overview: -9999,
+  scrollDown: 99999, toTab: 99999, scrollUp: 99999, openNotes: -9999, notes: -9999, toBox: 1900, clickBox: 2450,
+  type: 2470, toClean: w("AI") - 670, clean: w("AI") - 120, draft: w("AI"), toSave: w("AI") + 40, save: w("AI") + 640, saved: 0,
+  out: DURATION - 600,
 };
-T.save = T.draft + 1900; // the draft gets ~1.9 s on screen before the human saves it
-T.toSave = T.save - 700;
-T.saved = T.save + 150;
+T.saved = T.save + 110;
+const drift = (t: number) => 1 + 0.015 * Math.min(1, Math.max(0, t / DURATION));
 const SCROLL = 360;
 
 export function Dd10ProfileNotesScene() { return <FilmScene duration={DURATION} width={W} height={H}>{(t) => <Frame t={t} />}</FilmScene>; }
@@ -56,7 +58,7 @@ function Title({ t }: { t: number }) {
   if (t > T.titleOut + 500) return null;
   const out = prog(t, T.titleOut, 380, EASE.in);
   return (
-    <div className="absolute inset-0 grid place-items-center text-center" style={{ opacity: 1 - out, transform: `translate3d(0, ${-50 * out}px, 0)`, filter: out ? `blur(${(out * 6).toFixed(2)}px)` : undefined }}>
+    <div className="absolute inset-0 grid place-items-center text-center" style={{ opacity: 1 - out, transform: `translate3d(0, ${-50 * out}px, 0) scale(${drift(t)})`, filter: out ? `blur(${(out * 6).toFixed(2)}px)` : undefined }}>
       <div>
         <p className="text-[22px] font-bold uppercase tracking-[0.14em] text-ink-secondary" style={rise(t, T.title, { y: 18, blur: 4, dur: 600 })}>Student profile &amp; notes</p>
         <h2 className="mt-6 text-[104px] font-bold leading-[1.02] tracking-[-0.03em] text-ink" style={rise(t, T.h2, { y: 44, blur: 8, dur: 750 })}>Every student, remembered.</h2>
@@ -77,11 +79,14 @@ function App({ t }: { t: number }) {
 
   // Ghost: the camera starts close on Aniruddh's card, blurred and faint, then pulls back as it sharpens.
   const sharp = prog(t, T.sharpen, 950, EASE.inOut);
-  let cam = mixCam({ s: 1.12, x: 0, y: 60 }, REST, sharp);
+  // The ghost is never still: it eases in from a closer, lower framing from t = 0 (a 4% push), then pulls back as it sharpens.
+  let cam = mixCam(mixCam({ s: 1.17, x: 0, y: 95 }, { s: 1.12, x: 0, y: 60 }, prog(t, 0, T.sharpen, EASE.out)), REST, sharp);
+  // (camera ends below with the slow drift)
   cam = mixCam(cam, { s: 0.98, x: 0, y: 30 }, prog(t, T.scrollDown, 1100, EASE.inOut)); // reading the profile
   cam = mixCam(cam, REST, prog(t, T.toTab, 800, EASE.inOut));
-  cam = mixCam(cam, camOn(composerPt, 1.14, [960, 520]), prog(t, T.toBox, 900, EASE.inOut)); // onto the composer
-  cam = mixCam(cam, camOn(composerPt, 1.06, [960, 470]), prog(t, T.save, 700, EASE.inOut)); // room for the saved note
+  cam = mixCam(cam, camOn(composerPt, 1.14, [960, 520]), prog(t, T.sharpen, 1450, EASE.inOut)); // onto the composer, one slow move with the sharpen (no strobing)
+  cam = mixCam(cam, camOn(composerPt, 1.06, [960, 470]), prog(t, T.save, 520, EASE.inOut)); // room for the saved note
+  cam = { ...cam, s: cam.s * drift(t) };
   const scroll = lerp(0, SCROLL, prog(t, T.scrollDown, 1100, EASE.inOut)) * (1 - prog(t, T.scrollUp, 750, EASE.inOut));
 
   const grid = swap(t, -1000, T.openCard + 150);
@@ -90,11 +95,12 @@ function App({ t }: { t: number }) {
   const notes = swap(t, T.openNotes + 240, Infinity, 300); // ~70 ms overlap: no double exposure
   // The typed rough note stays until the draft has started writing on (crossfade, no empty box).
   // The typed rough note clears (200 ms) just before the draft writes on: no double exposure.
-  const typedText = t < T.draft ? ROUGH.slice(0, Math.max(0, Math.floor((t - T.type) / PER_CHAR))) : "";
-  const typedO = 1 - prog(t, T.draft - 220, 200);
+  const typedText = t < T.draft + 120 ? ROUGH.slice(0, Math.max(0, Math.floor((t - T.type) / PER_CHAR))) : "";
+  // The typed note lifts away as the draft wipes in over it: no empty box between the two states.
+  const typedO = 1 - prog(t, T.draft - 100, 220);
   const draftOn = prog(t, T.draft, 260);
   const focused = t >= T.clickBox && t < T.save;
-  const saved = prog(t, T.saved, 520, EASE.out);
+  const saved = prog(t, T.saved, 420, EASE.out);
   const composerReset = t >= T.saved;
 
   return (
@@ -143,7 +149,7 @@ function App({ t }: { t: number }) {
                       </Collapse>
                       <div ref={boxRef} className={cn("relative w-full rounded-md border bg-surface-raised px-3 py-2 text-sm text-ink", focused ? "border-yellow ring-2 ring-yellow/60" : "border-border-strong")} style={{ minHeight: 104 }}>
                         {!typedText && !draftOn && t < T.type ? <span className="text-ink-tertiary">Type the session up in your own words…</span> : null}
-                        {typedText ? <span className="whitespace-pre" style={{ opacity: typedO }}>{typedText}<Caret t={t} on={focused && t < T.draft - 220} /></span> : null}
+                        {typedText ? <span className="absolute left-3 top-2 whitespace-pre" style={{ opacity: typedO, transform: `translate3d(0, ${-6 * (1 - typedO)}px, 0)` }}>{typedText}<Caret t={t} on={focused && t < T.draft - 100} /></span> : null}
                         {t >= T.draft && !composerReset ? (
                           <div>{CLEANED.map((line, i) => {
                             const w = prog(t, T.draft + i * 110, 360, EASE.draw);
@@ -172,7 +178,7 @@ function App({ t }: { t: number }) {
                 <ul className="flex flex-col gap-3">
                   <Collapse p={saved} o={prog(t, T.saved + 120, 400)} gap={0}>
                     <li className="rounded-lg border border-border-soft bg-surface-raised p-4" style={{ boxShadow: `0 0 0 ${2 * (1 - prog(t, T.saved + 1400, 800))}px rgba(237,192,1,${0.9 * (1 - prog(t, T.saved + 1400, 800))})` }}>
-                      <NoteHead date={SAVED_DATE} vis="Shared" badge={t >= T.saved + 350} badgeP={prog(t, T.saved + 350, 380)} />
+                      <NoteHead date={SAVED_DATE} vis="Shared" badge={t >= T.saved + 180} badgeP={prog(t, T.saved + 180, 300)} />
                       <p className="whitespace-pre-wrap text-sm text-ink">{CLEANED.join("\n")}</p>
                     </li>
                   </Collapse>
@@ -188,11 +194,11 @@ function App({ t }: { t: number }) {
           </div>
         </div>
       </Shell>
-      <Pointer t={t} from={[880, 560]} show={[T.cursorIn, DURATION - 1300]} clicks={[T.clickBox, T.clean, T.save]}
+      <Pointer t={t} from={[880, 560]} show={[T.cursorIn, T.out - 300]} clicks={[T.clickBox, T.clean, T.save]}
         moves={[
           { at: T.toBox, dur: 550, to: boxPt },
-          { at: T.toClean, dur: 600, to: cleanPt },
-          { at: T.toSave, dur: 650, to: savePt },
+          { at: T.toClean, dur: 520, to: cleanPt },
+          { at: T.toSave, dur: 560, to: savePt },
         ]} />
       <Tap t={t} at={T.clean} pt={cleanPt} />
       <Tap t={t} at={T.save} pt={savePt} />
