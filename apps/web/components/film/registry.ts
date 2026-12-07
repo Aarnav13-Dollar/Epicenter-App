@@ -24,5 +24,11 @@ export const SCENES: SceneDef[] = [
   { id: "type-03", beat: "Typography card 3", hero: 3000 },
   { id: "type-04", beat: "Typography card 4", hero: 3000 },
   { id: "type-05", beat: "Typography card 5", hero: 3000 },
+  { id: "cardcut-1", beat: "Card cut 1 on the founder's voice, with transitions", hero: 1500 },
+  { id: "cardcut-2", beat: "Card cut 2 on the founder's voice, with transitions", hero: 1300 },
+  { id: "cardcut-3", beat: "Card cut 3 on the founder's voice, with transitions", hero: 1000 },
+  { id: "cardcut-4", beat: "Card cut 4 on the founder's voice, with transitions", hero: 900 },
+  { id: "t-burst-wipe", beat: "Brand transition: burst rays into a white wipe (alpha)", hero: 300 },
+  { id: "cardcut-5", beat: "Card cut 5 on the founder's voice, with transitions", hero: 2600 },
   { id: "wide-frame", beat: "16:9 projector frame", size: [1920, 1080], hero: 4600 },
 ];

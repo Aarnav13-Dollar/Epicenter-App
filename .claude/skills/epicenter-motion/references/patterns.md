@@ -157,3 +157,38 @@ import { EpicenterMark, Lockup } from "@/components/film/brand/mark";
 Scale and translate the `PhoneSurface` (`x`, `y`, `scale`): a 2–3% push-in over a held moment,
 700–900ms `EASE.inOut` pans to follow growing content. Fade and lift page chrome (topbar) out faster
 than the content when the content needs the room. Never cut inside a scene; the edit cuts.
+
+
+## Card transitions (scenes/card-cuts/scene.tsx)
+
+All 420 ms (`TRANS`), `EASE.inOut`, landing (`inAt` / `outAt`) on a spoken word or music onset.
+
+```ts
+const pin = prog(t, ms(cut.inAt) - TRANS, TRANS, EASE.inOut);   // 0→1 into the card
+const pout = prog(t, ms(cut.outAt) - TRANS, TRANS, EASE.inOut); // 0→1 back to the film
+
+// The film underneath, leaving (expand / headline / burst):
+{ opacity: 1 - pin, transform: `translate3d(0, ${-40 * pin}px, 0) scale(${1 + 0.05 * pin})`, filter: `blur(${6 * pin}px)` }
+// …and returning ("rise"): from below and from depth
+{ opacity: pout, transform: `translate3d(0, ${60 * (1 - pout)}px, 0) scale(${0.97 + 0.03 * pout})`, filter: `blur(${6 * (1 - pout)}px)` }
+
+// expand: a UI card becomes the card's ground (fill ramps in so its content fades, not pops)
+const r = lerpRect(cut.in.from, FULL, pin);
+<div style={{ ...box(r), background: `rgba(253,253,253,${Math.min(1, pin * 2.5)})`,
+  border: `1.5px solid rgba(0,0,0,${0.08 * (1 - pin)})`, boxShadow: `0 30px 80px rgba(0,0,0,${0.06 * (1 - pin)})` }} />
+
+// headline: the card line starts scaled to the UI headline's rect and grows into place
+const s0 = from.w / lay.text.w;
+transform: `translate3d(${lerp(from.x - lay.text.x, 0, pin)}px, ${lerp(from.y + (from.h - lay.text.h * s0) / 2 - lay.text.y, 0, pin)}px, 0) scale(${lerp(s0, 1, pin)})`
+opacity: prog(t, inStart, TRANS * 0.35) // crossfade with the UI headline
+
+// yellow-to-highlight: full-frame yellow → the first highlight bar (measured from a hidden copy)
+const r = lerpRect(FULL, { x: bar.x, y: bar.y, w: bar.h * 0.9, h: bar.h, r: 4 }, pin);
+
+// burst: <BurstDisc> (white disc 0 → 2300 px, starts 15% in) under <BurstRays> (EpicenterMark 260 → 2600 px,
+// grow 0.35 → 1, spin 0 → 16°, opacity sin(π·p))
+
+// words: each rises as it's said; the highlighter sweeps word by word on the same timestamps
+rise(t, ms(word.at) - 60, { dur: 450, y: 40, blur: 8 })
+<Highlight t={t} start={ms(word.at)} dur={clamp(nextMarked.at - word.at, 220, 450)} inset="0.52em -0.34em 0.1em -0.08em" />
+```

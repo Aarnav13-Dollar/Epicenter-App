@@ -134,6 +134,43 @@ film as one continuous take, and each scene is still its own clip for the edit.
   clips are for the editor's brand moments (open, close, section breaks), not every cut.
 - A scene must export `Frame` and `DURATION` so the sequence can mount it.
 
+## Cards on the voice: animation ↔ text card transitions
+
+When typography cards are cut into a narrated edit (`scenes/card-cuts`, data in `card-cuts/data.ts`,
+code and timings in `references/patterns.md` → "Card transitions"):
+
+- **Cards replace picture, never add time.** Each card is a segment of the edit with 00-film rendered
+  underneath, so outside its transitions it is frame-identical to 00-film and splices in. Segment
+  start/end sit on whole frames of the edit (s × fps is an integer).
+- **Words on the voice.** Transcribe locally (whisper.cpp `small.en`, `-dtw small.en -nfa` for DTW token
+  times), snap each word to the nearest speech onset, check against burned-in captions. Each word
+  `rise`s 60 ms before it's said (450 ms, 40 px, 8 px blur); the highlighter sweeps word by word on the
+  same timestamps (220–450 ms per word, joined across spaces).
+- **Render card cuts with `--blur=8`.** Three sub-frames strobe on a 420 ms full-frame morph (you see
+  three copies of the headline or the yellow rect); eight read as a real motion blur.
+- **One motion language:** 420 ms, `EASE.inOut`, content moves up and in, leaves up and out; every
+  transition *lands* on a spoken word or a music onset (measure onsets; don't guess beats).
+- **Shared element first** (in order of preference):
+  1. `expand` / `contract`: a UI card's rect grows to the full frame (radius → 0, border and shadow
+     fade, fill ramps in over the first 40% so its content fades rather than pops) and becomes the
+     card's white ground; the way back shrinks the ground into a UI card while the UI fades in inside.
+  2. `headline`: the UI's own headline (measured rect) scales and moves into the card's line,
+     crossfading with the UI headline over the first 35%.
+  3. `yellow-to-highlight`: a full-frame yellow (a ripple) collapses into the card's first highlight
+     bar; start on the *edit's* yellow value (measure it) and blend to `#EDC001` as it lands.
+- **No shared element:** `burst` (the mark's rays sweep out ahead of a white disc that opens past the
+  corners) or `rise` (UI drifts up, +5% scale, 6 px blur, fades; text rises in from below).
+- **Continuity:** same `#FDFDFD` ground on both sides, so nothing changes brightness; the card's text
+  block is centred like the UI (90 px margins). Measure UI rects from the DOM at the transition's
+  first frame (`scripts/film/measure-cards.mjs`), never by eye.
+- **SFX:** a very soft whoosh (−37 dBFS peak) swelling through each transition and clear by the word
+  it lands on; drop effects for picture a card hides; nudge or duck effects that land on a word
+  (`scripts/film/sfx.py --final`).
+- **Final assembly** (`scripts/film/assemble-final.py`): frame-by-frame from the edit, 00-film, the
+  card cuts, the burst wipe and end-card-v2; every source decoded with the bt709 matrix; the edit's
+  audio untouched with the stem mixed under. Verify: frame count, no dark/flash frames, audio offset
+  0 ms at start/middle/end by cross-correlation, loudness unchanged.
+
 ## Pipeline
 
 ```
@@ -204,6 +241,9 @@ system packages silently. Use `--port=` to keep parallel previews apart.
   ~100ms and keep the camera still while they swap.
 - Next's dev error badge is hidden in film pages; still, check the console is clean.
 - `--stills --at=` writes `<id>@<ms>.png`; the hero is always `<id>.png`.
+- **Alpha clips that turn fully opaque** (a wipe) lose frames with `--blur>1` (Chromium saves opaque
+  frames as RGB PNGs, the filtergraph re-inits). Render them `--fps=240 --blur=1` and average 8 sub-frames
+  premultiplied downstream, as `assemble-final.py` does for `t-burst-wipe`.
 - **Review the edit, not just the clip.** Diff consecutive frames of the edit (`scratch: mean |Δ|`
   per frame): a single-frame spike with still neighbours is a pop; a zero inside motion is a
   duplicated frame. Fix pops at the source (fade length), not with a dissolve in the edit.

@@ -163,5 +163,63 @@ def main():
                         "-map", "0:v:0", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-movflags", "+faststart", prev], check=True)
         print("preview", prev)
 
+# ---------- the final cut (scripts/film/assemble-final.py) ----------
+# Cards replace picture between their in and out transitions: effects for animation the viewer no
+# longer sees are dropped; each card transition gets a very soft whoosh; the logo hit moves to
+# end-card-v2's settle; anything that lands on a spoken word is nudged or ducked.
+CARDS = [  # (in lands, out lands) in edit seconds: apps/web/components/film/scenes/card-cuts/data.ts
+    (15.6, 16.46, 18.28), (24.1, 24.6, 25.98), (31.4, 31.92, 33.02), (45.1, 45.66, 47.02), (50.5, 51.07, 53.46),
+]
+END_V2 = 2102 / 30  # end-card-v2's first frame in the final cut
+FINAL_LEN = (2102 + 168) / 30  # end-card-v2 is 168 frames
+
+def final_cues(words):
+    cues, notes = [], []
+    for t, kind, db, what in CUES:
+        hidden = any(i - 0.3 <= t < o - 0.42 for s, i, o in CARDS) or t >= END_CARD - 0.01  # while a card covers the picture
+        if hidden: notes.append(f"dropped: {what} ({t:.2f} s), under a card or the old end card"); continue
+        cues.append([t, kind, db, what])
+    for s, i, o in CARDS:
+        # swell peaks mid-move and has cleared by the word the transition lands on
+        cues.append([i - 0.2, "whoosh", -37, "Card transition in"]); cues.append([o - 0.2, "whoosh", -37, "Card transition out"])
+    cues.append([END_V2 - 0.2, "whoosh", -34, "Burst wipe into end-card-v2"])
+    cues.append([END_V2 + 1.6, "hit", -18, "Logo resolves (end-card-v2 settle)"])
+    onsets = [w["at"] for w in words]
+    for c in cues:  # clash check against the voice
+        if c[3].startswith("Card transition") or c[3].startswith("Burst wipe"): continue  # placed on purpose
+        near = min(onsets, key=lambda o: abs(o - c[0]))
+        if abs(near - c[0]) < 0.09:
+            if c[1] in ("click", "tick", "hit"):  # locked to picture: duck instead of moving
+                c[2] -= 3; notes.append(f"ducked 3 dB: {c[3]} ({c[0]:.2f} s) sits on a spoken word at {near:.2f} s")
+            else:
+                nt = near + 0.12; notes.append(f"moved {c[3]} {c[0]:.2f} → {nt:.2f} s, off the word at {near:.2f} s"); c[0] = nt
+    return [tuple(c) for c in cues], notes
+
+def write(path, cues, length):
+    n = int(round(length * SR)); mix = np.zeros((2, n)); rows = []
+    for t, kind, db, what in sorted(cues):
+        frame = int(round(t * FPS)); at = frame / FPS
+        s = GEN[kind](); s = s / np.max(np.abs(s)) * 10 ** (db / 20)
+        i = int(round((at - LEAD.get(kind, 0)) * SR)); j = min(n, i + s.shape[1])
+        mix[:, max(i, 0):j] += s[:, max(0, -i):j - i]
+        rows.append((f"{int(at // 60):02d}:{int(at % 60):02d}:{frame % FPS:02d}", f"{at:.3f}", what, kind, db))
+    pcm = (np.clip(mix.T, -1, 1) * (2 ** 23 - 1)).astype("<i4"); b = pcm.tobytes()
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(3); w.setframerate(SR); w.writeframes(b"".join(b[k:k + 3] for k in range(0, len(b), 4)))
+    return rows, 20 * np.log10(np.max(np.abs(mix)) + 1e-12)
+
 if __name__ == "__main__":
-    main()
+    if "--final" in sys.argv:
+        import json
+        words = json.load(open(os.path.join(ROOT, "scripts/film/data/vo-words.json")))
+        cues, notes = final_cues(words)
+        os.makedirs(os.path.join(ROOT, "film-out/final"), exist_ok=True)
+        rows, peak = write(os.path.join(ROOT, "film-out/final/sfx-final.wav"), cues, FINAL_LEN)
+        with open(os.path.join(OUT, "cue-sheet-final.md"), "w") as f:
+            f.write(f"# SFX cue sheet: Epicenter-Launch-Final.mp4\n\nStem `film-out/final/sfx-final.wav`, {FINAL_LEN:.3f} s, peak {peak:.1f} dBFS, mixed under the original audio. Timecode MM:SS:FF at 30 fps.\n\n")
+            f.write("| Timecode | Seconds | On screen | Sound | Level (dBFS peak) |\n|---|---|---|---|---|\n")
+            for r in rows: f.write(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4]} |\n")
+            f.write("\n## Changes from the edit's stem\n\n" + "".join(f"- {x}\n" for x in notes))
+        print(f"final stem {FINAL_LEN:.3f}s, {len(rows)} cues, peak {peak:.1f} dBFS"); print("\n".join(notes))
+    else:
+        main()

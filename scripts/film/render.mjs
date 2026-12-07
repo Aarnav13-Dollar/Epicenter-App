@@ -112,7 +112,8 @@ for (const scene of scenes) {
       const ts = subTimes(i, duration);
       for (let j = 0; j < SUB; j++) {
         await seek(pass.page, ts[j]);
-        await pass.page.screenshot({ path: join(dir, `${String(i * SUB + j).padStart(6, "0")}.png`), omitBackground: pass.alpha });
+        const shot = () => pass.page.screenshot({ path: join(dir, `${String(i * SUB + j).padStart(6, "0")}.png`), omitBackground: pass.alpha });
+        try { await shot(); } catch { await seek(pass.page, ts[j]); await shot(); } // one retry: long renders occasionally stall a capture
       }
       if (preview) { const jpg = await pass.page.screenshot({ type: "jpeg", quality: 95 }); if (!preview.stdin.write(jpg)) await new Promise((r) => preview.stdin.once("drain", r)); }
       if (i % FPS === 0) process.stdout.write(pass.alpha ? "a" : ".");
@@ -120,6 +121,9 @@ for (const scene of scenes) {
     if (preview) { preview.stdin.end(); await new Promise((r) => preview.on("close", r)); }
     await pass.ctx.close();
     if (!ffmpeg) continue;
+    // Known issue: an alpha clip that goes from transparent to fully opaque mid-clip drops frames with
+    // --blur>1 (Chromium writes opaque frames as RGB PNGs; the filtergraph re-inits and select's counter
+    // resets). Render those at --fps=90 --blur=1 and average sub-frames downstream (assemble-final.py).
     const input = ["-y", "-loglevel", "error", "-framerate", String(FPS * SUB), "-i", join(dir, "%06d.png"), ...(SUB > 1 ? ["-vf", `tmix=frames=${SUB},select='eq(mod(n+1,${SUB}),0)',setpts=N/(${FPS}*TB)`] : [])];
     if (pass.alpha) execFileSync(ffmpeg, [...input, "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-vendor", "apl0", "-r", String(FPS), join(OUT, `${scene.id}_alpha.mov`)], { stdio: "inherit" });
     else execFileSync(ffmpeg, [...input, "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart", "-r", String(FPS), join(OUT, `${scene.id}.mp4`)], { stdio: "inherit" });

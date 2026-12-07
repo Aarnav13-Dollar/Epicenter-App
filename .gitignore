@@ -56,3 +56,5 @@ film-out/stills/
 film-out/preview/
 film-out/review/
 film-out/sfx/*.wav
+film-out/final/*.mp4
+film-out/final/*.wav
