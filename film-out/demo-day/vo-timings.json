@@ -1,0 +1,1578 @@
+{
+  "status": "placeholder",
+  "generated": "2026-12-07T06:38:17.692Z",
+  "fps": 30,
+  "note": "PLACEHOLDER: storyboard timecodes and estimated word times. Re-run with --real once ../Demo Day VO/ has 02.wav … 17.wav, then re-render.",
+  "scenes": {
+    "dd-01-intro": {
+      "n": "01",
+      "start": 0,
+      "duration": 8000,
+      "vo": null,
+      "note": "Existing intro from Epicenter Launch Video.mov, its own audio"
+    },
+    "dd-02-ucl": {
+      "n": "02",
+      "start": 8000,
+      "duration": 8000,
+      "vo": {
+        "file": "../Demo Day VO/02.wav",
+        "in": 900,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "Today I'm at UCL, and I'm a proud Indus alumnus.",
+        "words": [
+          {
+            "w": "Today",
+            "start": 900,
+            "end": 1573
+          },
+          {
+            "w": "I'm",
+            "start": 1573,
+            "end": 2106
+          },
+          {
+            "w": "at",
+            "start": 2106,
+            "end": 2568
+          },
+          {
+            "w": "UCL",
+            "start": 2568,
+            "end": 3101
+          },
+          {
+            "w": "and",
+            "start": 3382,
+            "end": 3915
+          },
+          {
+            "w": "I'm",
+            "start": 3915,
+            "end": 4447
+          },
+          {
+            "w": "a",
+            "start": 4447,
+            "end": 4839
+          },
+          {
+            "w": "proud",
+            "start": 4839,
+            "end": 5513
+          },
+          {
+            "w": "Indus",
+            "start": 5513,
+            "end": 6186
+          },
+          {
+            "w": "alumnus",
+            "start": 6186,
+            "end": 7000
+          }
+        ]
+      }
+    },
+    "dd-03-turn-heard": {
+      "n": "03",
+      "start": 16000,
+      "duration": 8000,
+      "vo": {
+        "file": "../Demo Day VO/03.wav",
+        "in": 500,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "I've spoken to counsellors at Indus and beyond. This is what I heard.",
+        "words": [
+          {
+            "w": "I've",
+            "start": 500,
+            "end": 951
+          },
+          {
+            "w": "spoken",
+            "start": 951,
+            "end": 1507
+          },
+          {
+            "w": "to",
+            "start": 1507,
+            "end": 1853
+          },
+          {
+            "w": "counsellors",
+            "start": 1853,
+            "end": 2672
+          },
+          {
+            "w": "at",
+            "start": 2672,
+            "end": 3017
+          },
+          {
+            "w": "Indus",
+            "start": 3017,
+            "end": 3521
+          },
+          {
+            "w": "and",
+            "start": 3521,
+            "end": 3919
+          },
+          {
+            "w": "beyond",
+            "start": 3919,
+            "end": 4475
+          },
+          {
+            "w": "This",
+            "start": 4956,
+            "end": 5407
+          },
+          {
+            "w": "is",
+            "start": 5407,
+            "end": 5753
+          },
+          {
+            "w": "what",
+            "start": 5753,
+            "end": 6203
+          },
+          {
+            "w": "I",
+            "start": 6203,
+            "end": 6497
+          },
+          {
+            "w": "heard",
+            "start": 6497,
+            "end": 7000
+          }
+        ]
+      }
+    },
+    "dd-04-ticker": {
+      "n": "04",
+      "start": 24000,
+      "duration": 8000,
+      "vo": {
+        "file": "../Demo Day VO/04.wav",
+        "in": 300,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "Counsellors from Indus told us they each guide two to three hundred students, with notes on paper. So students repeat their story, every single meeting.",
+        "words": [
+          {
+            "w": "Counsellors",
+            "start": 300,
+            "end": 727
+          },
+          {
+            "w": "from",
+            "start": 727,
+            "end": 962
+          },
+          {
+            "w": "Indus",
+            "start": 962,
+            "end": 1224
+          },
+          {
+            "w": "told",
+            "start": 1224,
+            "end": 1459
+          },
+          {
+            "w": "us",
+            "start": 1459,
+            "end": 1639
+          },
+          {
+            "w": "they",
+            "start": 1639,
+            "end": 1874
+          },
+          {
+            "w": "each",
+            "start": 1874,
+            "end": 2109
+          },
+          {
+            "w": "guide",
+            "start": 2109,
+            "end": 2371
+          },
+          {
+            "w": "two",
+            "start": 2371,
+            "end": 2579
+          },
+          {
+            "w": "to",
+            "start": 2579,
+            "end": 2759
+          },
+          {
+            "w": "three",
+            "start": 2759,
+            "end": 3021
+          },
+          {
+            "w": "hundred",
+            "start": 3021,
+            "end": 3338
+          },
+          {
+            "w": "students",
+            "start": 3338,
+            "end": 3683
+          },
+          {
+            "w": "with",
+            "start": 3792,
+            "end": 4027
+          },
+          {
+            "w": "notes",
+            "start": 4027,
+            "end": 4289
+          },
+          {
+            "w": "on",
+            "start": 4289,
+            "end": 4469
+          },
+          {
+            "w": "paper",
+            "start": 4469,
+            "end": 4732
+          },
+          {
+            "w": "So",
+            "start": 4982,
+            "end": 5162
+          },
+          {
+            "w": "students",
+            "start": 5162,
+            "end": 5507
+          },
+          {
+            "w": "repeat",
+            "start": 5507,
+            "end": 5797
+          },
+          {
+            "w": "their",
+            "start": 5797,
+            "end": 6059
+          },
+          {
+            "w": "story",
+            "start": 6059,
+            "end": 6321
+          },
+          {
+            "w": "every",
+            "start": 6431,
+            "end": 6693
+          },
+          {
+            "w": "single",
+            "start": 6693,
+            "end": 6983
+          },
+          {
+            "w": "meeting",
+            "start": 6983,
+            "end": 7300
+          }
+        ]
+      }
+    },
+    "dd-05-scatter": {
+      "n": "05",
+      "start": 32000,
+      "duration": 8000,
+      "vo": {
+        "file": "../Demo Day VO/05.wav",
+        "in": 400,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "Their work is spread across Google Forms, email, Drive and Outlook, and most meetings are never recorded at all.",
+        "words": [
+          {
+            "w": "Their",
+            "start": 400,
+            "end": 734
+          },
+          {
+            "w": "work",
+            "start": 734,
+            "end": 1034
+          },
+          {
+            "w": "is",
+            "start": 1034,
+            "end": 1264
+          },
+          {
+            "w": "spread",
+            "start": 1264,
+            "end": 1633
+          },
+          {
+            "w": "across",
+            "start": 1633,
+            "end": 2003
+          },
+          {
+            "w": "Google",
+            "start": 2003,
+            "end": 2372
+          },
+          {
+            "w": "Forms",
+            "start": 2372,
+            "end": 2707
+          },
+          {
+            "w": "email",
+            "start": 2846,
+            "end": 3181
+          },
+          {
+            "w": "Drive",
+            "start": 3321,
+            "end": 3655
+          },
+          {
+            "w": "and",
+            "start": 3655,
+            "end": 3920
+          },
+          {
+            "w": "Outlook",
+            "start": 3920,
+            "end": 4324
+          },
+          {
+            "w": "and",
+            "start": 4464,
+            "end": 4728
+          },
+          {
+            "w": "most",
+            "start": 4728,
+            "end": 5028
+          },
+          {
+            "w": "meetings",
+            "start": 5028,
+            "end": 5467
+          },
+          {
+            "w": "are",
+            "start": 5467,
+            "end": 5732
+          },
+          {
+            "w": "never",
+            "start": 5732,
+            "end": 6066
+          },
+          {
+            "w": "recorded",
+            "start": 6066,
+            "end": 6506
+          },
+          {
+            "w": "at",
+            "start": 6506,
+            "end": 6735
+          },
+          {
+            "w": "all",
+            "start": 6735,
+            "end": 7000
+          }
+        ]
+      }
+    },
+    "dd-06-split": {
+      "n": "06",
+      "start": 40000,
+      "duration": 10000,
+      "vo": {
+        "file": "../Demo Day VO/06.wav",
+        "in": 400,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "Psychometric tests only measure interest. They miss your grades. Your goals. Your family context. And careers that actually fit Indians.",
+        "words": [
+          {
+            "w": "Psychometric",
+            "start": 400,
+            "end": 929
+          },
+          {
+            "w": "tests",
+            "start": 929,
+            "end": 1235
+          },
+          {
+            "w": "only",
+            "start": 1235,
+            "end": 1509
+          },
+          {
+            "w": "measure",
+            "start": 1509,
+            "end": 1878
+          },
+          {
+            "w": "interest",
+            "start": 1878,
+            "end": 2280
+          },
+          {
+            "w": "They",
+            "start": 2806,
+            "end": 3079
+          },
+          {
+            "w": "miss",
+            "start": 3079,
+            "end": 3353
+          },
+          {
+            "w": "your",
+            "start": 3353,
+            "end": 3627
+          },
+          {
+            "w": "grades",
+            "start": 3627,
+            "end": 3964
+          },
+          {
+            "w": "Your",
+            "start": 4490,
+            "end": 4764
+          },
+          {
+            "w": "goals",
+            "start": 4764,
+            "end": 5070
+          },
+          {
+            "w": "Your",
+            "start": 5595,
+            "end": 5869
+          },
+          {
+            "w": "family",
+            "start": 5869,
+            "end": 6207
+          },
+          {
+            "w": "context",
+            "start": 6207,
+            "end": 6576
+          },
+          {
+            "w": "And",
+            "start": 7102,
+            "end": 7344
+          },
+          {
+            "w": "careers",
+            "start": 7344,
+            "end": 7713
+          },
+          {
+            "w": "that",
+            "start": 7713,
+            "end": 7987
+          },
+          {
+            "w": "actually",
+            "start": 7987,
+            "end": 8389
+          },
+          {
+            "w": "fit",
+            "start": 8389,
+            "end": 8630
+          },
+          {
+            "w": "Indians",
+            "start": 8630,
+            "end": 9000
+          }
+        ]
+      }
+    },
+    "dd-07-thread": {
+      "n": "07",
+      "start": 50000,
+      "duration": 7000,
+      "vo": {
+        "file": "../Demo Day VO/07.wav",
+        "in": 500,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "And parents? Their updates get lost in long emails and Excel sheets.",
+        "words": [
+          {
+            "w": "And",
+            "start": 500,
+            "end": 850
+          },
+          {
+            "w": "parents",
+            "start": 850,
+            "end": 1385
+          },
+          {
+            "w": "Their",
+            "start": 1807,
+            "end": 2250
+          },
+          {
+            "w": "updates",
+            "start": 2250,
+            "end": 2785
+          },
+          {
+            "w": "get",
+            "start": 2785,
+            "end": 3134
+          },
+          {
+            "w": "lost",
+            "start": 3134,
+            "end": 3531
+          },
+          {
+            "w": "in",
+            "start": 3531,
+            "end": 3834
+          },
+          {
+            "w": "long",
+            "start": 3834,
+            "end": 4230
+          },
+          {
+            "w": "emails",
+            "start": 4230,
+            "end": 4719
+          },
+          {
+            "w": "and",
+            "start": 4719,
+            "end": 5069
+          },
+          {
+            "w": "Excel",
+            "start": 5069,
+            "end": 5511
+          },
+          {
+            "w": "sheets",
+            "start": 5511,
+            "end": 6000
+          }
+        ]
+      }
+    },
+    "dd-08-turn-solves": {
+      "n": "08",
+      "start": 57000,
+      "duration": 6000,
+      "vo": {
+        "file": "../Demo Day VO/08.wav",
+        "in": 600,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "Epicenter solves all of this.",
+        "words": [
+          {
+            "w": "Epicenter",
+            "start": 600,
+            "end": 1730
+          },
+          {
+            "w": "solves",
+            "start": 1730,
+            "end": 2609
+          },
+          {
+            "w": "all",
+            "start": 2609,
+            "end": 3240
+          },
+          {
+            "w": "of",
+            "start": 3240,
+            "end": 3787
+          },
+          {
+            "w": "this",
+            "start": 3787,
+            "end": 4500
+          }
+        ]
+      }
+    },
+    "dd-09-dashboard": {
+      "n": "09",
+      "start": 63000,
+      "duration": 11000,
+      "vo": {
+        "file": "../Demo Day VO/09.wav",
+        "in": 400,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "Every counsellor gets one home: their whole caseload, today's meetings, and what needs review, all in one place.",
+        "words": [
+          {
+            "w": "Every",
+            "start": 400,
+            "end": 801
+          },
+          {
+            "w": "counsellor",
+            "start": 801,
+            "end": 1411
+          },
+          {
+            "w": "gets",
+            "start": 1411,
+            "end": 1770
+          },
+          {
+            "w": "one",
+            "start": 1770,
+            "end": 2087
+          },
+          {
+            "w": "home",
+            "start": 2087,
+            "end": 2446
+          },
+          {
+            "w": "their",
+            "start": 2829,
+            "end": 3230
+          },
+          {
+            "w": "whole",
+            "start": 3230,
+            "end": 3630
+          },
+          {
+            "w": "caseload",
+            "start": 3630,
+            "end": 4157
+          },
+          {
+            "w": "today's",
+            "start": 4324,
+            "end": 4809
+          },
+          {
+            "w": "meetings",
+            "start": 4809,
+            "end": 5335
+          },
+          {
+            "w": "and",
+            "start": 5503,
+            "end": 5820
+          },
+          {
+            "w": "what",
+            "start": 5820,
+            "end": 6179
+          },
+          {
+            "w": "needs",
+            "start": 6179,
+            "end": 6580
+          },
+          {
+            "w": "review",
+            "start": 6580,
+            "end": 7022
+          },
+          {
+            "w": "all",
+            "start": 7190,
+            "end": 7507
+          },
+          {
+            "w": "in",
+            "start": 7507,
+            "end": 7782
+          },
+          {
+            "w": "one",
+            "start": 7782,
+            "end": 8099
+          },
+          {
+            "w": "place",
+            "start": 8099,
+            "end": 8500
+          }
+        ]
+      }
+    },
+    "dd-10-profile-notes": {
+      "n": "10",
+      "start": 74000,
+      "duration": 12000,
+      "vo": {
+        "file": "../Demo Day VO/10.wav",
+        "in": 400,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "Every student has one living profile. AI tidies the meeting notes, but only the counsellor can save them. No one repeats their story again.",
+        "words": [
+          {
+            "w": "Every",
+            "start": 400,
+            "end": 718
+          },
+          {
+            "w": "student",
+            "start": 718,
+            "end": 1102
+          },
+          {
+            "w": "has",
+            "start": 1102,
+            "end": 1353
+          },
+          {
+            "w": "one",
+            "start": 1353,
+            "end": 1605
+          },
+          {
+            "w": "living",
+            "start": 1605,
+            "end": 1956
+          },
+          {
+            "w": "profile",
+            "start": 1956,
+            "end": 2340
+          },
+          {
+            "w": "AI",
+            "start": 2643,
+            "end": 2861
+          },
+          {
+            "w": "tidies",
+            "start": 2861,
+            "end": 3212
+          },
+          {
+            "w": "the",
+            "start": 3212,
+            "end": 3464
+          },
+          {
+            "w": "meeting",
+            "start": 3464,
+            "end": 3848
+          },
+          {
+            "w": "notes",
+            "start": 3848,
+            "end": 4165
+          },
+          {
+            "w": "but",
+            "start": 4298,
+            "end": 4550
+          },
+          {
+            "w": "only",
+            "start": 4550,
+            "end": 4834
+          },
+          {
+            "w": "the",
+            "start": 4834,
+            "end": 5085
+          },
+          {
+            "w": "counsellor",
+            "start": 5085,
+            "end": 5569
+          },
+          {
+            "w": "can",
+            "start": 5569,
+            "end": 5821
+          },
+          {
+            "w": "save",
+            "start": 5821,
+            "end": 6105
+          },
+          {
+            "w": "them",
+            "start": 6105,
+            "end": 6390
+          },
+          {
+            "w": "No",
+            "start": 6693,
+            "end": 6911
+          },
+          {
+            "w": "one",
+            "start": 6911,
+            "end": 7163
+          },
+          {
+            "w": "repeats",
+            "start": 7163,
+            "end": 7547
+          },
+          {
+            "w": "their",
+            "start": 7547,
+            "end": 7865
+          },
+          {
+            "w": "story",
+            "start": 7865,
+            "end": 8182
+          },
+          {
+            "w": "again",
+            "start": 8182,
+            "end": 8500
+          }
+        ]
+      }
+    },
+    "dd-11-roadmap": {
+      "n": "11",
+      "start": 86000,
+      "duration": 12000,
+      "vo": {
+        "file": "../Demo Day VO/11.wav",
+        "in": 400,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "The roadmap replaces the forms and email chains. A student ticks a task, the counsellor confirms it, and only then is it done.",
+        "words": [
+          {
+            "w": "The",
+            "start": 400,
+            "end": 676
+          },
+          {
+            "w": "roadmap",
+            "start": 676,
+            "end": 1098
+          },
+          {
+            "w": "replaces",
+            "start": 1098,
+            "end": 1556
+          },
+          {
+            "w": "the",
+            "start": 1556,
+            "end": 1832
+          },
+          {
+            "w": "forms",
+            "start": 1832,
+            "end": 2180
+          },
+          {
+            "w": "and",
+            "start": 2180,
+            "end": 2456
+          },
+          {
+            "w": "email",
+            "start": 2456,
+            "end": 2805
+          },
+          {
+            "w": "chains",
+            "start": 2805,
+            "end": 3190
+          },
+          {
+            "w": "A",
+            "start": 3523,
+            "end": 3726
+          },
+          {
+            "w": "student",
+            "start": 3726,
+            "end": 4148
+          },
+          {
+            "w": "ticks",
+            "start": 4148,
+            "end": 4497
+          },
+          {
+            "w": "a",
+            "start": 4497,
+            "end": 4700
+          },
+          {
+            "w": "task",
+            "start": 4700,
+            "end": 5012
+          },
+          {
+            "w": "the",
+            "start": 5158,
+            "end": 5434
+          },
+          {
+            "w": "counsellor",
+            "start": 5434,
+            "end": 5965
+          },
+          {
+            "w": "confirms",
+            "start": 5965,
+            "end": 6423
+          },
+          {
+            "w": "it",
+            "start": 6423,
+            "end": 6662
+          },
+          {
+            "w": "and",
+            "start": 6808,
+            "end": 7084
+          },
+          {
+            "w": "only",
+            "start": 7084,
+            "end": 7396
+          },
+          {
+            "w": "then",
+            "start": 7396,
+            "end": 7709
+          },
+          {
+            "w": "is",
+            "start": 7709,
+            "end": 7948
+          },
+          {
+            "w": "it",
+            "start": 7948,
+            "end": 8188
+          },
+          {
+            "w": "done",
+            "start": 8188,
+            "end": 8500
+          }
+        ]
+      }
+    },
+    "dd-12-universities": {
+      "n": "12",
+      "start": 98000,
+      "duration": 12000,
+      "vo": {
+        "file": "../Demo Day VO/12.wav",
+        "in": 400,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "Recommendations read the whole profile: grades, interests, goals and context. They aren't built on one interest test, and they're made for Indian students applying anywhere.",
+        "words": [
+          {
+            "w": "Recommendations",
+            "start": 400,
+            "end": 951
+          },
+          {
+            "w": "read",
+            "start": 951,
+            "end": 1193
+          },
+          {
+            "w": "the",
+            "start": 1193,
+            "end": 1406
+          },
+          {
+            "w": "whole",
+            "start": 1406,
+            "end": 1676
+          },
+          {
+            "w": "profile",
+            "start": 1676,
+            "end": 2001
+          },
+          {
+            "w": "grades",
+            "start": 2259,
+            "end": 2557
+          },
+          {
+            "w": "interests",
+            "start": 2669,
+            "end": 3052
+          },
+          {
+            "w": "goals",
+            "start": 3164,
+            "end": 3434
+          },
+          {
+            "w": "and",
+            "start": 3434,
+            "end": 3647
+          },
+          {
+            "w": "context",
+            "start": 3647,
+            "end": 3973
+          },
+          {
+            "w": "They",
+            "start": 4231,
+            "end": 4472
+          },
+          {
+            "w": "aren't",
+            "start": 4472,
+            "end": 4770
+          },
+          {
+            "w": "built",
+            "start": 4770,
+            "end": 5039
+          },
+          {
+            "w": "on",
+            "start": 5039,
+            "end": 5225
+          },
+          {
+            "w": "one",
+            "start": 5225,
+            "end": 5438
+          },
+          {
+            "w": "interest",
+            "start": 5438,
+            "end": 5792
+          },
+          {
+            "w": "test",
+            "start": 5792,
+            "end": 6033
+          },
+          {
+            "w": "and",
+            "start": 6146,
+            "end": 6359
+          },
+          {
+            "w": "they're",
+            "start": 6359,
+            "end": 6685
+          },
+          {
+            "w": "made",
+            "start": 6685,
+            "end": 6927
+          },
+          {
+            "w": "for",
+            "start": 6927,
+            "end": 7140
+          },
+          {
+            "w": "Indian",
+            "start": 7140,
+            "end": 7438
+          },
+          {
+            "w": "students",
+            "start": 7438,
+            "end": 7792
+          },
+          {
+            "w": "applying",
+            "start": 7792,
+            "end": 8146
+          },
+          {
+            "w": "anywhere",
+            "start": 8146,
+            "end": 8500
+          }
+        ]
+      }
+    },
+    "dd-13-alumni": {
+      "n": "13",
+      "start": 110000,
+      "duration": 11000,
+      "vo": {
+        "file": "../Demo Day VO/13.wav",
+        "in": 400,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "Every student gets access to a whole alumni network: Indus graduates at universities around the world, ready to help.",
+        "words": [
+          {
+            "w": "Every",
+            "start": 400,
+            "end": 796
+          },
+          {
+            "w": "student",
+            "start": 796,
+            "end": 1274
+          },
+          {
+            "w": "gets",
+            "start": 1274,
+            "end": 1628
+          },
+          {
+            "w": "access",
+            "start": 1628,
+            "end": 2065
+          },
+          {
+            "w": "to",
+            "start": 2065,
+            "end": 2336
+          },
+          {
+            "w": "a",
+            "start": 2336,
+            "end": 2567
+          },
+          {
+            "w": "whole",
+            "start": 2567,
+            "end": 2962
+          },
+          {
+            "w": "alumni",
+            "start": 2962,
+            "end": 3399
+          },
+          {
+            "w": "network",
+            "start": 3399,
+            "end": 3877
+          },
+          {
+            "w": "Indus",
+            "start": 4255,
+            "end": 4651
+          },
+          {
+            "w": "graduates",
+            "start": 4651,
+            "end": 5212
+          },
+          {
+            "w": "at",
+            "start": 5212,
+            "end": 5483
+          },
+          {
+            "w": "universities",
+            "start": 5483,
+            "end": 6168
+          },
+          {
+            "w": "around",
+            "start": 6168,
+            "end": 6605
+          },
+          {
+            "w": "the",
+            "start": 6605,
+            "end": 6918
+          },
+          {
+            "w": "world",
+            "start": 6918,
+            "end": 7313
+          },
+          {
+            "w": "ready",
+            "start": 7479,
+            "end": 7874
+          },
+          {
+            "w": "to",
+            "start": 7874,
+            "end": 8146
+          },
+          {
+            "w": "help",
+            "start": 8146,
+            "end": 8500
+          }
+        ]
+      }
+    },
+    "dd-14-archive": {
+      "n": "14",
+      "start": 121000,
+      "duration": 11000,
+      "vo": {
+        "file": "../Demo Day VO/14.wav",
+        "in": 400,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "And when a class graduates, nothing is lost. The graduates archive keeps every journey, so each new class learns from the last.",
+        "words": [
+          {
+            "w": "And",
+            "start": 400,
+            "end": 679
+          },
+          {
+            "w": "when",
+            "start": 679,
+            "end": 995
+          },
+          {
+            "w": "a",
+            "start": 995,
+            "end": 1201
+          },
+          {
+            "w": "class",
+            "start": 1201,
+            "end": 1553
+          },
+          {
+            "w": "graduates",
+            "start": 1553,
+            "end": 2054
+          },
+          {
+            "w": "nothing",
+            "start": 2201,
+            "end": 2628
+          },
+          {
+            "w": "is",
+            "start": 2628,
+            "end": 2870
+          },
+          {
+            "w": "lost",
+            "start": 2870,
+            "end": 3186
+          },
+          {
+            "w": "The",
+            "start": 3523,
+            "end": 3802
+          },
+          {
+            "w": "graduates",
+            "start": 3802,
+            "end": 4303
+          },
+          {
+            "w": "archive",
+            "start": 4303,
+            "end": 4729
+          },
+          {
+            "w": "keeps",
+            "start": 4729,
+            "end": 5082
+          },
+          {
+            "w": "every",
+            "start": 5082,
+            "end": 5435
+          },
+          {
+            "w": "journey",
+            "start": 5435,
+            "end": 5861
+          },
+          {
+            "w": "so",
+            "start": 6009,
+            "end": 6251
+          },
+          {
+            "w": "each",
+            "start": 6251,
+            "end": 6567
+          },
+          {
+            "w": "new",
+            "start": 6567,
+            "end": 6846
+          },
+          {
+            "w": "class",
+            "start": 6846,
+            "end": 7199
+          },
+          {
+            "w": "learns",
+            "start": 7199,
+            "end": 7589
+          },
+          {
+            "w": "from",
+            "start": 7589,
+            "end": 7905
+          },
+          {
+            "w": "the",
+            "start": 7905,
+            "end": 8184
+          },
+          {
+            "w": "last",
+            "start": 8184,
+            "end": 8500
+          }
+        ]
+      }
+    },
+    "dd-15-parent": {
+      "n": "15",
+      "start": 132000,
+      "duration": 11000,
+      "vo": {
+        "file": "../Demo Day VO/15.wav",
+        "in": 400,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "Parents get a simple view, just the four things that matter. No more lost emails.",
+        "words": [
+          {
+            "w": "Parents",
+            "start": 400,
+            "end": 1043
+          },
+          {
+            "w": "get",
+            "start": 1043,
+            "end": 1464
+          },
+          {
+            "w": "a",
+            "start": 1464,
+            "end": 1774
+          },
+          {
+            "w": "simple",
+            "start": 1774,
+            "end": 2361
+          },
+          {
+            "w": "view",
+            "start": 2361,
+            "end": 2838
+          },
+          {
+            "w": "just",
+            "start": 3060,
+            "end": 3537
+          },
+          {
+            "w": "the",
+            "start": 3537,
+            "end": 3958
+          },
+          {
+            "w": "four",
+            "start": 3958,
+            "end": 4434
+          },
+          {
+            "w": "things",
+            "start": 4434,
+            "end": 5022
+          },
+          {
+            "w": "that",
+            "start": 5022,
+            "end": 5498
+          },
+          {
+            "w": "matter",
+            "start": 5498,
+            "end": 6086
+          },
+          {
+            "w": "No",
+            "start": 6594,
+            "end": 6959
+          },
+          {
+            "w": "more",
+            "start": 6959,
+            "end": 7436
+          },
+          {
+            "w": "lost",
+            "start": 7436,
+            "end": 7912
+          },
+          {
+            "w": "emails",
+            "start": 7912,
+            "end": 8500
+          }
+        ]
+      }
+    },
+    "dd-16-one-platform": {
+      "n": "16",
+      "start": 143000,
+      "duration": 7000,
+      "vo": {
+        "file": "../Demo Day VO/16.wav",
+        "in": 500,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "One platform, for every student, every counsellor, and every parent.",
+        "words": [
+          {
+            "w": "One",
+            "start": 500,
+            "end": 856
+          },
+          {
+            "w": "platform",
+            "start": 856,
+            "end": 1447
+          },
+          {
+            "w": "for",
+            "start": 1635,
+            "end": 1991
+          },
+          {
+            "w": "every",
+            "start": 1991,
+            "end": 2441
+          },
+          {
+            "w": "student",
+            "start": 2441,
+            "end": 2985
+          },
+          {
+            "w": "every",
+            "start": 3174,
+            "end": 3624
+          },
+          {
+            "w": "counsellor",
+            "start": 3624,
+            "end": 4309
+          },
+          {
+            "w": "and",
+            "start": 4497,
+            "end": 4853
+          },
+          {
+            "w": "every",
+            "start": 4853,
+            "end": 5303
+          },
+          {
+            "w": "parent",
+            "start": 5303,
+            "end": 5800
+          }
+        ]
+      }
+    },
+    "dd-17-turn-epicenter": {
+      "n": "17",
+      "start": 150000,
+      "duration": 5000,
+      "vo": {
+        "file": "../Demo Day VO/17.wav",
+        "in": 500,
+        "trimIn": null,
+        "trimOut": null,
+        "takeMs": null,
+        "text": "This is Epicenter.",
+        "words": [
+          {
+            "w": "This",
+            "start": 500,
+            "end": 1246
+          },
+          {
+            "w": "is",
+            "start": 1246,
+            "end": 1818
+          },
+          {
+            "w": "Epicenter",
+            "start": 1818,
+            "end": 3000
+          }
+        ]
+      }
+    },
+    "dd-18-end-card": {
+      "n": "18",
+      "start": 155000,
+      "duration": 7000,
+      "vo": null,
+      "note": "No VO. Music resolves to silence."
+    }
+  },
+  "total": 162000
+}

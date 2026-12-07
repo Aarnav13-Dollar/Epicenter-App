@@ -1,4 +1,4 @@
-// pnpm film:render [scene ...] [--stills] [--at=ms,ms] [--no-alpha] [--fps=30] [--blur=3] [--url=http://localhost:3200] [--port=3200]
+// pnpm film:render [scene ...] [--stills] [--at=ms,ms] [--no-alpha] [--fps=30] [--blur=3] [--url=http://localhost:3200] [--port=3200] [--out=film-out]
 //
 // Renders launch-film scenes frame by frame. For each scene: open /film/<id>?render=1 in headless
 // Chromium at the scene's size (1080×1920, device scale 1), drive window.__seek(ms) at --fps (default 30),
@@ -12,14 +12,15 @@
 // Never run two renders at once.
 import { execFileSync, spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const web = join(root, "apps/web");
-const OUT = join(root, "film-out");
+// --out=<dir under the repo> sends renders elsewhere (Demo Day: --out=film-out/demo-day). Default unchanged.
+const OUT = join(root, process.argv.slice(2).find((a) => a.startsWith("--out="))?.slice(6) ?? "film-out");
 const args = process.argv.slice(2);
 const flag = (n) => args.find((a) => a === `--${n}` || a.startsWith(`--${n}=`));
 const val = (n) => flag(n)?.split("=")[1];
@@ -54,6 +55,21 @@ function playwrightFfmpeg() {
   return null;
 }
 const previewFfmpeg = !STILLS_ONLY && !ffmpeg ? playwrightFfmpeg() : null;
+
+// One render at a time across every checkout and worktree: a machine-wide lock directory.
+// A stale lock (its process gone) is taken over.
+const LOCK = join(tmpdir(), "epicenter-film-render.lock");
+for (let waited = 0; ; waited++) {
+  try { mkdirSync(LOCK); writeFileSync(join(LOCK, "pid"), String(process.pid)); break; }
+  catch {
+    let alive = false; try { process.kill(Number(readFileSync(join(LOCK, "pid"), "utf8")), 0); alive = true; } catch {}
+    if (!alive) { rmSync(LOCK, { recursive: true, force: true }); continue; }
+    if (waited % 30 === 0) console.log("Another render is running; waiting for it to finish…");
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+}
+const unlock = () => { try { if (readFileSync(join(LOCK, "pid"), "utf8") === String(process.pid)) rmSync(LOCK, { recursive: true, force: true }); } catch {} };
+process.on("exit", unlock); for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => process.exit(130));
 
 // Server
 let server = null; let BASE = val("url"); const PORT = val("port") ?? "3200";

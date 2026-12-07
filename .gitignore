@@ -58,3 +58,14 @@ film-out/review/
 film-out/sfx/*.wav
 film-out/final/*.mp4
 film-out/final/*.wav
+# Demo Day Pitch Video: renders, captures, frames and audio are regenerable and never committed.
+# Kept: film-out/demo-day/vo-timings.json and the READMEs.
+film-out/demo-day/**/*.png
+film-out/demo-day/**/*.mp4
+film-out/demo-day/**/*.mov
+film-out/demo-day/**/*.webm
+film-out/demo-day/**/*.wav
+film-out/demo-day/**/*.m4a
+film-out/demo-day/frames/
+film-out/demo-day/preview/
+film-out/demo-day/work/
