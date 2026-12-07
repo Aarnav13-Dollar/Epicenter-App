@@ -1,6 +1,6 @@
 {
   "status": "real",
-  "generated": "2026-12-07T16:54:35.827Z",
+  "generated": "2026-12-07T18:00:30.839Z",
   "fps": 30,
   "voDir": "/Users/aarnav/Desktop/Epicenter-Architecture/VO Demo Day",
   "note": "Spoken words from the takes (whisper.cpp, local) are the source of truth for on-screen text.",
@@ -1221,16 +1221,16 @@
     "dd-13-alumni": {
       "n": "13",
       "start": 88433,
-      "duration": 8300,
+      "duration": 7800,
       "vo": {
         "file": "VO Demo Day/12.0.m4a",
         "take": 12,
         "in": 100,
         "trimIn": 702,
-        "trimOut": 8140,
+        "trimOut": 7657,
         "takeMs": 9451,
         "speechStart": 100,
-        "speechEnd": 7538,
+        "speechEnd": 7055,
         "script": "Every student gets access to a whole alumni network: Indus graduates at universities around the world, ready to help.",
         "text": "Every student gets access to a whole alumni network Indus graduates and universities around the world ready to help them",
         "words": [
@@ -1332,14 +1332,14 @@
           {
             "w": "them",
             "start": 6538,
-            "end": 7388
+            "end": 6905
           }
         ]
       }
     },
     "dd-14-archive": {
       "n": "14",
-      "start": 96733,
+      "start": 96233,
       "duration": 9667,
       "vo": {
         "file": "VO Demo Day/13.0.m4a",
@@ -1483,7 +1483,7 @@
     },
     "dd-15-parent": {
       "n": "15",
-      "start": 106400,
+      "start": 105900,
       "duration": 4933,
       "vo": {
         "file": "VO Demo Day/14.0.m4a",
@@ -1562,7 +1562,7 @@
     },
     "dd-16-one-platform": {
       "n": "16",
-      "start": 111333,
+      "start": 110833,
       "duration": 6000,
       "vo": {
         "file": "VO Demo Day/15.0.m4a",
@@ -1631,7 +1631,7 @@
     },
     "dd-17-turn-epicenter": {
       "n": "17",
-      "start": 117333,
+      "start": 116833,
       "duration": 4067,
       "vo": {
         "file": "VO Demo Day/16.0.m4a",
@@ -1665,13 +1665,13 @@
     },
     "dd-18-end-card": {
       "n": "18",
-      "start": 121400,
+      "start": 120900,
       "duration": 7000,
       "vo": null,
       "note": "No VO. Music resolves to silence."
     }
   },
-  "total": 128400,
+  "total": 127900,
   "section": {
     "id": "dd-product-section",
     "overlap": 600,
@@ -1690,9 +1690,9 @@
       "dd-11-roadmap": 11200,
       "dd-12-universities": 18500,
       "dd-13-alumni": 31167,
-      "dd-14-archive": 38867,
-      "dd-15-parent": 47934
+      "dd-14-archive": 38367,
+      "dd-15-parent": 47434
     },
-    "total": 52867
+    "total": 52367
   }
 }

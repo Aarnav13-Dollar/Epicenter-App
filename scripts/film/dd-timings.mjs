@@ -102,7 +102,9 @@ function edges(file) {
 function audible(file) {
   const log = String(spawnSync("ffmpeg", ["-hide_banner", "-i", file, "-af", "silencedetect=noise=-50dB:d=0.15", "-f", "null", "-"], { encoding: "utf8" }).stderr ?? "");
   const dur = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" }).trim()) * 1000;
-  const st = [...log.matchAll(/silence_start: ([\d.]+)/g)].map((m) => Number(m[1]) * 1000), en = [...log.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]) * 1000);
+  let st = [...log.matchAll(/silence_start: ([\d.]+)/g)].map((m) => Number(m[1]) * 1000), en = [...log.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]) * 1000);
+  // Merge silences that touch (silencedetect can split one silence in two, e.g. 7.51–8.35 + 8.35–9.45).
+  for (let k = st.length - 1; k > 0; k--) if (en[k - 1] !== undefined && st[k] - en[k - 1] < 40) { en.splice(k - 1, 1); st.splice(k, 1); }
   const i = st[0] !== undefined && st[0] < 30 ? en[0] : 0; const last = st.at(-1);
   return { in: Math.round(i), out: Math.round(last !== undefined && last > i && (en.length < st.length || en.at(-1) >= dur - 30) ? last : dur) };
 }
