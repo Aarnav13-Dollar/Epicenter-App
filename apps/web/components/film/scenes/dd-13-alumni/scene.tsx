@@ -30,7 +30,9 @@ export const DURATION = V.duration;
 const F2 = 67;
 const w = (x: string, n = 1) => V.word(x, n) + F2;
 const MULTIPLY = w("network") + 250;
-const REQ = V.word("around") - 250; // Request mentoring pressed; Requested by "ready"
+// Request mentoring pressed; Requested by "ready". Never before the profile has mounted and its button
+// is measured (+500 ms), or the pointer would aim at a fallback point and jump.
+const REQ = Math.max(V.word("around") - 250, V.word("universities") + 100 + 500);
 const T = {
   stack: 120, title: 250, multiply: MULTIPLY, app: MULTIPLY + 350,
   scroll: V.word("indus"), scrollDur: 1000, pointer: V.word("indus") + 300, card: V.word("universities") - 300, tapCard: V.word("universities") - 250, swap: V.word("universities") - 100, profile: V.word("universities") + 100,
