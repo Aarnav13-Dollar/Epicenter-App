@@ -125,3 +125,33 @@ test("the whole demo runs clean, as every role", async ({ page, browserName }) =
   }
   expect(problems, problems.join("\n")).toEqual([]);
 });
+
+// The Graduates Archive as the counsellor will show it: every class year, the one
+// real record with its Graduate Brief, and fictional records with no brief at all.
+test("graduates archive: real record, brief download, no empty sections", async ({ page, browserName }) => {
+  test.setTimeout(120_000); test.skip(browserName !== "chromium");
+  const { problems, at } = watch(page); const main = page.locator("main");
+  at("login"); await page.goto("/login"); await page.fill("#email", "rls-counsellor1@epicenter-test.dev"); await page.fill("#password", PW); await page.click('button[type="submit"]'); await page.waitForURL("**/counsellor/dashboard");
+  at("archive"); await page.goto("/counsellor/graduates"); await expect(main.getByRole("heading", { name: "Graduates Archive", level: 1 })).toBeVisible();
+  const filter = main.getByRole("navigation", { name: "Filter by class year" });
+  for (const y of [2026, 2025, 2024]) {
+    at(`class of ${y}`); await filter.getByRole("link", { name: `Class of ${y}` }).click(); await expect(filter.getByRole("link", { name: `Class of ${y}` })).toHaveAttribute("aria-current", "page");
+    const years = await main.locator("li a > span:nth-child(2)").allTextContents(); expect(years.length).toBeGreaterThan(2); expect(new Set(years)).toEqual(new Set([String(y)]));
+  }
+  await filter.getByRole("link", { name: "All years" }).click(); await expect(filter.getByRole("link", { name: "All years" })).toHaveAttribute("aria-current", "page");
+  const empty = /No Graduate Brief yet|no information available|Not recorded/i;
+  at("my record"); await main.getByRole("link", { name: /^Aarnav Agrawal/ }).click(); await expect(main.getByRole("heading", { name: "Aarnav Agrawal", level: 1 })).toBeVisible();
+  const ucl = main.getByRole("region", { name: "Applications and outcomes" }).getByRole("listitem").filter({ hasText: "University College London (UCL)" });
+  await expect(ucl).toContainText("Accepted"); await expect(ucl).toContainText("Firm choice");
+  for (const h of ["IB Diploma", "Applications and outcomes", "Activities and research", "Milestones", "Counsellor note", "What worked"]) await expect(main.getByRole("heading", { name: h, level: 2 })).toBeVisible();
+  await expect(main.getByText(empty)).toHaveCount(0);
+  at("brief"); const dl = main.getByRole("link", { name: "Download Graduate Brief (PDF)" }); await expect(dl).toHaveCount(1);
+  const res = await page.request.get((await dl.getAttribute("href"))!); expect(res.status()).toBe(200); expect(res.headers()["content-type"]).toBe("application/pdf");
+  const pdf = await res.body(); expect(pdf.subarray(0, 5).toString()).toBe("%PDF-"); expect(pdf.length).toBeGreaterThan(20_000); expect(pdf.subarray(-1024).toString()).toContain("%%EOF");
+  for (const name of ["Ira Venkatesh", "Sneha Pillai"]) {
+    at(name); await page.goto("/counsellor/graduates"); await main.getByRole("link", { name: new RegExp(`^${name}`) }).click(); await expect(main.getByRole("heading", { name, level: 1 })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "What worked", level: 2 })).toBeVisible(); await expect(main.getByText(empty)).toHaveCount(0);
+    await expect(main.getByRole("link", { name: /Graduate Brief|Open brief/ })).toHaveCount(0);
+  }
+  expect(problems, problems.join("\n")).toEqual([]);
+});
