@@ -1,6 +1,11 @@
 import { EssayReviewPanel } from "@/components/counsellor/essay-review-panel";
 import { DocumentListCard, type DocumentRow } from "@/components/counsellor/document-list-card";
 import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/auth";
+import { loadGrades, loadReleases, loadStudentDocuments, loadYears } from "@/lib/documents-load";
+import { DocumentChecklist, DocumentsBoard } from "@/components/documents/documents-board";
+import { GradesOnRecord } from "@/components/documents/grades-on-record";
+import { UploadDocument } from "@/components/documents/upload-document";
 
 const IMAGE_EXT = ["png", "jpg", "jpeg", "webp"];
 
@@ -21,6 +26,15 @@ export default async function StudentDocumentsTab({
 }) {
   const { id } = await params;
   const supabase = await createClient();
+  const viewer = await getSessionUser();
+  // Stage 16 item 2: the student's own Documents, read through RLS, with a
+  // "New" badge per counsellor and a checklist of what is still missing.
+  const [studentDocs, releases, years, grades] = await Promise.all([
+    loadStudentDocuments(supabase, id, { viewerId: viewer?.id, trackSeen: true }),
+    loadReleases(supabase, id),
+    loadYears(supabase),
+    loadGrades(supabase, id),
+  ]);
 
   const { data: rows } = await supabase
     .from("documents")
@@ -61,6 +75,18 @@ export default async function StudentDocumentsTab({
 
   return (
     <div className="flex flex-col gap-4">
+      <section aria-labelledby="student-documents-heading" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="student-documents-heading" className="text-xl font-bold text-ink">Student documents</h2>
+            <p className="mt-0.5 text-sm text-ink-secondary">Uploaded by the student or the team. Tick &ldquo;Family can see&rdquo; to share a kind of document with the family.</p>
+          </div>
+          <UploadDocument studentId={id} mode={{ kind: "new" }} staff />
+        </div>
+        <DocumentChecklist docs={studentDocs} />
+        <DocumentsBoard studentId={id} docs={studentDocs} audience="staff" releases={releases} years={years} />
+        <GradesOnRecord grades={grades} years={years} docs={studentDocs} />
+      </section>
       <DocumentListCard documents={documents} />
       <EssayReviewPanel studentId={id} />
     </div>
