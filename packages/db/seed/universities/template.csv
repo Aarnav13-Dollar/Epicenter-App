@@ -1,0 +1,6 @@
+university,country,field,value,source_url,evidence,year,note
+# One line per university is enough: counsellors only need the first two columns. Add fact lines (field to note) only with an official page.
+#University of Example,United Kingdom,,,,,,
+#University of Example,United Kingdom,website,https://www.example.ac.uk/,,,2026,
+#University of Example,United Kingdom,founded_year,1900,https://www.example.ac.uk/about/history,founded in 1900,2026,
+#University of Example,United Kingdom,typical_ib_points,38,https://www.example.ac.uk/study/economics,38 points overall,2027,Economics BSc

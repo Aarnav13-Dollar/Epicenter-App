@@ -188,3 +188,27 @@ coursera("biology_medicine", "Introduction to the Biology of Cancer", "Johns Hop
 coursera("biology_medicine", "Introduction to Genomic Technologies", "Johns Hopkins", 8, "introduction-genomics", "Genomic Technologies", REF, { subjects: ["ai_engineering"] });
 coursera("biology_medicine", "Epidemiology: The Basic Science of Public Health", "UNC", 15, "epidemiology", "Epidemiology", REF, { subjects: ["political_science_sociology"], ib: EE });
 coursera("biology_medicine", "Vital Signs", "University of Pennsylvania", 12, "vital-signs", "Vital Signs", REF);
+
+// ---- Stage 16 additions (16 Dec 2026), for the subjects with the fewest rows.
+// Same rule: `ev` must be on the official page (node check.mjs --stage 16). No dates
+// unless the page shows them; most are self-paced ("R") or not yet published ("U").
+const S16 = { stage: 16 };
+// Economics
+coursera("economics", "Financial Markets", "Yale", 33, "financial-markets", ["Financial Markets", "Yale University"], "Robert Shiller's introduction to how markets work and why they fail.", { ...S16, subjects: ["business"], grades: [11, 12] });
+coursera("economics", "Microeconomics Principles", "University of Illinois Urbana-Champaign", 25, "microeconomics", ["Microeconomics Principles", "Offered by University of Illinois Urbana-Champaign"], "A full first course in micro, with problem sets. Solid support for HL.", { ...S16, ib: IA });
+ocw("economics", "Psychology and Economics (14.13)", 40, "14-13-psychology-and-economics-spring-2020", "Psychology and Economics", "Behavioural economics from the source: how real people depart from the textbook.", { ...S16, subjects: ["psychology"], grades: [11, 12], ib: EE });
+// Business
+ocw("business", "Economic Analysis for Business Decisions (15.010)", 40, "15-010-economic-analysis-for-business-decisions-fall-2004", "Economic Analysis for Business Decisions", "How firms use economics to price, compete and decide.", { ...S16, subjects: ["economics"], grades: [11, 12], ib: IA });
+coursera("business", "Introduction to Negotiation", "Yale", 20, "negotiation", ["Introduction to Negotiation", "Offered by Yale University"], REF, { ...S16, subjects: ["political_science_sociology", "psychology"] });
+add("business", "Wharton Global High School Investment Competition", "Wharton Global Youth Program", "competition", "super_curricular", "?", 40, "E:2026-09-11", "https://globalyouth.wharton.upenn.edu/competitions/investment-competition/", ["Registration for the 2026-2027 Competition is closed", "September 11 Registration closes", "A free, experiential investment challenge for high school students"], "Teams manage a virtual portfolio for a client case. Well known and free.", { ...S16, subjects: ["economics"], indiaNote: "A global competition. Check this year's eligibility rules before registering." });
+// Political science and sociology
+course("political_science_sociology", "Justice", "Harvard University", 24, "https://pll.harvard.edu/course/justice", "Justice", "Michael Sandel's course on how to reason about right and wrong in public life.", { ...S16, ib: EE });
+coursera("political_science_sociology", "Global Diplomacy: the United Nations in the World", "University of London", 15, "global-diplomacy-un", ["Global Diplomacy: the United Nations in the World", "University of London"], "Strong background for Model UN and international relations.", S16);
+coursera("political_science_sociology", "Moralities of Everyday Life", "Yale", 12, "moralities", ["Moralities of Everyday Life", "Offered by Yale University"], REF, { ...S16, subjects: ["psychology"] });
+ocw("political_science_sociology", "Ethics (24.231)", 40, "24-231-ethics-fall-2009", "Ethics", "University philosophy on what we owe each other. Good grounding for TOK and politics.", { ...S16, grades: [11, 12], ib: EE });
+// Psychology
+coursera("psychology", "Psychological First Aid", "Johns Hopkins", 6, "psychological-first-aid", ["Psychological First Aid", "Offered by Johns Hopkins University"], "How to support someone in distress. Useful for peer support and CAS service.", { ...S16, ib: CAS });
+coursera("psychology", "Understanding Child Development: From Synapse to Society", "Utrecht University", 20, "child-development", ["Understanding child development", "Offered by Utrecht University"], REF, { ...S16, subjects: ["biology_medicine"] });
+ocw("psychology", "Social Psychology (9.70)", 40, "9-70-social-psychology-spring-2013", "Social Psychology", "University-level social psychology, with the original studies.", { ...S16, subjects: ["political_science_sociology"], ib: EE });
+ocw("psychology", "Infant and Early Childhood Cognition (9.85)", 40, "9-85-infant-and-early-childhood-cognition-fall-2012", "Infant and Early Childhood Cognition", "How children come to think. A rich source of research questions for an EE.", { ...S16, grades: [11, 12], ib: EE });
+ocw("psychology", "Animal Behavior (9.20)", 40, "9-20-animal-behavior-fall-2013", "Animal Behavior", "Behaviour across species, from instinct to learning.", { ...S16, subjects: ["biology_medicine"], ib: EE });

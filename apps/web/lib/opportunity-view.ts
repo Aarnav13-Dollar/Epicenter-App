@@ -1,6 +1,6 @@
 // Client-safe labels and formatting. Deadlines never appear without saying what they are.
 import { OPP_SUBJECTS, OPP_TYPES, SELF_DIRECTED, VERTICALS, addDays, nextExpected, type Opportunity } from "../../../packages/ai/src/opportunity-types";
-export { OPP_SUBJECTS, OPP_TYPES, VERTICALS, SELF_DIRECTED, OPP_GRADES, nextExpected, isDuplicate, normTitle, addDays, type Opportunity, type OppSubject, type OppType, type Vertical } from "../../../packages/ai/src/opportunity-types";
+export { OPP_SUBJECTS, OPP_TYPES, VERTICALS, SELF_DIRECTED, SCHOOL_ONLY, OPP_GRADES, nextExpected, isDuplicate, normTitle, addDays, type Opportunity, type OppSubject, type OppType, type Vertical } from "../../../packages/ai/src/opportunity-types";
 
 export const fmtDate = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 export const todayIST = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);

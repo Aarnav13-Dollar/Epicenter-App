@@ -1,9 +1,11 @@
 // Shared, pure: vocabulary and date handling for the opportunities database.
 export const OPP_SUBJECTS = { economics: "Economics", business: "Business", computer_science: "Computer Science", ai_engineering: "AI Engineering", engineering: "Engineering", political_science_sociology: "Political Science and Sociology", psychology: "Psychology", biology_medicine: "Biology and Medicine" } as const;
 export type OppSubject = keyof typeof OPP_SUBJECTS;
-export const OPP_TYPES = { competition: "Competition", olympiad: "Olympiad", research: "Research programme", summer_school: "Summer school", essay_contest: "Essay contest", course: "Online course", internship: "Internship", community_project: "Community project", publication: "Publication", event: "Event to attend", paper: "Write a paper", independent_project: "Independent project", reading_list: "Reading list" } as const;
+export const OPP_TYPES = { competition: "Competition", olympiad: "Olympiad", research: "Research programme", summer_school: "Summer school", essay_contest: "Essay contest", course: "Online course", internship: "Internship", community_project: "Community project", publication: "Publication", event: "Event to attend", paper: "Write a paper", independent_project: "Independent project", reading_list: "Reading list", club: "School club" } as const;
 /** No organiser and no sign-up: the student does these on their own. */
 export const SELF_DIRECTED: readonly string[] = ["paper", "independent_project", "reading_list"];
+/** Only a school offers these (its own clubs): never searched for on the web. */
+export const SCHOOL_ONLY: readonly string[] = ["club"];
 export type OppType = keyof typeof OPP_TYPES;
 export const VERTICALS = { academic: "Academics", co_curricular: "Co-curriculars", super_curricular: "Super-curriculars", extracurricular: "Extracurriculars", community_impact: "Community impact" } as const;
 export type Vertical = keyof typeof VERTICALS;

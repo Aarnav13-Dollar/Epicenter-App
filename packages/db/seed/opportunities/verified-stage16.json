@@ -1,0 +1,488 @@
+[
+ {
+  "subject": "economics",
+  "title": "Financial Markets",
+  "organiser": "Yale (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 33,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/financial-markets",
+  "ev": [
+   "Financial Markets",
+   "Yale University"
+  ],
+  "value": "Robert Shiller's introduction to how markets work and why they fail.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "business"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "economics",
+  "title": "Microeconomics Principles",
+  "organiser": "University of Illinois Urbana-Champaign (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 25,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/microeconomics",
+  "ev": [
+   "Microeconomics Principles",
+   "Offered by University of Illinois Urbana-Champaign"
+  ],
+  "value": "A full first course in micro, with problem sets. Solid support for HL.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "economics",
+  "title": "Psychology and Economics (14.13)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/14-13-psychology-and-economics-spring-2020/",
+  "ev": [
+   "Psychology and Economics"
+  ],
+  "value": "Behavioural economics from the source: how real people depart from the textbook.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "psychology"
+  ],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "business",
+  "title": "Economic Analysis for Business Decisions (15.010)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/15-010-economic-analysis-for-business-decisions-fall-2004/",
+  "ev": [
+   "Economic Analysis for Business Decisions"
+  ],
+  "value": "How firms use economics to price, compete and decide.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "economics"
+  ],
+  "ib": [
+   "IA"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "business",
+  "title": "Introduction to Negotiation",
+  "organiser": "Yale (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 20,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/negotiation",
+  "ev": [
+   "Introduction to Negotiation",
+   "Offered by Yale University"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "political_science_sociology",
+   "psychology"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "business",
+  "title": "Wharton Global High School Investment Competition",
+  "organiser": "Wharton Global Youth Program",
+  "type": "competition",
+  "vertical": "super_curricular",
+  "india": "?",
+  "hours": 40,
+  "dl": "E:2026-09-11",
+  "url": "https://globalyouth.wharton.upenn.edu/competitions/investment-competition/",
+  "ev": [
+   "Registration for the 2026-2027 Competition is closed",
+   "September 11 Registration closes",
+   "A free, experiential investment challenge for high school students"
+  ],
+  "value": "Teams manage a virtual portfolio for a client case. Well known and free.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "economics"
+  ],
+  "ib": [],
+  "indiaNote": "A global competition. Check this year's eligibility rules before registering.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Justice",
+  "organiser": "Harvard University",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 24,
+  "dl": "R",
+  "url": "https://pll.harvard.edu/course/justice",
+  "ev": [
+   "Justice"
+  ],
+  "value": "Michael Sandel's course on how to reason about right and wrong in public life.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Global Diplomacy: the United Nations in the World",
+  "organiser": "University of London (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 15,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/global-diplomacy-un",
+  "ev": [
+   "Global Diplomacy: the United Nations in the World",
+   "University of London"
+  ],
+  "value": "Strong background for Model UN and international relations.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Moralities of Everyday Life",
+  "organiser": "Yale (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 12,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/moralities",
+  "ev": [
+   "Moralities of Everyday Life",
+   "Offered by Yale University"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "psychology"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "political_science_sociology",
+  "title": "Ethics (24.231)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/24-231-ethics-fall-2009/",
+  "ev": [
+   "Ethics"
+  ],
+  "value": "University philosophy on what we owe each other. Good grounding for TOK and politics.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "psychology",
+  "title": "Psychological First Aid",
+  "organiser": "Johns Hopkins (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 6,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/psychological-first-aid",
+  "ev": [
+   "Psychological First Aid",
+   "Offered by Johns Hopkins University"
+  ],
+  "value": "How to support someone in distress. Useful for peer support and CAS service.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "CAS"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "psychology",
+  "title": "Understanding Child Development: From Synapse to Society",
+  "organiser": "Utrecht University (Coursera)",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 20,
+  "dl": "R",
+  "url": "https://www.coursera.org/learn/child-development",
+  "ev": [
+   "Understanding child development",
+   "Offered by Utrecht University"
+  ],
+  "value": "Gives you specific ideas and evidence to write about in a personal statement.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": "Free to enrol; the certificate is paid.",
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "biology_medicine"
+  ],
+  "ib": [],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "psychology",
+  "title": "Social Psychology (9.70)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/9-70-social-psychology-spring-2013/",
+  "ev": [
+   "Social Psychology"
+  ],
+  "value": "University-level social psychology, with the original studies.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "political_science_sociology"
+  ],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "psychology",
+  "title": "Infant and Early Childhood Cognition (9.85)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/9-85-infant-and-early-childhood-cognition-fall-2012/",
+  "ev": [
+   "Infant and Early Childhood Cognition"
+  ],
+  "value": "How children come to think. A rich source of research questions for an EE.",
+  "grades": [
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ },
+ {
+  "subject": "psychology",
+  "title": "Animal Behavior (9.20)",
+  "organiser": "MIT OpenCourseWare",
+  "type": "course",
+  "vertical": "super_curricular",
+  "india": "y",
+  "hours": 40,
+  "dl": "R",
+  "url": "https://ocw.mit.edu/courses/9-20-animal-behavior-fall-2013/",
+  "ev": [
+   "Animal Behavior"
+  ],
+  "value": "Behaviour across species, from instinct to learning.",
+  "grades": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "cost": "free",
+  "costNote": null,
+  "p2p": false,
+  "format": "online",
+  "subjects": [
+   "biology_medicine"
+  ],
+  "ib": [
+   "EE"
+  ],
+  "indiaNote": "Online and self-paced.",
+  "event": null,
+  "stage": 16
+ }
+]
