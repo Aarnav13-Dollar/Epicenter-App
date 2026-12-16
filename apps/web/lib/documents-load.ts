@@ -6,6 +6,8 @@ import { isNew, type DocVersion, type DocumentCategory, type StudentDocument } f
 // letter and a parent only receives released categories.
 
 export const BUCKET = "student-documents";
+/** Signed links are short-lived: a withdrawn family release stops working within this time. */
+const LINK_SECONDS = 900;
 export type SignedVersion = DocVersion & { viewUrl: string | null; downloadUrl: string | null };
 export type LoadedDocument = Omit<StudentDocument, "versions"> & { versions: SignedVersion[]; isNew: boolean; gradesSaved: number };
 export interface GradeRow { id: string; subject: string; level: string | null; term: string; grade: string; source: "manual" | "transcript" | "lms"; source_document_id: string | null; ai_used: boolean; academic_year_id: string | null }
@@ -24,8 +26,8 @@ export async function loadStudentDocuments(db: SupabaseClient, studentId: string
   const rows = (data ?? []) as unknown as Raw[];
   const paths = rows.flatMap((r) => r.student_document_versions.map((v) => v.storage_path));
   const [view, download, seen, grades] = await Promise.all([
-    paths.length ? db.storage.from(BUCKET).createSignedUrls(paths, 3600) : Promise.resolve({ data: [] }),
-    paths.length ? db.storage.from(BUCKET).createSignedUrls(paths, 3600, { download: true }) : Promise.resolve({ data: [] }),
+    paths.length ? db.storage.from(BUCKET).createSignedUrls(paths, LINK_SECONDS) : Promise.resolve({ data: [] }),
+    paths.length ? db.storage.from(BUCKET).createSignedUrls(paths, LINK_SECONDS, { download: true }) : Promise.resolve({ data: [] }),
     opts.trackSeen && opts.viewerId && rows.length ? db.from("student_document_views").select("document_id, seen_version").eq("user_id", opts.viewerId).in("document_id", rows.map((r) => r.id)) : Promise.resolve({ data: [] }),
     rows.some((r) => r.category === "transcripts") ? db.from("student_grades").select("source_document_id").eq("student_id", studentId).not("source_document_id", "is", null) : Promise.resolve({ data: [] }),
   ]);
