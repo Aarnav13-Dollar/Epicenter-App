@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@epicenter/ai": "workspace:^",
+    "@epicenter/notify": "workspace:*",
     "@epicenter/ui": "workspace:*",
     "@sentry/nextjs": "^10.65.0",
     "@supabase/ssr": "^0.12.0",
