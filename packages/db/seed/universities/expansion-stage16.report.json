@@ -1,0 +1,2068 @@
+{
+ "detail": [
+  {
+   "country": "United States",
+   "name": "University of Chicago",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.uchicago.edu/",
+     "value": "Chicago",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.uchicago.edu/",
+     "value": "https://www.uchicago.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "University of Southern California",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "setting": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.usc.edu/",
+     "value": "Los Angeles",
+     "year": 2026
+    },
+    "enrolment": {
+     "note": "More than 48,000",
+     "url": "https://www.usc.edu/we-are-usc/the-university/our-history/",
+     "value": 48000,
+     "year": 2026
+    },
+    "school_type": {
+     "url": "https://www.usc.edu/we-are-usc/the-university/facts-and-stats/",
+     "value": "private",
+     "year": 2026
+    },
+    "student_faculty_ratio": {
+     "url": "https://www.usc.edu/academics/undergraduate-study/",
+     "value": "8:1",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.usc.edu/",
+     "value": "https://www.usc.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "Northeastern University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "application_system": {
+     "url": "https://www.northeastern.edu/admissions/",
+     "value": "Common App / Coalition",
+     "year": 2026
+    },
+    "city": {
+     "url": "https://www.northeastern.edu/",
+     "value": "Boston",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.northeastern.edu/",
+     "value": "https://www.northeastern.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "Boston University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "application_system": {
+     "url": "https://www.bu.edu/international/",
+     "value": "Common App",
+     "year": 2026
+    },
+    "enrolment": {
+     "note": "Over 38,000",
+     "url": "https://www.bu.edu/about/",
+     "value": 38000,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.bu.edu/",
+     "value": "https://www.bu.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "Cornell University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "international_pct": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.cornell.edu/",
+     "value": "Ithaca",
+     "year": 2026
+    },
+    "enrolment": {
+     "note": "Undergraduates only",
+     "url": "https://www.cornell.edu/about",
+     "value": 16073,
+     "year": 2026
+    },
+    "founded_year": {
+     "url": "https://www.cornell.edu/about",
+     "value": 1865,
+     "year": 2026
+    },
+    "school_type": {
+     "url": "https://www.cornell.edu/about",
+     "value": "private",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.cornell.edu/",
+     "value": "https://www.cornell.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "Yale University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.yale.edu/",
+     "value": "New Haven",
+     "year": 2026
+    },
+    "enrolment": {
+     "url": "https://www.yale.edu/about-yale/yale-facts",
+     "value": 15319,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.yale.edu/",
+     "value": "https://www.yale.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "Princeton University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "HTTP 403"
+   },
+   "verified": {}
+  },
+  {
+   "country": "United States",
+   "name": "Duke University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://duke.edu/",
+     "value": "Durham",
+     "year": 2026
+    },
+    "founded_year": {
+     "note": "As Duke University",
+     "url": "https://www.duke.edu/about/",
+     "value": 1924,
+     "year": 2026
+    },
+    "student_faculty_ratio": {
+     "url": "https://admissions.duke.edu/",
+     "value": "7:1",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://duke.edu/",
+     "value": "https://duke.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "Northwestern University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.northwestern.edu/",
+     "value": "Evanston",
+     "year": 2026
+    },
+    "enrolment": {
+     "note": "9,000+ undergraduates",
+     "url": "https://www.northwestern.edu/about/facts.html",
+     "value": 9000,
+     "year": 2026
+    },
+    "student_faculty_ratio": {
+     "url": "https://www.northwestern.edu/about/facts.html",
+     "value": "6:1",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.northwestern.edu/",
+     "value": "https://www.northwestern.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "Johns Hopkins University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "HTTP 403"
+   },
+   "verified": {}
+  },
+  {
+   "country": "United States",
+   "name": "Georgia Institute of Technology",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "international_pct": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.gatech.edu/",
+     "value": "Atlanta",
+     "year": 2026
+    },
+    "enrolment": {
+     "note": "More than 56,000",
+     "url": "https://www.gatech.edu/about",
+     "value": 56000,
+     "year": 2026
+    },
+    "founded_year": {
+     "url": "https://www.gatech.edu/about",
+     "value": 1885,
+     "year": 2026
+    },
+    "school_type": {
+     "url": "https://www.gatech.edu/about",
+     "value": "public",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.gatech.edu/",
+     "value": "https://www.gatech.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "University of Illinois Urbana-Champaign",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "fetch failed (UNABLE_TO_VERIFY_LEAF_SIGNATURE)"
+   },
+   "verified": {}
+  },
+  {
+   "country": "United States",
+   "name": "Purdue University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "application_system": {
+     "url": "https://www.admissions.purdue.edu/apply/apply.php",
+     "value": "Common App",
+     "year": 2026
+    },
+    "city": {
+     "url": "https://www.purdue.edu/",
+     "value": "West Lafayette",
+     "year": 2026
+    },
+    "enrolment": {
+     "note": "West Lafayette campus, over 50,000",
+     "url": "https://www.purdue.edu/home/about/",
+     "value": 50000,
+     "year": 2026
+    },
+    "school_type": {
+     "url": "https://www.purdue.edu/home/about/",
+     "value": "public",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.purdue.edu/",
+     "value": "https://www.purdue.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "University of Michigan - Ann Arbor",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "HTTP 403"
+   },
+   "verified": {}
+  },
+  {
+   "country": "United States",
+   "name": "The University of Texas at Austin",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "HTTP 403",
+    "founded_year": "HTTP 403",
+    "international_pct": "not supplied",
+    "school_type": "HTTP 403",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "HTTP 403"
+   },
+   "verified": {}
+  },
+  {
+   "country": "United States",
+   "name": "University of California, San Diego",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://ucsd.edu/",
+     "value": "La Jolla",
+     "year": 2026
+    },
+    "school_type": {
+     "url": "https://ucsd.edu/about/index.html",
+     "value": "public",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://ucsd.edu/",
+     "value": "https://ucsd.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "University of California, Davis",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "HTTP 403",
+    "founded_year": "HTTP 403",
+    "international_pct": "not supplied",
+    "school_type": "HTTP 403",
+    "setting": "not supplied",
+    "student_faculty_ratio": "HTTP 403",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "HTTP 403"
+   },
+   "verified": {}
+  },
+  {
+   "country": "United States",
+   "name": "University of Washington",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "international_pct": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.washington.edu/",
+     "value": "Seattle",
+     "year": 2026
+    },
+    "enrolment": {
+     "note": "All three campuses, more than 60,000",
+     "url": "https://www.washington.edu/about/",
+     "value": 60000,
+     "year": 2026
+    },
+    "founded_year": {
+     "url": "https://www.washington.edu/",
+     "value": 1861,
+     "year": 2026
+    },
+    "school_type": {
+     "url": "https://www.washington.edu/about/",
+     "value": "public",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.washington.edu/",
+     "value": "https://www.washington.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "Brown University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.brown.edu/",
+     "value": "Providence",
+     "year": 2026
+    },
+    "enrolment": {
+     "note": "Undergraduates only",
+     "url": "https://www.brown.edu/about",
+     "value": 7272,
+     "year": 2026
+    },
+    "founded_year": {
+     "url": "https://www.brown.edu/about",
+     "value": 1764,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.brown.edu/",
+     "value": "https://www.brown.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "Tufts University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://admissions.tufts.edu/",
+     "value": "Medford",
+     "year": 2026
+    },
+    "enrolment": {
+     "note": "Undergraduates only",
+     "url": "https://www.tufts.edu/admissions",
+     "value": 6905,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.tufts.edu/",
+     "value": "https://www.tufts.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "Georgetown University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.georgetown.edu/",
+     "value": "Washington",
+     "year": 2026
+    },
+    "enrolment": {
+     "note": "20,000+",
+     "url": "https://www.georgetown.edu/who-we-are/",
+     "value": 20000,
+     "year": 2026
+    },
+    "founded_year": {
+     "url": "https://www.georgetown.edu/who-we-are/our-history/",
+     "value": 1789,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.georgetown.edu/",
+     "value": "https://www.georgetown.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "Rice University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.rice.edu/",
+     "value": "Houston",
+     "year": 2026
+    },
+    "student_faculty_ratio": {
+     "url": "https://admission.rice.edu/",
+     "value": "6:1",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.rice.edu/",
+     "value": "https://www.rice.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United States",
+   "name": "Emory University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "HTTP 403",
+    "city": "HTTP 403",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "HTTP 403",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "HTTP 403"
+   },
+   "verified": {}
+  },
+  {
+   "country": "United States",
+   "name": "University of Wisconsin - Madison",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "school_type": {
+     "url": "https://www.wisc.edu/",
+     "value": "public",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.wisc.edu/",
+     "value": "https://www.wisc.edu/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "Durham University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "HTTP 202",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "HTTP 202"
+   },
+   "verified": {}
+  },
+  {
+   "country": "United Kingdom",
+   "name": "University of Bristol",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "website": {
+     "url": "https://www.bristol.ac.uk/",
+     "value": "https://www.bristol.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "The University of Nottingham",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "website": {
+     "url": "https://www.nottingham.ac.uk/",
+     "value": "https://www.nottingham.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "University of Leeds",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "enrolment": {
+     "note": "More than 37,000",
+     "url": "https://www.leeds.ac.uk/about",
+     "value": 37000,
+     "year": 2026
+    },
+    "founded_year": {
+     "url": "https://www.leeds.ac.uk/about/doc/about-history",
+     "value": 1904,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.leeds.ac.uk/",
+     "value": "https://www.leeds.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "University of Glasgow",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "website": {
+     "url": "https://www.gla.ac.uk/",
+     "value": "https://www.gla.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "University of Exeter",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "enrolment": {
+     "url": "https://www.exeter.ac.uk/about/",
+     "value": 29700,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.exeter.ac.uk/",
+     "value": "https://www.exeter.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "University of Bath",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "application_system": {
+     "url": "https://www.bath.ac.uk/topics/undergraduate-study-2027/",
+     "value": "UCAS",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.bath.ac.uk/",
+     "value": "https://www.bath.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "University of Southampton",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "enrolment": {
+     "note": "Over 26,000",
+     "url": "https://www.southampton.ac.uk/",
+     "value": 26000,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.southampton.ac.uk/",
+     "value": "https://www.southampton.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "University of Birmingham",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "application_system": {
+     "url": "https://www.birmingham.ac.uk/study/undergraduate/apply",
+     "value": "UCAS",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.birmingham.ac.uk/",
+     "value": "https://www.birmingham.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "Queen Mary University of London",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "HTTP 202",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "HTTP 202"
+   },
+   "verified": {}
+  },
+  {
+   "country": "United Kingdom",
+   "name": "Lancaster University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "enrolment": {
+     "url": "https://www.lancaster.ac.uk/about-us/",
+     "value": 29000,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.lancaster.ac.uk/",
+     "value": "https://www.lancaster.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "Loughborough University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "application_system": {
+     "url": "https://www.lboro.ac.uk/study/undergraduate/",
+     "value": "UCAS",
+     "year": 2026
+    },
+    "enrolment": {
+     "note": "Around 18,000",
+     "url": "https://www.lboro.ac.uk/international/",
+     "value": 18000,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.lboro.ac.uk/",
+     "value": "https://www.lboro.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "University of York",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "enrolment": {
+     "note": "More than 20,000",
+     "url": "https://www.york.ac.uk/about/",
+     "value": 20000,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.york.ac.uk/",
+     "value": "https://www.york.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "University of Sussex",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.sussex.ac.uk/",
+     "value": "Brighton",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.sussex.ac.uk/",
+     "value": "https://www.sussex.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "United Kingdom",
+   "name": "Royal Holloway, University of London",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "application_system": {
+     "url": "https://www.royalholloway.ac.uk/ug-prospectus",
+     "value": "UCAS",
+     "year": 2026
+    },
+    "city": {
+     "url": "https://www.royalholloway.ac.uk/",
+     "value": "Egham",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.royalholloway.ac.uk/",
+     "value": "https://www.royalholloway.ac.uk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "Canada",
+   "name": "University of Waterloo",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "enrolment": {
+     "note": "More than 41,000",
+     "url": "https://uwaterloo.ca/about/",
+     "value": 41000,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://uwaterloo.ca/",
+     "value": "https://uwaterloo.ca/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "Canada",
+   "name": "McMaster University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://future.mcmaster.ca/",
+     "value": "Hamilton",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.mcmaster.ca/",
+     "value": "https://www.mcmaster.ca/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "Canada",
+   "name": "Queen's University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.queensu.ca/",
+     "value": "Kingston",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.queensu.ca/",
+     "value": "https://www.queensu.ca/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "Australia",
+   "name": "University of New South Wales",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.unsw.edu.au/",
+     "value": "Sydney",
+     "year": 2026
+    },
+    "enrolment": {
+     "url": "https://www.unsw.edu.au/about-us/our-story",
+     "value": 63232,
+     "year": 2026
+    },
+    "founded_year": {
+     "url": "https://www.unsw.edu.au/about-us/our-story",
+     "value": 1949,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.unsw.edu.au/",
+     "value": "https://www.unsw.edu.au/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "Australia",
+   "name": "Monash University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "HTTP 403"
+   },
+   "verified": {}
+  },
+  {
+   "country": "Australia",
+   "name": "Australian National University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.anu.edu.au/about",
+     "value": "Canberra",
+     "year": 2026
+    },
+    "founded_year": {
+     "url": "https://www.anu.edu.au/about",
+     "value": 1946,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.anu.edu.au/",
+     "value": "https://www.anu.edu.au/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "Netherlands",
+   "name": "Delft University of Technology",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "founded_year": {
+     "url": "https://www.tudelft.nl/en/about-tu-delft/locations",
+     "value": 1842,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.tudelft.nl/en/",
+     "value": "https://www.tudelft.nl/en/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "Switzerland",
+   "name": "ETH Zurich",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "enrolment": {
+     "note": "More than 20,000",
+     "url": "https://ethz.ch/en.html",
+     "value": 20000,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://ethz.ch/en.html",
+     "value": "https://ethz.ch/en.html",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "Netherlands",
+   "name": "Leiden University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "fetch failed (UND_ERR_SOCKET)"
+   },
+   "verified": {
+    "founded_year": {
+     "url": "https://www.universiteitleiden.nl/en/about-us/management-and-organisation/faculties",
+     "value": 1575,
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "Italy",
+   "name": "Bocconi University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.unibocconi.it/en/campus",
+     "value": "Milan",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.unibocconi.it/en",
+     "value": "https://www.unibocconi.it/en",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "France",
+   "name": "Institut d'Etudes Politiques de Paris (Sciences Po)",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.sciencespo.fr/en/",
+     "value": "Paris",
+     "year": 2026
+    },
+    "founded_year": {
+     "url": "https://www.sciencespo.fr/en/about/our-campuses/",
+     "value": 1872,
+     "year": 2026
+    },
+    "international_pct": {
+     "url": "https://www.sciencespo.fr/en/about/what-is-sciences-po/",
+     "value": 40,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.sciencespo.fr/en/",
+     "value": "https://www.sciencespo.fr/en/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "Hong Kong",
+   "name": "The Hong Kong University of Science and Technology",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "founded_year": {
+     "url": "https://hkust.edu.hk/about",
+     "value": 1991,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://hkust.edu.hk/",
+     "value": "https://hkust.edu.hk/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "Hong Kong",
+   "name": "The Chinese University of Hong Kong",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "founded_year": {
+     "url": "https://www.cuhk.edu.hk/english/aboutus/university-intro.html",
+     "value": 1963,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.cuhk.edu.hk/english/",
+     "value": "https://www.cuhk.edu.hk/english/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "Singapore",
+   "name": "Singapore Management University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "website": {
+     "url": "https://www.smu.edu.sg/",
+     "value": "https://www.smu.edu.sg/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "India",
+   "name": "Krea University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://krea.edu.in/",
+     "value": "Sri City",
+     "year": 2026
+    },
+    "school_type": {
+     "url": "https://krea.edu.in/about/",
+     "value": "private",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://krea.edu.in/",
+     "value": "https://krea.edu.in/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "India",
+   "name": "National Law School of India University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.nls.ac.in/",
+     "value": "Bengaluru",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.nls.ac.in/",
+     "value": "https://www.nls.ac.in/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "India",
+   "name": "O.P. Jindal Global University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "international_pct": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://jgu.edu.in/",
+     "value": "Sonipat",
+     "year": 2026
+    },
+    "enrolment": {
+     "note": "16,000+",
+     "url": "https://jgu.edu.in/about-us",
+     "value": 16000,
+     "year": 2026
+    },
+    "founded_year": {
+     "url": "https://jgu.edu.in/about-us",
+     "value": 2009,
+     "year": 2026
+    },
+    "school_type": {
+     "url": "https://jgu.edu.in/about-us",
+     "value": "private",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://jgu.edu.in/",
+     "value": "https://jgu.edu.in/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "India",
+   "name": "Plaksha University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://plaksha.edu.in/about-us",
+     "value": "Mohali",
+     "year": 2026
+    },
+    "founded_year": {
+     "url": "https://plaksha.edu.in/about-us",
+     "value": 2021,
+     "year": 2026
+    },
+    "website": {
+     "url": "https://plaksha.edu.in/",
+     "value": "https://plaksha.edu.in/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "India",
+   "name": "Azim Premji University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://azimpremjiuniversity.edu.in/",
+     "value": "Bengaluru",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://azimpremjiuniversity.edu.in/",
+     "value": "https://azimpremjiuniversity.edu.in/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "India",
+   "name": "Christ University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "fetch failed (TimeoutError)",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "fetch failed (TimeoutError)"
+   },
+   "verified": {}
+  },
+  {
+   "country": "India",
+   "name": "Shiv Nadar University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "website": {
+     "url": "https://snu.edu.in/",
+     "value": "https://snu.edu.in/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "India",
+   "name": "Manipal Academy of Higher Education",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.manipal.edu/mu.html",
+     "value": "Manipal",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.manipal.edu/mu.html",
+     "value": "https://www.manipal.edu/mu.html",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "India",
+   "name": "Indian Institute of Technology, Bombay",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied",
+    "website": "fetch failed (ECONNRESET)"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.iitb.ac.in/about",
+     "value": "Mumbai",
+     "year": 2026
+    },
+    "founded_year": {
+     "url": "https://www.iitb.ac.in/about",
+     "value": 1958,
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "India",
+   "name": "Symbiosis International University",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "city": {
+     "url": "https://www.siu.edu.in/",
+     "value": "Pune",
+     "year": 2026
+    },
+    "website": {
+     "url": "https://www.siu.edu.in/",
+     "value": "https://www.siu.edu.in/",
+     "year": 2026
+    }
+   }
+  },
+  {
+   "country": "India",
+   "name": "University of Delhi",
+   "null": {
+    "acceptance_rate": "not supplied",
+    "application_system": "not supplied",
+    "city": "not supplied",
+    "courses": "not supplied",
+    "deadlines": "not supplied",
+    "enrolment": "not supplied",
+    "founded_year": "not supplied",
+    "international_pct": "not supplied",
+    "school_type": "not supplied",
+    "setting": "not supplied",
+    "student_faculty_ratio": "not supplied",
+    "tuition_international": "not supplied",
+    "typical_ib_points": "not supplied",
+    "typical_ib_requirement": "not supplied"
+   },
+   "verified": {
+    "website": {
+     "url": "https://www.du.ac.in/",
+     "value": "https://www.du.ac.in/",
+     "year": 2026
+    }
+   }
+  }
+ ],
+ "factsRejected": 26,
+ "factsVerified": 141,
+ "fieldTotals": {
+  "acceptance_rate": 0,
+  "application_system": 7,
+  "city": 31,
+  "courses": 0,
+  "deadlines": 0,
+  "enrolment": 21,
+  "founded_year": 17,
+  "international_pct": 1,
+  "school_type": 9,
+  "setting": 0,
+  "student_faculty_ratio": 4,
+  "tuition_international": 0,
+  "typical_ib_points": 0,
+  "typical_ib_requirement": 0,
+  "website": 51
+ },
+ "universities": 64,
+ "withProfile": 53
+}

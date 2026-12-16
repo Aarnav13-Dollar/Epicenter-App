@@ -14,7 +14,10 @@ test("student searches, filters, opens a sourced detail page and suggests a univ
     await page.getByRole("link", { name: "Universities", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Find universities that fit you." })).toBeVisible();
     const list = page.getByTestId("university-list");
-    await expect(list.locator(":scope > li")).toHaveCount(30);
+    // Every sourced profile is listed (30 from Stage 12, more from the Stage 16 import).
+    const { count: profiles } = await counsellor.from("university_profiles").select("university_id", { count: "exact", head: true });
+    expect(profiles).toBeGreaterThanOrEqual(30);
+    await expect(list.locator(":scope > li")).toHaveCount(profiles!);
     await page.getByLabel("Search universities, cities, and countries").fill("London");
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await expect(list.getByRole("link", { name: "UCL" })).toBeVisible();
