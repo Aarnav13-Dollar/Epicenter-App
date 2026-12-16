@@ -12,6 +12,8 @@ import { GenerateRoadmap, RoadmapDraftPanel } from "@/components/counsellor/road
 import { AddMilestoneDialog } from "@/components/counsellor/add-milestone-dialog";
 import { AddTaskDialog } from "@/components/counsellor/add-task-dialog";
 import { TaskStatusWithConfirm } from "@/components/counsellor/confirm-task";
+import { SaveAsTemplate } from "@/components/counsellor/template-controls";
+import { ensureRequestDraft } from "@/lib/roadmap-input";
 import type { TaskStatus } from "@/lib/tick-then-confirm";
 
 type Milestone = { id: string; title: string };
@@ -44,6 +46,8 @@ export default async function StudentRoadmapTab({
   // once the response is already sent, and createClient() needs cookies(),
   // which Next.js doesn't allow reading from inside an after() callback.
   after(() => runStalledDetection(supabase, id));
+  // Stage 16 item 8: a student's own request becomes a draft here, on the counsellor's side.
+  await ensureRequestDraft(supabase, id);
   const [stalledAlerts, { data: milestoneRows }, { data: taskRows }, { data: signalRows }, { data: draft }, { data: who }] =
     await Promise.all([
       getActiveStalledAlerts(id),
@@ -64,7 +68,8 @@ export default async function StudentRoadmapTab({
         .select("category, tag_text")
         .eq("student_id", id)
         .order("extracted_at", { ascending: false }),
-      supabase.from("roadmap_drafts").select("id, request, draft, ai_used").eq("student_id", id).eq("status", "draft").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      // A student's request comes first, so it is never hidden behind the counsellor's own draft.
+      supabase.from("roadmap_drafts").select("id, request, draft, ai_used, request_id").eq("student_id", id).eq("status", "draft").order("request_id", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false }).limit(1).maybeSingle(),
       supabase.from("users").select("full_name").eq("id", id).maybeSingle(),
     ]);
 
@@ -97,7 +102,8 @@ export default async function StudentRoadmapTab({
       <StalledAlertsPanel alerts={stalledAlerts} studentId={id} />
 
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <span className="mr-auto">{draft ? <a href="#roadmap-draft" className="text-sm font-semibold text-ink underline underline-offset-4">A draft is waiting for you</a> : null}</span>
+        <span className="mr-auto">{draft ? <a href="#roadmap-draft" className="text-sm font-semibold text-ink underline underline-offset-4">{draft.request_id ? `${firstName(who?.full_name as string | null, "The student")} asked for a roadmap. A draft is waiting for you` : "A draft is waiting for you"}</a> : null}</span>
+        {tasks.length ? <SaveAsTemplate studentId={id} suggested={`${firstName(who?.full_name as string | null, "Student")}'s roadmap`} /> : null}
         <GenerateRoadmap studentId={id} hasDraft={Boolean(draft)} />
         <AddMilestoneDialog studentId={id} />
         <AddTaskDialog
@@ -163,7 +169,7 @@ export default async function StudentRoadmapTab({
       )}
 
       {/* Last on the page, so a new draft never moves the milestones. */}
-      {draft ? <RoadmapDraftPanel key={`${draft.id}:${draft.ai_used}`} draftId={draft.id as string} request={draft.request as string} draft={draft.draft as RoadmapDraft} aiUsed={draft.ai_used as boolean} firstName={firstName(who?.full_name as string | null, "the student")} /> : null}
+      {draft ? <RoadmapDraftPanel key={`${draft.id}:${draft.ai_used}`} draftId={draft.id as string} request={draft.request as string} draft={draft.draft as RoadmapDraft} aiUsed={draft.ai_used as boolean} requested={Boolean(draft.request_id)} firstName={firstName(who?.full_name as string | null, "the student")} /> : null}
     </div>
   );
 }

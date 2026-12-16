@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   LogOut,
   NotebookPen,
+  Route,
   Sparkles,
   Users,
   UsersRound,
@@ -35,6 +36,8 @@ function navFor(role: UserRole): NavItem[] {
   return [
     { label: "Dashboard", href: "/counsellor/dashboard", icon: LayoutDashboard, tour: "dashboard" },
     students,
+    // Stage 16 (Agent C): shared roadmap templates. Counsellors and the head only.
+    ...(role === "counsellor" || role === "head_of_counselling" ? [{ label: "Roadmap templates", href: "/counsellor/roadmap-templates", icon: Route, tour: "roadmap-templates" }] : []),
     { label: "Applications Centre", href: "/counsellor/applications", icon: GraduationCap, tour: "applications" },
     { label: "Internal Notes", href: "/counsellor/notes", icon: NotebookPen, tour: "notes" },
     { label: "Reports", href: "/counsellor/reports", icon: BarChart3, tour: "reports" },
