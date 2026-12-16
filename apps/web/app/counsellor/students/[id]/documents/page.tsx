@@ -83,12 +83,8 @@ export default async function StudentDocumentsTab({
           </div>
           <UploadDocument studentId={id} mode={{ kind: "new" }} staff />
         </div>
-        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
-          <DocumentsBoard studentId={id} docs={studentDocs} audience="staff" releases={releases} years={years} />
-          <div className="flex flex-col gap-4 xl:sticky xl:top-4">
-            <DocumentChecklist docs={studentDocs} />
-          </div>
-        </div>
+        <DocumentChecklist docs={studentDocs} />
+        <DocumentsBoard studentId={id} docs={studentDocs} audience="staff" releases={releases} years={years} />
         <GradesOnRecord grades={grades} years={years} docs={studentDocs} />
       </section>
       <DocumentListCard documents={documents} />

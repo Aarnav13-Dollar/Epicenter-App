@@ -41,10 +41,11 @@ function HistoryTrigger({ doc, onOpenFile }: { doc: LoadedDocument; onOpenFile: 
 }
 
 function DocRow({ doc, studentId, audience, years }: { doc: LoadedDocument; studentId: string; audience: Audience; years: YearOption[] }) {
-  const [fresh, setFresh] = useState(doc.isNew);
+  const [dismissed, setDismissed] = useState(false);
+  const fresh = doc.isNew && !dismissed;
   const cur = doc.versions[0];
   const Icon = icon(cur?.mime_type ?? "");
-  const seen = () => { if (audience === "staff" && fresh) { setFresh(false); void markDocumentsSeen(studentId, [doc.id]); } };
+  const seen = () => { if (audience === "staff" && fresh) { setDismissed(true); void markDocumentsSeen(studentId, [doc.id]); } };
   const canEdit = audience !== "parent";
   return (
     <li id={`doc-${doc.id}`} className="flex scroll-mt-24 flex-col gap-2 py-3 first:pt-0 last:pb-0" data-testid="document-row">
@@ -63,7 +64,7 @@ function DocRow({ doc, studentId, audience, years }: { doc: LoadedDocument; stud
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1 pl-12">
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-2 sm:pl-12">
         {cur?.viewUrl ? <a href={cur.viewUrl} target="_blank" rel="noreferrer" onClick={seen} className={link}><Eye className="size-4" aria-hidden />View<span className="sr-only"> {doc.title}</span></a> : null}
         {cur?.downloadUrl ? <a href={cur.downloadUrl} onClick={seen} className={link}><Download className="size-4" aria-hidden />Download<span className="sr-only"> {doc.title}</span></a> : null}
         {doc.versions.length > 1 ? <HistoryTrigger doc={doc} onOpenFile={seen} /> : null}
@@ -93,7 +94,7 @@ export function DocumentChecklist({ docs }: { docs: LoadedDocument[] }) {
     <Card className="p-5" data-testid="documents-checklist">
       <h2 className="text-base font-bold text-ink">On file</h2>
       <p className="mt-0.5 text-sm text-ink-secondary">{missing ? `${missing} of ${items.length} kinds of document still missing.` : "Every kind of document is on file."}</p>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+      <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((i) => (
           <li key={i.category} className="flex items-center gap-2 text-sm">
             {i.missing ? <CircleDashed className="size-4 text-ink-tertiary" aria-hidden /> : <Check className="size-4 text-ink" aria-hidden />}

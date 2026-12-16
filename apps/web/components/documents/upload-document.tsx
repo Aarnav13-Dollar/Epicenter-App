@@ -62,9 +62,11 @@ export function UploadDocument({ studentId, mode, staff = false, trigger }: { st
   const label = isNew ? "Upload a document" : "Replace";
   return (
     <>
-      {trigger === "small" || !isNew
-        ? <Button size="sm" variant="tertiary" onClick={() => setOpen(true)}>{isNew ? <Upload aria-hidden /> : <RefreshCw aria-hidden />}{label}{!isNew ? <span className="sr-only">: {mode.title}</span> : null}</Button>
-        : <Button onClick={() => setOpen(true)}><Upload aria-hidden />{label}</Button>}
+      {!isNew
+        ? <Button size="sm" variant="ghost" onClick={() => setOpen(true)}><RefreshCw aria-hidden />Replace<span className="sr-only">: {mode.title}</span></Button>
+        : trigger === "small"
+          ? <Button size="sm" variant="tertiary" onClick={() => setOpen(true)}><Upload aria-hidden />Add a file<span className="sr-only"> to {DOCUMENT_CATEGORIES[category]}</span></Button>
+          : <Button onClick={() => setOpen(true)}><Upload aria-hidden />{label}</Button>}
       <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setError(null); }}>
         <DialogContent className="bg-glass-heavy">
           <DialogHeader>
