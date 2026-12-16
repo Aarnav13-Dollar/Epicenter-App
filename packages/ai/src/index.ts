@@ -5,6 +5,8 @@
 // re-exported here. Server-side only; API key from env, never client-exposed.
 export {
   generate,
+  aiEnabled,
+  FLAGGED_FEATURES,
   logAiAction,
   GEMINI_MODEL,
   type AiFeature,

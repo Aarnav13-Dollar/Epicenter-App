@@ -34,3 +34,12 @@ create or replace function public.student_journey(target uuid) returns jsonb
 $$;
 revoke execute on function public.student_journey(uuid) from public, anon;
 grant execute on function public.student_journey(uuid) to authenticated;
+
+-- Stage 16: the four new AI features are added here once, so the six parallel
+-- branches never recreate this CHECK against each other. Every existing value stays valid.
+alter table public.ai_action_log drop constraint ai_action_log_feature_check;
+alter table public.ai_action_log add constraint ai_action_log_feature_check check (feature in (
+  'clean_up', 'nudge', 'digest', 'risk_flag', 'reassignment_snapshot', 'stalled_alert', 'essay_feedback', 'checklist_extraction',
+  'meeting_prep', 'onboarding_extraction', 'university_recommendation', 'meeting_transcription', 'student_compass',
+  'opportunity_discovery', 'profile_plan', 'monthly_report', 'roadmap_generation',
+  'transcript_extraction', 'student_chat', 'roadmap_request', 'parent_report'));

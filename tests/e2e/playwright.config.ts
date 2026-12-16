@@ -30,7 +30,8 @@ export default defineConfig({
     command: `./node_modules/.bin/next build && ./node_modules/.bin/next start -p ${PORT}`,
     cwd: webDir,
     // Never share .next with a running `next dev`.
-    env: { NEXT_DIST_DIR: process.env.E2E_DIST_DIR ?? ".next-demo" },
+    // EPICENTER_AI=off: no test may call live Gemini (Stage 16; the key is free tier).
+    env: { NEXT_DIST_DIR: process.env.E2E_DIST_DIR ?? ".next-demo", EPICENTER_AI: process.env.EPICENTER_AI ?? "off" },
     url: `http://localhost:${PORT}`,
     timeout: 240_000,
     reuseExistingServer: !process.env.CI,

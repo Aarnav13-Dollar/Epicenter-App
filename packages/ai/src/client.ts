@@ -28,7 +28,30 @@ export type AiFeature =
   | "opportunity_discovery"
   | "profile_plan"
   | "monthly_report"
-  | "roadmap_generation";
+  | "roadmap_generation"
+  // Stage 16
+  | "transcript_extraction"
+  | "student_chat"
+  | "roadmap_request"
+  | "parent_report";
+
+/** Stage 16 features: off unless named in AI_FEATURES (the Gemini key is free tier). */
+export const FLAGGED_FEATURES: readonly AiFeature[] = ["transcript_extraction", "student_chat", "roadmap_request", "parent_report"];
+
+/**
+ * Whether a live Gemini call may be made for this feature. Every Stage 16 feature
+ * checks this first and falls back to its rules-based path when it is false.
+ * - No GEMINI_API_KEY, or running under Vitest/Playwright (EPICENTER_AI=off): false.
+ * - AI_FEATURES=all, or a comma list naming the feature: true.
+ * - Features from before Stage 16 stay on by default, as before.
+ */
+export function aiEnabled(feature: AiFeature, env: Record<string, string | undefined> = process.env): boolean {
+  if (!env.GEMINI_API_KEY || env.EPICENTER_AI === "off" || env.VITEST) return false;
+  const list = (env.AI_FEATURES ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (list.includes("none")) return false;
+  if (list.includes("all") || list.includes(feature)) return true;
+  return !FLAGGED_FEATURES.includes(feature);
+}
 
 export const GEMINI_MODEL = "gemini-2.5-flash";
 
@@ -102,6 +125,8 @@ export async function generate({
   json,
   audio,
 }: GenerateOptions): Promise<string> {
+  // Stage 16: tests run with EPICENTER_AI=off, so no suite can spend the free-tier quota.
+  if (process.env.EPICENTER_AI === "off") throw new Error("AI is off (EPICENTER_AI=off).");
   const ai = getClient();
   let lastErr: unknown;
 
