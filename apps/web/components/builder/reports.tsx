@@ -20,7 +20,7 @@ function Draft({ r }: { r: MonthlyReport }) {
     <label className="mt-3 block text-sm font-medium text-ink">Report text<textarea rows={5} maxLength={3000} ref={early} value={body} onChange={(e) => setBody(e.target.value)} className="mt-1 w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-sm font-normal outline-none focus-visible:ring-2 focus-visible:ring-yellow" /></label>
     <details className="mt-2 text-xs text-ink-secondary"><summary className="w-fit cursor-pointer underline">Facts used</summary><p className="mt-1">Completed: {r.facts.done.join(", ") || "none"}. In progress: {r.facts.inProgress.join(", ") || "none"}. Next: {r.facts.next.map((n) => n.title).join(", ") || "none"}.</p></details>
     {error ? <p role="alert" className="mt-2 text-sm text-error-ink">{error}</p> : null}
-    <div className="mt-3 flex items-center gap-3"><Button size="sm" disabled={busy} onClick={() => run(() => releaseMonthlyReport(r.id, body))}>{busy ? "Releasing…" : "Release report"}</Button><span className="text-xs text-ink-secondary">The student sees it, and so do linked parents.</span></div></Card>;
+    <div className="mt-3 flex items-center gap-3"><Button size="sm" disabled={busy} onClick={() => run(() => releaseMonthlyReport(r.id, body))}>{busy ? "Releasing…" : "Release report"}</Button><span className="text-xs text-ink-secondary">Sends it to the student, and to parents who agree to the current consent.</span></div></Card>;
 }
 export function ReportsPanel({ studentId, reports }: { studentId: string; reports: MonthlyReport[] }) {
   const { busy, error, run } = useAction();

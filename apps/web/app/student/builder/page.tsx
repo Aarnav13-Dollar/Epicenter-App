@@ -21,7 +21,9 @@ export default async function ProfileBuilderPage() {
     loadPlan(db, user.id), loadReports(db, user.id), db.from("student_profiles").select("grade").eq("user_id", user.id).maybeSingle(), db.from("roadmap_milestones").select("id, title").eq("student_id", user.id), db.from("opportunity_tracking").select("opportunity_id, status"),
   ]);
   const placing = { grade: (profile?.grade as number | null) ?? null, milestones: milestones ?? [], tracking: Object.fromEntries((tracking ?? []).map((t) => [t.opportunity_id as string, t.status as TrackStatus])) };
-  if (r.locked) return <><h1 className="text-3xl font-bold tracking-tight text-ink">Profile Builder</h1><LockedBuilder /></>;
+  const reportList = <section id="reports" aria-label="Monthly reports" className="flex scroll-mt-6 flex-col gap-3"><h2 className="text-xl font-bold text-ink">Monthly reports</h2>{reports.length ? reports.map((x) => <ReportCard key={x.id} r={x} />) : <Card className="p-5"><p className="text-sm text-ink-secondary">Your counsellor shares a short report here each month.</p></Card>}</section>;
+  // Stage 16 F: a sent monthly report links here, so it shows even before the plan opens.
+  if (r.locked) return <div className="flex flex-col gap-7"><div><h1 className="text-3xl font-bold tracking-tight text-ink">Profile Builder</h1><LockedBuilder /></div>{reports.length ? reportList : null}</div>;
   const { plan } = r;
   const next = plan.items.filter((i) => i.dateKind === "deadline" && i.date).sort((a, b) => a.date!.localeCompare(b.date!))[0];
   return (
@@ -34,7 +36,7 @@ export default async function ProfileBuilderPage() {
       <CustomItems items={r.accepted} />
       <Suspense fallback={<Skeleton className="h-[106px] rounded-lg" />}><PlanPdfSlot studentId={user.id} mode="student" /></Suspense>
       <p className="text-xs text-ink-secondary">Dates marked &ldquo;closes&rdquo; come from the organiser&rsquo;s official page. Others are expectations or our suggestions, and say so. Hours are estimates. Your counsellor can see this plan.</p>
-      <section id="reports" aria-label="Monthly reports" className="flex scroll-mt-6 flex-col gap-3"><h2 className="text-xl font-bold text-ink">Monthly reports</h2>{reports.length ? reports.map((x) => <ReportCard key={x.id} r={x} />) : <Card className="p-5"><p className="text-sm text-ink-secondary">Your counsellor shares a short report here each month.</p></Card>}</section>
+      {reportList}
     </div>
   );
 }
