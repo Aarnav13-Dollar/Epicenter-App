@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bell } from "lucide-react";
+import { Bell, Settings } from "lucide-react";
 import { markAllNotificationsRead } from "@/lib/actions/notifications";
 import { useFocusTrap } from "@/lib/use-focus-trap";
+import { NotificationSettingsDialog } from "./notification-settings";
 
 export type NotificationRow = {
   id: string;
@@ -35,11 +36,14 @@ function timeAgo(iso: string): string {
 export function NotificationBell({
   initialNotifications,
   iconButtonClassName,
+  role = null,
 }: {
   initialNotifications: NotificationRow[];
   iconButtonClassName: string;
+  role?: string | null;
 }) {
   const [open, setOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [notifications, setNotifications] = useState(initialNotifications);
   const unreadCount = notifications.filter((n) => !n.read_at).length;
   const panelRef = useRef<HTMLDivElement>(null);
@@ -112,6 +116,15 @@ export function NotificationBell({
           >
             <div className="flex items-center justify-between border-b border-border-soft px-4 py-3">
               <h2 className="text-sm font-bold text-ink">Notifications</h2>
+              <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Notification settings"
+                onClick={() => { setOpen(false); setSettingsOpen(true); }}
+                className="rounded-md p-1 text-ink-tertiary transition-colors hover:bg-black/5 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
+              >
+                <Settings className="size-4" aria-hidden />
+              </button>
               <button
                 type="button"
                 aria-label="Close notifications"
@@ -120,6 +133,7 @@ export function NotificationBell({
               >
                 ×
               </button>
+              </div>
             </div>
 
             {notifications.length === 0 ? (
@@ -155,6 +169,7 @@ export function NotificationBell({
           </div>
         </>
       ) : null}
+      <NotificationSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} role={role} />
     </div>
   );
 }

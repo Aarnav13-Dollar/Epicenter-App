@@ -34,7 +34,7 @@ insert into public.student_profiles (user_id, grade, subjects, assigned_counsell
 values ('16f00000-0000-0000-0000-000000000002', 12, '["Physics HL"]', '16f00000-0000-0000-0000-000000000001', now(), 7, now()),
        ('16f00000-0000-0000-0000-000000000006', 11, '["Biology HL"]', '16f00000-0000-0000-0000-000000000001', now(), 7, now())
 on conflict (user_id) do nothing;
-update public.users set product_tour_completed_at = now() where id in ('16f00000-0000-0000-0000-000000000001', '16f00000-0000-0000-0000-000000000005') and product_tour_completed_at is null;
+update public.users set product_tour_completed_at = now() where id::text like '16f00000-%' and product_tour_completed_at is null;
 insert into public.roadmap_milestones (id, student_id, title, template_source)
 values ('16f00000-0000-0000-0000-0000000000a1', '16f00000-0000-0000-0000-000000000002', 'S16F milestone', 'manual'),
        ('16f00000-0000-0000-0000-0000000000a2', '16f00000-0000-0000-0000-000000000006', 'S16F milestone', 'manual')
