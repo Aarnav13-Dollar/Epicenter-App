@@ -4,10 +4,10 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { GEMINI_MODEL } from "./client";
-import { OPP_GRADES, OPP_SUBJECTS, OPP_TYPES, SELF_DIRECTED, VERTICALS, type OppSubject, type OppType, type Vertical } from "./opportunity-types";
+import { OPP_GRADES, OPP_SUBJECTS, OPP_TYPES, SCHOOL_ONLY, SELF_DIRECTED, VERTICALS, type OppSubject, type OppType, type Vertical } from "./opportunity-types";
 
 const keys = <T extends string>(o: Record<T, string>) => Object.keys(o) as [T, ...T[]];
-export const DISCOVERY_INPUT = z.object({ subject: z.enum(keys(OPP_SUBJECTS)), type: z.enum(keys(OPP_TYPES)).refine((t) => !SELF_DIRECTED.includes(t)), grade: z.union([z.literal(9), z.literal(10), z.literal(11), z.literal(12)]) }).strict();
+export const DISCOVERY_INPUT = z.object({ subject: z.enum(keys(OPP_SUBJECTS)), type: z.enum(keys(OPP_TYPES)).refine((t) => !SELF_DIRECTED.includes(t) && !SCHOOL_ONLY.includes(t)), grade: z.union([z.literal(9), z.literal(10), z.literal(11), z.literal(12)]) }).strict();
 export type DiscoveryInput = { subject: OppSubject; type: OppType; grade: (typeof OPP_GRADES)[number] };
 
 const https = z.url().refine((u) => u.startsWith("https://"));

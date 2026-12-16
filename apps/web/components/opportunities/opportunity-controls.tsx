@@ -5,7 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Eye, EyeOff, Flag, Link2, Search, Sparkles, X } from "lucide-react";
 import { Button, Card, CardDescription, CardTitle, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@epicenter/ui";
-import { OPP_GRADES, OPP_SUBJECTS, OPP_TYPES, deadlineLabel, subjectLabel, type Opportunity, type OppSubject, type OppType } from "@/lib/opportunity-view";
+import { OPP_GRADES, OPP_SUBJECTS, OPP_TYPES, SCHOOL_ONLY, SELF_DIRECTED, deadlineLabel, subjectLabel, type Opportunity, type OppSubject, type OppType } from "@/lib/opportunity-view";
 import { checkOpportunityLink, decideOpportunity, flagOpportunity, resolveFlag, runDiscovery, setHidden, type OppState } from "@/lib/actions/opportunities";
 import { OpportunityCard } from "./opportunity-card";
 import { OpportunityForm } from "./opportunity-form";
@@ -63,7 +63,7 @@ export function DiscoveryPanel() {
     <Card className="p-5"><CardTitle>Find new opportunities</CardTitle><CardDescription>Searches the web and adds candidates to the queue. Searches use only the three choices below, never anything about a student.</CardDescription>
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-sm font-medium">Subject<select className={field} value={subject} onChange={(e) => setSubject(e.target.value as OppSubject)}>{Object.entries(OPP_SUBJECTS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-        <label className="flex flex-col gap-1 text-sm font-medium">Type<select className={field} value={type} onChange={(e) => setType(e.target.value as OppType)}>{Object.entries(OPP_TYPES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        <label className="flex flex-col gap-1 text-sm font-medium">Type<select className={field} value={type} onChange={(e) => setType(e.target.value as OppType)}>{Object.entries(OPP_TYPES).filter(([v]) => !SCHOOL_ONLY.includes(v) && !SELF_DIRECTED.includes(v)).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
         <label className="flex flex-col gap-1 text-sm font-medium">Grade<select className={field} value={grade} onChange={(e) => setGrade(Number(e.target.value) as typeof grade)}>{OPP_GRADES.map((g) => <option key={g}>{g}</option>)}</select></label>
         <Button disabled={busy} onClick={async () => { setMsg(null); const r = await run(() => runDiscovery({ subject, type, grade })); setMsg(r.message ?? null); }}><Sparkles aria-hidden />{busy ? "Searching official pages…" : "Search"}</Button>
       </div><p aria-live="polite" className="mt-3 text-sm text-ink-secondary">{msg}</p>{error ? <p role="alert" className="text-sm text-error-ink">{error}</p> : null}

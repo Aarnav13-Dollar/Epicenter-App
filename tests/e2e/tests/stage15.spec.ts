@@ -318,7 +318,7 @@ test("B7: what the student wants, and recommendations with reasons, on their own
   const wants = page.getByRole("region", { name: "What Compass wants" }); await expect(wants.getByText("Big city")).toBeVisible(); await expect(wants.getByText("Single-subject")).toBeVisible();
   const pill = wants.getByRole("listitem").first(); expect(await pill.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(237, 192, 1)"); await expect(pill.locator("svg")).toHaveCount(1);
   await expect(page.getByRole("tab", { name: "Recommendations" })).toHaveAttribute("aria-selected", "true"); await expect(page.getByTestId("reco-basis")).toContainText("Based on:", { timeout: 20_000 });
-  await page.getByRole("tab", { name: "All universities" }).click(); await expect(page.getByTestId("reco-basis")).toHaveCount(0); await expect(page.getByTestId("university-list").locator(":scope > li")).toHaveCount(30);
+  await page.getByRole("tab", { name: "All universities" }).click(); await expect(page.getByTestId("reco-basis")).toHaveCount(0); const { count: profiles } = await (await clientFor(COUNSELLOR, PW)).from("university_profiles").select("university_id", { count: "exact", head: true }); await expect(page.getByTestId("university-list").locator(":scope > li")).toHaveCount(profiles!);
 });
 
 test("B8: the Applications Centre shows each student once, with the split, and opens to the list", async ({ page }) => {

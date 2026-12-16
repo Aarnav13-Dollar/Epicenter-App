@@ -1,0 +1,4 @@
+title,organiser,type,subjects,vertical,grades,effort_hours,format,location,cas,cost_type,cost_note,description,source_url,evidence,deadline,event_date
+# Example rows (lines starting # are ignored): add Indus's own below without the #. Leave source_url, evidence and dates empty unless a public page shows them.
+#Model United Nations Club,Indus International School,club,political_science_sociology,co_curricular,9;10;11;12,40,in_person,Indus campus,y,free,,Weekly club that prepares delegations for MUN conferences.,,,,
+#Robotics Club,Indus International School,club,engineering;computer_science,co_curricular,9;10;11;12,40,in_person,Indus campus,y,free,,Builds and programs robots for inter-school competitions.,,,,
