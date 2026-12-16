@@ -77,6 +77,24 @@ suite("Stage 16 D: Ask Epicenter", () => {
     expect((await c1.from("chat_messages").select("id").eq("conversation_id", flagged)).data!.length).toBeGreaterThanOrEqual(2);
   });
 
+  it("the counsellor is notified once when a chat is flagged, again if it turns urgent, and the notification carries no message text", async () => {
+    const count = async () => (await c1.from("notifications").select("id, body, cta_href").eq("type", "chat_safety").eq("cta_href", `/counsellor/students/${S1}`)).data ?? [];
+    const before = (await count()).length;
+    const id = await conversation(s1, S1, "S16D notify chat");
+    const say = (kind: string, content: string, level: string | null = null) => s1.from("chat_messages").insert({ conversation_id: id, student_id: S1, role: "student", kind, safety_level: level, content });
+    await say("question", "What are my deadlines?");
+    expect((await count()).length).toBe(before);
+    await say("safety", "I'm so stressed S16D-SECRET", "concern");
+    await say("safety", "still so stressed", "concern");
+    expect((await count()).length).toBe(before + 1);
+    await say("safety", "I want to die", "urgent");
+    const after = await count();
+    expect(after.length).toBe(before + 2);
+    expect(JSON.stringify(after)).not.toContain("S16D-SECRET");
+    // The other counsellor hears nothing.
+    expect((await c2.from("notifications").select("id").eq("type", "chat_safety").eq("cta_href", `/counsellor/students/${S1}`)).data).toEqual([]);
+  });
+
   it("writes: only the student, only into their own conversation, never pre-flagged, never as a counsellor", async () => {
     expect((await s1.from("chat_conversations").insert({ student_id: S1, title: "x", flagged: true })).error).not.toBeNull();
     expect((await s2.from("chat_conversations").insert({ student_id: S1, title: "x" })).error).not.toBeNull();

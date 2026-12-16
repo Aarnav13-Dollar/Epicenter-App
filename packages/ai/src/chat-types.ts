@@ -11,7 +11,7 @@ export interface HelpArticle {
   body: string;
 }
 
-export type SourceType = "profile" | "university" | "roadmap" | "help" | "shortlist" | "application" | "compass" | "opportunity" | "support";
+export type SourceType = "profile" | "university" | "roadmap" | "help" | "shortlist" | "application" | "compass" | "opportunity" | "support" | "notes";
 
 /** A source chip under an answer. Always a link to where the fact lives. */
 export interface ChatSource { type: SourceType; label: string; href: string }

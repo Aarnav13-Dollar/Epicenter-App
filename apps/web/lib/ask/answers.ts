@@ -16,7 +16,7 @@ export const SRC = {
   shortlist: { type: "shortlist", label: "College Shortlist", href: "/student/shortlist" } as ChatSource,
   application: { type: "application", label: "My Application", href: "/student/application" } as ChatSource,
   compass: { type: "compass", label: "Your Compass", href: "/student/assessments" } as ChatSource,
-  notes: { type: "profile", label: "Notes", href: "/student/notes" } as ChatSource,
+  notes: { type: "notes", label: "Notes", href: "/student/notes" } as ChatSource,
 };
 const help = (a: HelpArticle): ChatSource => ({ type: "help", label: `Help: ${a.title}`, href: a.link });
 const not = (text: string, sources: ChatSource[], suggestions: ChatSuggestion[] = []): ChatAnswer => ({ kind: "not_found", text, sources, suggestions, records: [] });
