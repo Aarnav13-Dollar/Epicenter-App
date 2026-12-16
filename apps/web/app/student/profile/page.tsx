@@ -13,15 +13,14 @@ import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PredictedGrades } from "@/components/shared/achievements-card";
 import { AchievementsSlot } from "@/components/shared/achievements-slot";
+import { ActivitiesSlot } from "@/components/shared/activities-slot";
 import { Journey } from "@/components/shared/journey";
 import { SharedReports } from "@/components/student/shared-reports";
 import { EditProfileDialog } from "@/components/counsellor/edit-profile-dialog";
-import { EditExtracurricularsDialog } from "@/components/student/edit-extracurriculars-dialog";
 import { EditSubjectsDialog } from "@/components/student/edit-subjects-dialog";
 import { EditTestScoresDialog } from "@/components/student/edit-test-scores-dialog";
 import { CategoryPill, type ShortlistCategory } from "@/lib/status-display";
 
-type Extracurricular = { activity?: string; role?: string; duration?: string };
 type Profile = {
   grade: number | null;
   age: number | null;
@@ -30,12 +29,10 @@ type Profile = {
   subjects: string[] | null;
   hobbies: string[] | null;
   preferred_countries: string[] | null;
-  extracurriculars: Extracurricular[] | null;
   test_scores: Record<string, string | number> | null;
   predicted_grades: Record<string, number> | null;
   hobbies_ai_extracted: boolean | null;
   intended_major_ai_extracted: boolean | null;
-  extracurriculars_ai_extracted: boolean | null;
 };
 
 const SHORTLIST_CATEGORIES: ShortlistCategory[] = ["reach", "target", "safety"];
@@ -47,7 +44,7 @@ export default async function StudentProfilePage() {
     supabase
       .from("student_profiles")
       .select(
-        "grade, age, intended_major, career_interest, subjects, hobbies, preferred_countries, extracurriculars, test_scores, predicted_grades, hobbies_ai_extracted, intended_major_ai_extracted, extracurriculars_ai_extracted",
+        "grade, age, intended_major, career_interest, subjects, hobbies, preferred_countries, test_scores, predicted_grades, hobbies_ai_extracted, intended_major_ai_extracted",
       )
       .eq("user_id", user!.id)
       .maybeSingle(),
@@ -138,45 +135,7 @@ export default async function StudentProfilePage() {
           </Card>
         </Link>
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <CardTitle>Extracurriculars</CardTitle>
-                {p?.extracurriculars_ai_extracted ? (
-                  <AiBadge label="AI-extracted" />
-                ) : null}
-              </div>
-              <EditExtracurricularsDialog
-                extracurriculars={(p?.extracurriculars ?? []).map((ec) => ({
-                  activity: ec.activity ?? "",
-                  role: ec.role ?? "",
-                  duration: ec.duration ?? "",
-                }))}
-              />
-            </div>
-            <CardDescription>From your onboarding.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {p?.extracurriculars?.length ? (
-              <ul className="flex flex-col gap-2">
-                {p.extracurriculars.map((ec, i) => (
-                  <li key={i} className="text-sm text-ink">
-                    <span className="font-semibold">{ec.activity}</span>
-                    {ec.role ? (
-                      <span className="text-ink-secondary"> · {ec.role}</span>
-                    ) : null}
-                    {ec.duration ? (
-                      <span className="text-ink-secondary"> · {ec.duration}</span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-ink-tertiary">Nothing added yet.</p>
-            )}
-          </CardContent>
-        </Card>
+        <Suspense fallback={<Skeleton className="h-48 rounded-lg" />}><ActivitiesSlot studentId={user!.id} own /></Suspense>
 
         <Card>
           <CardHeader>

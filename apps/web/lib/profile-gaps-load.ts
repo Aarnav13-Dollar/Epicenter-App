@@ -5,7 +5,7 @@ import type { GapInput } from "@/lib/profile-gaps";
 export async function loadGapInput(db: SupabaseClient, studentId: string): Promise<GapInput> {
   const [{ data: p }, { count: achieved }, { count: activityRows }, { data: attempts }, { data: release }, { data: priorities }] = await Promise.all([
     db.from("student_profiles")
-      .select("grade, intended_major, career_interest, subjects, hobbies, preferred_countries, extracurriculars, test_scores, predicted_grades")
+      .select("grade, intended_major, career_interest, subjects, hobbies, preferred_countries, test_scores, predicted_grades")
       .eq("user_id", studentId).maybeSingle(),
     db.from("achievements").select("id", { count: "exact", head: true }).eq("student_id", studentId),
     db.from("student_activities").select("id", { count: "exact", head: true }).eq("student_id", studentId).eq("hidden_by_student", false),
@@ -22,8 +22,8 @@ export async function loadGapInput(db: SupabaseClient, studentId: string): Promi
     subjects: arr(p?.subjects),
     predicted: (p?.predicted_grades as Record<string, number>) ?? {},
     scores: (p?.test_scores as Record<string, unknown>) ?? {},
-    // The JSON list is read-only since Stage 16 (0051 copied it into student_activities); count whichever is larger.
-    activities: Math.max(arr(p?.extracurriculars).length, activityRows ?? 0),
+    // Stage 16 B: student_activities is the record (the JSON list is frozen). Hidden entries don't count.
+    activities: activityRows ?? 0,
     hobbies: arr(p?.hobbies).length,
     achievements: achieved ?? 0,
     compassReleased: Boolean(release),

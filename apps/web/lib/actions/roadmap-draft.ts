@@ -23,7 +23,7 @@ async function inputFor(db: Awaited<ReturnType<typeof createClient>>, studentId:
   return {
     today, grade: profile.grade, stage: studentStage(profile.grade, profile.countries, today, profile.applications), countries: profile.countries, major: profile.major, predicted: p?.predicted_grades ?? {}, ibTotal: ibPredicted(p?.test_scores), scores: Object.entries(p?.test_scores ?? {}).map(([k, v]) => `${k} ${v}`),
     portrait: (compass?.counsellor_content.portrait ?? []).map((s) => s.text), life: life ? (Object.keys(life) as LifeKey[]).flatMap((k) => { const c = lifeClause(k, life); return c ? [`they ${c.replace(/\b(know|around) you\b/g, "$1 them").replace(/\byourself\b/g, "themself").replace(/\byour\b/g, "their").replace(/\byou\b/g, "they")}`] : []; }) : [], venture: life?.venture === "started" || life?.venture === "want",
-    activities: (p?.extracurriculars ?? []).flatMap((a) => (a.activity ? [[a.activity, a.role].filter(Boolean).join(", ")] : [])), achievements: (ctx.achievements ?? []).map((a) => `${a.title} (${a.level})`), gaps: analyseGaps(profile), plan: plan.locked ? [] : plan.plan.items,
+    activities: (ctx.activities ?? []).map((a) => [a.title, a.role].filter(Boolean).join(", ")), achievements: (ctx.achievements ?? []).map((a) => `${a.title} (${a.level})`), gaps: analyseGaps(profile), plan: plan.locked ? [] : plan.plan.items,
     existing: (tasks ?? []).map((t) => t.title as string), notes: ctx.notes.filter((n) => n.final_text).map((n) => ({ text: n.final_text!, private: !STUDENT_VISIBLE.includes(n.visibility) })), submitted: allSubmitted(profile), universities: ctx.shortlist.map((s) => s.university_name),
   };
 }

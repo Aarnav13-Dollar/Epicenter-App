@@ -5,7 +5,7 @@ import {
   type BasisPart, type ExtractedPreferences, type FitStudent, type InputCategory, type FitExplanation, type FitPreferences, type FitResult,
 } from "@epicenter/ai";
 import {
-  basisFor, buildStudentContext, contextToText, describeBasis, hashContext, ibPredicted, STUDENT_VISIBLE,
+  activityTexts, basisFor, buildStudentContext, contextToText, describeBasis, hashContext, ibPredicted, STUDENT_VISIBLE,
   type ContextAudience, type StudentContextBundle,
 } from "@/lib/student-context";
 import { loadUniversities, type UniversityView } from "@/lib/university-data";
@@ -27,7 +27,9 @@ export function mergePreferences(b: StudentContextBundle, ai: ExtractedPreferenc
   const texts = (visible: boolean) => b.notes.filter((n) => STUDENT_VISIBLE.includes(n.visibility) === visible).map((n) => n.final_text);
   const you = b.audience === "student";
   const names = (f: { name: string }[]) => f.map((x) => x.name);
-  const acts = (p?.extracurriculars ?? []).map((a) => `${a.activity ?? ""} ${a.role ?? ""}`);
+  // Stage 16 B: every visible student_activities row, read in full (title, role,
+  // organisation, description), by the same rules as achievements.
+  const acts = activityTexts(b);
   const wins = (b.achievements ?? []).map((a) => `${a.title} ${a.description ?? ""}`);
   return {
     majors: majors.length ? majors : (ai?.majors ?? []),
@@ -40,7 +42,7 @@ export function mergePreferences(b: StudentContextBundle, ai: ExtractedPreferenc
     life: b.life ?? null,
     signals: ([
       { source: "compass", label: `${you ? "your" : "the"} Compass points to`, fields: uniq([...(b.compass?.fields ?? []), ...themeFields(b.compass?.themes ?? [])]) },
-      { source: "activities", label: `${you ? "your" : "their"} activities connect with`, fields: names(activityFields(acts)) },
+      { source: "activities", label: `${you ? "your" : "their"} activities connect with`, fields: names([...new Set([...activityFields(acts), ...fieldMentions(acts)])]) },
       { source: "achievements", label: `${you ? "your" : "their"} achievements connect with`, fields: names([...new Set([...activityFields(wins), ...fieldMentions(wins)])]) },
       { source: "notes", label: "the meeting notes mention", fields: names(fieldMentions(texts(true))) },
       { source: "private_notes", label: "a counsellor-only note mentions", fields: names(fieldMentions(texts(false))) },

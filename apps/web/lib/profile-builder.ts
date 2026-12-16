@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { legacyShape } from "@/lib/activities";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as Sentry from "@sentry/nextjs";
 import { buildPlan, courseMatch, explainPlan, logAiAction, type Plan, type PlanItem, type PlanOverrides, type BasisPart, type PlanProfile, type Vertical } from "@epicenter/ai";
@@ -33,7 +34,7 @@ export async function planInputs(db: SupabaseClient, studentId: string) {
   const profile: PlanProfile = {
     grade: (p?.grade as number | null) ?? null, major, subjects: ctx.profile?.subjects ?? [], countries: ctx.profile?.preferred_countries ?? [],
     budgetSensitive: Boolean(ctx.priorities?.financial_aid_needed), ibPredicted: ibPredicted(ctx.profile?.test_scores),
-    activities: (ctx.profile?.extracurriculars ?? []) as PlanProfile["activities"],
+    activities: (ctx.activities ?? []).map(legacyShape) as PlanProfile["activities"],
     targetIb: ib.sort((a, b) => b.points - a.points || a.university.localeCompare(b.university))[0] ?? null,
     selectiveTargets: targets.filter((u) => u.qsRank !== null && u.qsRank <= 20).sort((a, b) => Number(approved.has(b.name)) - Number(approved.has(a.name))).map((u) => u.name),
     applications: ((apps ?? []) as unknown as { status: string; shortlist_entries: { university_name: string; country: string | null } | null }[]).map((a) => ({ status: a.status, uk: /kingdom/i.test(a.shortlist_entries?.country ?? ""), university: a.shortlist_entries?.university_name ?? "university" })).sort((a, b) => a.university.localeCompare(b.university)),

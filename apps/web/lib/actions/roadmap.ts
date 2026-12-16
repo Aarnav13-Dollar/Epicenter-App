@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { canTransition, TASK_MODEL, type TaskStatus } from "@/lib/tick-then-confirm";
 import { createNotification } from "@/lib/notifications";
+import { publishTaskToProfile, unpublishTask } from "@/lib/task-profile";
 
 export type RoadmapState = { error?: string; savedAt?: number };
 
@@ -128,6 +129,30 @@ export async function confirmTask(formData: FormData): Promise<boolean> {
     .eq("id", taskId)
     .select("id");
 
+  // Stage 16 B: confirmed work becomes a profile entry (only now, never before).
+  if (saved?.length) await publishTaskToProfile(supabase, taskId);
   revalidateRoadmap(task.student_id as string);
+  revalidatePath(`/counsellor/students/${task.student_id}`);
   return Boolean(saved?.length);
+}
+
+// Counsellor reopens a confirmed task (complete -> in_progress). Its profile
+// entry comes off (the 0060 trigger removes it whoever moves the task; this
+// records task_unconfirmed so the scores follow).
+export async function reopenTask(formData: FormData): Promise<boolean> {
+  const taskId = String(formData.get("taskId") ?? "");
+  if (!taskId) return false;
+  const supabase = await createClient();
+  const { data: task } = await supabase.from("tasks").select("status, student_id").eq("id", taskId).maybeSingle();
+  if (!task) return false;
+  if (!canTransition(TASK_MODEL, task.status as TaskStatus, "in_progress", "counsellor") || task.status !== "complete") return task.status === "in_progress";
+  const { data: saved } = await supabase.from("tasks")
+    .update({ status: "in_progress", confirmed_by: null, confirmed_at: null })
+    .eq("id", taskId).eq("status", "complete").select("id");
+  if (!saved?.length) return false;
+  await unpublishTask(supabase, taskId, task.student_id as string);
+  revalidateRoadmap(task.student_id as string);
+  revalidatePath(`/counsellor/students/${task.student_id}`);
+  revalidatePath("/student/profile");
+  return true;
 }

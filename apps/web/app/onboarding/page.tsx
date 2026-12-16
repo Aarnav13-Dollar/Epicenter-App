@@ -12,15 +12,16 @@ export default async function OnboardingPage() {
   if (user.role !== "student") redirect("/counsellor/dashboard");
 
   const supabase = await createClient();
-  const [{ data: profile }, { data: userRow }] = await Promise.all([
+  const [{ data: profile }, { data: userRow }, { data: acts }] = await Promise.all([
     supabase
       .from("student_profiles")
       .select(
-        "grade, age, subjects, hobbies, intended_major, extracurriculars, onboarding_current_step, onboarding_completed_at",
+        "grade, age, subjects, hobbies, intended_major, onboarding_current_step, onboarding_completed_at",
       )
       .eq("user_id", user.id)
       .maybeSingle(),
     supabase.from("users").select("full_name").eq("id", user.id).maybeSingle(),
+    supabase.from("student_activities").select("title, role, duration_text").eq("student_id", user.id).eq("source", "onboarding").order("created_at"),
   ]);
 
   // No profile (not admin-created) or already onboarded → Home.
@@ -35,7 +36,7 @@ export default async function OnboardingPage() {
     <OnboardingShell step={step} totalSteps={TOTAL_STEPS}>
       <OnboardingStepForm
         step={step}
-        profile={{ ...profile, full_name: userRow?.full_name ?? null }}
+        profile={{ ...profile, full_name: userRow?.full_name ?? null, extracurriculars: (acts ?? []).map((a) => ({ activity: a.title as string, role: (a.role as string | null) ?? "", duration: (a.duration_text as string | null) ?? "" })) }}
       />
     </OnboardingShell>
   );

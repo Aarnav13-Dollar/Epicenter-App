@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { splitList, TOTAL_STEPS } from "@/lib/onboarding";
+import { recordStudentEvent } from "@/lib/student-events";
 
 // Onboarding writes to the student's OWN student_profiles row (admin-created;
 // RLS sp_update lets the student update their own). Skippable + resumable via
@@ -38,6 +39,28 @@ async function patchUserName(fullName: string): Promise<string | null> {
     .update({ full_name: fullName })
     .eq("id", user.id);
   return error?.message ?? null;
+}
+
+async function saveOnboardingActivities(list: unknown[]): Promise<string | null> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const t = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+  const rows = list.flatMap((e) => {
+    const o = (e ?? {}) as Record<string, unknown>;
+    const title = t(o.activity, 160);
+    return title.length >= 2 ? [{ student_id: user.id, title, role: t(o.role, 120) || null, duration_text: t(o.duration, 40) || null, source: "onboarding" }] : [];
+  });
+  const { error: delError } = await supabase.from("student_activities").delete().eq("student_id", user.id).eq("source", "onboarding");
+  if (delError) return delError.message;
+  if (rows.length) {
+    const { error } = await supabase.from("student_activities").insert(rows);
+    if (error) return error.message;
+  }
+  await recordStudentEvent("activity_added", user.id, { source: "onboarding", count: rows.length }, { db: supabase });
+  return null;
 }
 
 export async function saveOnboardingStep(formData: FormData): Promise<void> {
@@ -83,13 +106,17 @@ export async function saveOnboardingStep(formData: FormData): Promise<void> {
     case 6: {
       // Stage 11 Prompt 11.5: ActivityListEditor submits a JSON array of
       // {activity, role, duration} objects via a hidden input, not free text.
+      // Stage 16 B: they land in student_activities (source onboarding); the JSON
+      // column is frozen. Re-saving this step replaces only its own rows.
       const raw = String(formData.get("extracurriculars") ?? "[]");
+      let list: unknown[] = [];
       try {
         const parsed = JSON.parse(raw);
-        patch.extracurriculars = Array.isArray(parsed) ? parsed : [];
+        list = Array.isArray(parsed) ? parsed : [];
       } catch {
-        patch.extracurriculars = [];
+        list = [];
       }
+      nameError = await saveOnboardingActivities(list);
       break;
     }
   }
