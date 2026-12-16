@@ -6,6 +6,7 @@ import { MarkDoneDialog } from "@/components/student/mark-done-dialog";
 import { MoveTask } from "@/components/student/move-task";
 import { StudentTaskStatus } from "@/components/student/student-task-status";
 import type { TaskStatus } from "@/lib/tick-then-confirm";
+import { AskForRoadmap, type LatestRequest } from "@/components/student/ask-for-roadmap";
 
 type Milestone = { id: string; title: string };
 type Task = {
@@ -34,7 +35,7 @@ function formatDue(iso: string | null): string | null {
 export default async function StudentRoadmapPage() {
   const supabase = await createClient();
 
-  const [{ data: milestoneRows }, { data: taskRows }] = await Promise.all([
+  const [{ data: milestoneRows }, { data: taskRows }, { data: req }] = await Promise.all([
     supabase.from("roadmap_milestones").select("id, title").order("title"),
     supabase
       .from("tasks")
@@ -42,7 +43,12 @@ export default async function StudentRoadmapPage() {
         "id, title, status, due_date, milestone_id, evidence_url, evidence_comment, link_url, plan_key, description",
       )
       .order("due_date", { nullsFirst: false }),
+    // Stage 16 item 8: the student's own latest request (RLS: their own rows only). Never the draft.
+    supabase.from("roadmap_requests").select("goal, status, task_count, created_at, decided_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
+  const latest: LatestRequest | null = req
+    ? { goal: req.goal as string, status: req.status as LatestRequest["status"], task_count: req.task_count as number | null, recent: Date.now() - Date.parse((req.decided_at ?? req.created_at) as string) < 14 * 86_400_000 }
+    : null;
 
   const milestones = (milestoneRows as Milestone[]) ?? [];
   const tasks = (taskRows as Task[]) ?? [];
@@ -81,6 +87,8 @@ export default async function StudentRoadmapPage() {
           Your roadmap
         </h1>
       </div>
+
+      <AskForRoadmap latest={latest} />
 
       {groups.length === 0 ? (
         <Card>

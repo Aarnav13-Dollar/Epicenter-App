@@ -28,6 +28,7 @@ export const STUDENT_EVENT_TYPES = {
   task_unconfirmed: ALL,
   // Roadmaps (items 6, 8)
   roadmap_assigned: [],
+  roadmap_unassigned: [],
   roadmap_requested: [],
   roadmap_request_approved: [],
   // Compass and assessments

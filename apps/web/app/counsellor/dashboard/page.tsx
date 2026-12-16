@@ -54,6 +54,7 @@ export default async function CounsellorDashboardPage() {
     { data: userRow },
     { data: planRows },
     { data: planTasks },
+    { data: roadmapRequests },
   ] = await Promise.all([
     getDigestFacts(),
     supabase
@@ -104,6 +105,8 @@ export default async function CounsellorDashboardPage() {
     // Profile Builder: official dates coming up on caseload plans (RLS-scoped).
     supabase.from("profile_plans").select("student_id, content, users:student_id(full_name)"),
     supabase.from("tasks").select("student_id, plan_key").not("plan_key", "is", null),
+    // Stage 16 item 8: a student asked for a personalised roadmap (RLS: caseload, or everyone for the head).
+    supabase.from("roadmap_requests").select("id, student_id, users:student_id(full_name)").eq("status", "waiting").order("created_at", { ascending: true }),
   ]);
 
   const soon = new Date(now.getTime() + 21 * 86_400_000).toISOString().slice(0, 10);
@@ -164,6 +167,12 @@ export default async function CounsellorDashboardPage() {
   );
 
   const awaitingItems: AttentionItem[] = [
+    ...((roadmapRequests as (NamedRow & { id: string })[] | null) ?? []).map((r) => ({
+      id: `roadmap-request-${r.id}`,
+      label: `${studentName(r)}, asked for a roadmap`,
+      meta: "Roadmap request",
+      href: `/counsellor/students/${r.student_id}/roadmap#roadmap-draft`,
+    })),
     ...((pendingTasks as (NamedRow & { id: string; title: string })[] | null) ?? []).map((t) => ({
       id: `task-${t.id}`,
       label: `${studentName(t)}, ${t.title}`,
