@@ -8,7 +8,8 @@ const webDir = resolve(here, "../../apps/web");
 // Make Supabase URL/key available to the test process (for fixture setup that
 // acts as seeded users through the Supabase client).
 loadEnv({ path: resolve(webDir, ".env.local") });
-const PORT = 3100;
+// E2E_PORT lets parallel worktrees run their own server (Stage 16); 3100 by default.
+const PORT = Number(process.env.E2E_PORT ?? 3100);
 
 // E2E runs against a production build of apps/web. Requires apps/web/.env.local
 // (Supabase URL/key, Sentry DSN) and the seeded fixtures in the dev project.
@@ -29,7 +30,7 @@ export default defineConfig({
     command: `./node_modules/.bin/next build && ./node_modules/.bin/next start -p ${PORT}`,
     cwd: webDir,
     // Never share .next with a running `next dev`.
-    env: { NEXT_DIST_DIR: ".next-demo" },
+    env: { NEXT_DIST_DIR: process.env.E2E_DIST_DIR ?? ".next-demo" },
     url: `http://localhost:${PORT}`,
     timeout: 240_000,
     reuseExistingServer: !process.env.CI,

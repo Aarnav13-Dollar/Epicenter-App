@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { recordStudentEvent } from "@/lib/student-events";
 
 // `savedAt` changes on every successful save so the UI reacts to each save (not
 // just the first — a boolean effect dependency only fires once).
@@ -34,6 +35,7 @@ export async function updateStudentProfile(
 
   if (error) return { error: error.message };
 
+  await recordStudentEvent("profile_updated", studentId, { fields: ["intended_major", "career_interest", "preferred_countries"] }, { db: supabase });
   revalidatePath(`/counsellor/students/${studentId}`);
   return { savedAt: Date.now() };
 }
@@ -72,6 +74,7 @@ export async function updateExtracurriculars(
 
   if (error) return { error: error.message };
 
+  await recordStudentEvent("profile_updated", user.id, { fields: ["extracurriculars"] }, { db: supabase });
   revalidatePath("/student/profile");
   return { savedAt: Date.now() };
 }

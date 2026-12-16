@@ -6,6 +6,7 @@ import {
   Archive,
   BarChart3,
   Calendar,
+  CalendarRange,
   ClipboardList,
   Handshake,
   GraduationCap,
@@ -42,6 +43,8 @@ function navFor(role: UserRole): NavItem[] {
     { label: "Alumni Network", href: "/counsellor/alumni", icon: Handshake, tour: "alumni" },
     { label: "Forms", href: "/counsellor/forms", icon: ClipboardList, tour: "forms" },
     { label: "My Calendar", href: "/counsellor/calendar", icon: Calendar, tour: "calendar" },
+    // Stage 16: the head reaches this from Team; an administrator has no Team page.
+    ...(role === "admin" ? [{ label: "Academic year", href: "/counsellor/team/academic-year", icon: CalendarRange, tour: "academic-year" }] : []),
   ];
 }
 

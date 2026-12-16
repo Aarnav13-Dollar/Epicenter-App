@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -50,6 +51,7 @@ export default async function CounsellorTeamPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <p className="text-xs font-bold uppercase tracking-wide text-ink-tertiary">
           Team
@@ -59,6 +61,10 @@ export default async function CounsellorTeamPage() {
           Caseload across every counsellor. Select a counsellor to reassign
           their students.
         </p>
+      </div>
+      <Link href="/counsellor/team/academic-year" className="rounded-md border border-border-soft bg-surface-raised px-4 py-2.5 text-sm font-bold text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-yellow">
+        Academic year
+      </Link>
       </div>
 
       <TeamView loads={loads} />

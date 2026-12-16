@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { once } from "@/lib/once";
 import { createClient } from "@/lib/supabase/server";
+import { recordStudentEvent } from "@/lib/student-events";
 import { LEVELS } from "@/lib/achievements";
 
 type R = { error?: string; ok?: boolean };
@@ -30,6 +31,7 @@ export async function saveAchievement(studentId: string, id: string | null, fd: 
     }
     const { data, error } = id ? await db.from("achievements").update(row).eq("id", id).eq("student_id", studentId).select("id") : await db.from("achievements").insert({ ...row, student_id: studentId }).select("id");
     if (error || !data?.length) return { error: "We couldn't save that." };
+    await recordStudentEvent(id ? "profile_updated" : "achievement_added", studentId, { achievement_id: data[0]!.id, fields: ["achievements"] }, { db });
     refresh(studentId);
     return { ok: true };
   });
@@ -50,6 +52,7 @@ export async function savePredictedGrades(studentId: string, grades: Record<stri
   for (const s of (p.subjects as string[]) ?? []) { const v = grades[s]?.trim(); if (!v) continue; const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 7) return { error: `${s}: enter a grade from 1 to 7.` }; clean[s] = n; }
   const { data, error } = await db.from("student_profiles").update({ predicted_grades: clean }).eq("user_id", studentId).select("user_id");
   if (error || !data?.length) return { error: "You can't change this profile." };
+  await recordStudentEvent("profile_updated", studentId, { fields: ["predicted_grades"] }, { db });
   refresh(studentId);
   return { ok: true };
 }

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { recordStudentEvent } from "@/lib/student-events";
 import type { ProfileState } from "@/lib/actions/student-profile";
 
 // Stage 11 Prompt 11.6: the student editing their own IB subjects from My
@@ -35,6 +36,7 @@ export async function updateSubjects(
 
   if (error) return { error: error.message };
 
+  await recordStudentEvent("profile_updated", user.id, { fields: ["subjects"] }, { db: supabase });
   revalidatePath("/student/profile");
   return { savedAt: Date.now() };
 }

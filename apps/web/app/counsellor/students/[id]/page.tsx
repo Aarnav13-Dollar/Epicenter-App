@@ -13,6 +13,7 @@ import { runRiskDetection, getActiveRiskFlags } from "@/lib/risk-flags";
 import { getHandoffForMe } from "@/lib/handoff";
 import { PredictedGrades } from "@/components/shared/achievements-card";
 import { AchievementsSlot } from "@/components/shared/achievements-slot";
+import { Journey } from "@/components/shared/journey";
 import { ProfileGapsCard } from "@/components/counsellor/profile-gaps-card";
 import { profileGaps } from "@/lib/profile-gaps";
 import { EditProfileDialog } from "@/components/counsellor/edit-profile-dialog";
@@ -172,6 +173,7 @@ export default async function StudentOverviewPage({
           </CardContent>
         </Card>
       </div>
+      <Suspense fallback={<Skeleton className="h-48 rounded-lg" />}><Journey studentId={id} viewer="counsellor" /></Suspense>
     </div>
   );
 }

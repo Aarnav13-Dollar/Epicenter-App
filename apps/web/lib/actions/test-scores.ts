@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { recordStudentEvent } from "@/lib/student-events";
 import type { ProfileState } from "@/lib/actions/student-profile";
 
 // Stage 11 Prompt 11.7: student_profiles.test_scores already existed and
@@ -52,6 +53,7 @@ export async function updateTestScores(
 
   if (error) return { error: error.message };
 
+  await recordStudentEvent("profile_updated", user.id, { fields: ["test_scores"] }, { db: supabase });
   revalidatePath("/student/profile");
   return { savedAt: Date.now() };
 }
