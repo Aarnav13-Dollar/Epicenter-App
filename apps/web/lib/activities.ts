@@ -50,7 +50,7 @@ export const legacyShape = (a: ActivityLite & Partial<Pick<Activity, "start_date
 
 /** Agent A's documents table, read through RLS. Missing table (not merged yet) means no picker, never an error. */
 export async function loadEvidenceOptions(db: SupabaseClient, studentId: string): Promise<{ id: string; title: string; category: string | null }[] | null> {
-  const { data, error } = await db.from("student_documents").select("id, title, category").eq("student_id", studentId).order("created_at", { ascending: false }).limit(100);
+  const { data, error } = await db.from("student_documents").select("id, title, category").eq("student_id", studentId).gt("current_version", 0).order("created_at", { ascending: false }).limit(100);
   if (error) return null;
   return (data ?? []) as { id: string; title: string; category: string | null }[];
 }

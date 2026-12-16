@@ -23,7 +23,7 @@ export async function saveActivity(studentId: string, id: string | null, fd: For
     const row = parsed.row;
     // Evidence must be one of this student's documents that the caller can read.
     if (row.evidence_document_id) {
-      const { data: doc, error } = await db.from("student_documents").select("id").eq("id", row.evidence_document_id as string).eq("student_id", studentId).maybeSingle();
+      const { data: doc, error } = await db.from("student_documents").select("id").eq("id", row.evidence_document_id as string).eq("student_id", studentId).gt("current_version", 0).maybeSingle();
       if (error || !doc) row.evidence_document_id = null;
     }
     const { data, error } = id

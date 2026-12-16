@@ -37,7 +37,8 @@ export function askData(db: SupabaseClient, studentId: string): AskData {
       return {
         intended_major: b.profile.intended_major, career_interest: b.profile.career_interest, subjects: b.profile.subjects ?? [],
         preferred_countries: b.profile.preferred_countries ?? [], test_scores: b.profile.test_scores ?? {}, predicted_grades: b.profile.predicted_grades ?? {},
-        extracurriculars: b.profile.extracurriculars ?? [], achievements: achievements.map((a) => a.title),
+        // Stage 16 B: activities come from student_activities (the JSON list is frozen).
+        extracurriculars: (b.activities ?? []).map((a) => ({ activity: a.title, role: a.role ?? undefined })), achievements: achievements.map((a) => a.title),
       };
     }),
     shortlist,
