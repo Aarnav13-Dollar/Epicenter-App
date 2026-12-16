@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { todayIST } from "@/lib/opportunity-view";
-import { taskCount } from "@/lib/roadmap-templates";
+import { plural, taskCount } from "@/lib/roadmap-templates";
 import { loadPool, loadTemplate } from "@/lib/roadmap-template-data";
 import { TemplateEditor } from "@/components/counsellor/template-editor";
 import { AssignTemplate } from "@/components/counsellor/assign-template";
@@ -27,7 +27,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
         <div className="min-w-0">
           <Link href="/counsellor/roadmap-templates" className="inline-flex items-center gap-1 text-sm text-ink-secondary hover:text-ink"><ArrowLeft className="size-4" aria-hidden /> Roadmap templates</Link>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">{t.title}</h1>
-          <p className="mt-1 text-sm text-ink-secondary">{t.content.milestones.length} milestones · {taskCount(t.content)} tasks · by {t.author ?? "a counsellor"}{t.archived_at ? " · archived" : ""}</p>
+          <p className="mt-1 text-sm text-ink-secondary">{plural(t.content.milestones.length, "milestone")} · {plural(taskCount(t.content), "task")} · by {t.author ?? "a counsellor"}{t.archived_at ? " · archived" : ""}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {editable ? <ArchiveTemplate id={t.id} archived={Boolean(t.archived_at)} /> : null}

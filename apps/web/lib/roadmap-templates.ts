@@ -109,6 +109,7 @@ export function filterPool(pool: PoolStudent[], f: PoolFilter): PoolStudent[] {
     (!q || s.name.toLowerCase().includes(q)));
 }
 
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export const taskCount = (c: TemplateContent) => c.milestones.reduce((n, m) => n + m.tasks.length, 0);
 export const UNDO_WINDOW_MS = 24 * 3_600_000;
 export const canUndo = (assignedAt: string, undoneAt: string | null, now = Date.now()) => !undoneAt && now - Date.parse(assignedAt) < UNDO_WINDOW_MS;

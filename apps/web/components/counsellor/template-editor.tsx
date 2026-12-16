@@ -44,8 +44,8 @@ export function TemplateEditor({ id, initial, editable }: { id?: string; initial
         {ms.map((m, mi) => (
           <section key={m.key} aria-label={`Milestone ${mi + 1}`} className="rounded-lg border border-border-soft bg-surface-raised p-4">
             <div className="flex flex-wrap items-center gap-2">
-              <input aria-label={`Milestone ${mi + 1} name`} value={m.title} disabled={ro} maxLength={120} onChange={(e) => setM(m.key, { title: e.target.value })} placeholder="Milestone name" className={`${field} min-w-0 flex-1 font-bold`} />
-              {editable ? <div className="flex gap-1">
+              <input aria-label={`Milestone ${mi + 1} name`} value={m.title} disabled={ro} maxLength={120} onChange={(e) => setM(m.key, { title: e.target.value })} placeholder="Milestone name" className={`${field} min-w-0 basis-full font-bold sm:basis-0 sm:flex-1`} />
+              {editable ? <div className="ml-auto flex gap-1">
                 <Button type="button" size="sm" variant="ghost" aria-label="Move milestone up" disabled={mi === 0} onClick={() => setMs((x) => move(x, mi, -1))}><ArrowUp aria-hidden /></Button>
                 <Button type="button" size="sm" variant="ghost" aria-label="Move milestone down" disabled={mi === ms.length - 1} onClick={() => setMs((x) => move(x, mi, 1))}><ArrowDown aria-hidden /></Button>
                 <Button type="button" size="sm" variant="ghost" aria-label="Remove milestone" disabled={ms.length === 1} onClick={() => setMs((x) => x.filter((y) => y.key !== m.key))}><Trash2 aria-hidden /></Button>

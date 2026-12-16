@@ -68,8 +68,8 @@ export function AssignTemplate({ templateId, templateTitle, pool, today, isHead 
                   <li key={s.id} className="border-b border-border-soft last:border-0">
                     <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-surface-muted">
                       <input type="checkbox" className="size-4 accent-yellow" checked={picked.has(s.id)} onChange={() => toggle(s.id)} aria-label={s.name} />
-                      <span className="min-w-0 flex-1 truncate text-ink">{s.name}</span>
-                      <span className="shrink-0 text-xs text-ink-secondary">{[s.grade ? `Grade ${s.grade}` : null, s.section ? `Section ${s.section}` : null, s.classYear ? `Class of ${s.classYear}` : null].filter(Boolean).join(" · ")}</span>
+                      <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3"><span className="min-w-0 truncate text-ink sm:flex-1">{s.name}</span>
+                      <span className="text-xs text-ink-secondary sm:shrink-0">{[s.grade ? `Grade ${s.grade}` : null, s.section ? `Section ${s.section}` : null, s.classYear ? `Class of ${s.classYear}` : null].filter(Boolean).join(" · ")}</span></span>
                     </label>
                   </li>
                 ))}

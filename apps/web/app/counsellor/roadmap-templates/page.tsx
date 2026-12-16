@@ -4,7 +4,7 @@ import { ChevronRight, Plus } from "lucide-react";
 import { buttonVariants, Card, CardDescription, CardTitle } from "@epicenter/ui";
 import { getSessionUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { canUndo, taskCount } from "@/lib/roadmap-templates";
+import { canUndo, plural, taskCount } from "@/lib/roadmap-templates";
 import { loadPool, loadTemplates } from "@/lib/roadmap-template-data";
 import { UndoAssignment } from "@/components/counsellor/template-controls";
 
@@ -52,7 +52,7 @@ export default async function RoadmapTemplatesPage({ searchParams }: { searchPar
                     <span className="block truncate text-sm font-semibold text-ink">{t.title}</span>
                     <span className="block truncate text-xs text-ink-secondary">{t.description ?? `By ${t.author ?? "a counsellor"}`}</span>
                   </span>
-                  <span className="shrink-0 rounded-pill border border-border-soft bg-surface-raised px-2.5 py-1 text-xs font-semibold text-ink">{t.content.milestones.length} milestones · {taskCount(t.content)} tasks</span>
+                  <span className="shrink-0 rounded-pill border border-border-soft bg-surface-raised px-2.5 py-1 text-xs font-semibold text-ink">{plural(t.content.milestones.length, "milestone")} · {plural(taskCount(t.content), "task")}</span>
                   <ChevronRight className="size-4 shrink-0 text-ink-tertiary" aria-hidden />
                 </Link>
               </li>
@@ -70,7 +70,7 @@ export default async function RoadmapTemplatesPage({ searchParams }: { searchPar
               <li key={b.id} data-testid="assignment-row" className="flex flex-wrap items-center gap-3 py-3">
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-ink">{b.template_title}</span>
-                  <span className="block text-xs text-ink-secondary">{b.student_ids.length} {b.student_ids.length === 1 ? "student" : "students"} · {b.task_count} tasks · {when(b.assigned_at)}{user.role === "head_of_counselling" && b.by?.full_name ? ` · ${b.by.full_name}` : ""}</span>
+                  <span className="block text-xs text-ink-secondary">{plural(b.student_ids.length, "student")} · {plural(b.task_count, "task")} · {when(b.assigned_at)}{user.role === "head_of_counselling" && b.by?.full_name ? ` · ${b.by.full_name}` : ""}</span>
                 </span>
                 {b.undone_at ? <span className="text-xs font-semibold text-ink-secondary">Undone{b.undo_result?.kept?.length ? `, ${b.undo_result.kept.length} kept` : ""}</span>
                   : canUndo(b.assigned_at, b.undone_at) ? <UndoAssignment id={b.id} title={b.template_title} students={b.student_ids.length} names={names} />
