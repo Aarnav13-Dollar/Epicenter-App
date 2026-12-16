@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   Calendar,
   ClipboardList,
+  FolderOpen,
   Compass,
   GraduationCap,
   Home,
@@ -36,6 +37,7 @@ const NAV: NavItem[] = [
   { label: "Assessments", href: "/student/assessments", icon: Puzzle, tour: "assessments" },
   { label: "Profile Builder", href: "/student/builder", icon: Route, tour: "builder" },
   { label: "Notes", href: "/student/notes", icon: NotebookPen, tour: "notes" },
+  { label: "Documents", href: "/student/documents", icon: FolderOpen, tour: "documents" },
   { label: "Universities", href: "/student/universities", icon: Landmark, tour: "universities" },
   { label: "College Shortlist", href: "/student/shortlist", icon: GraduationCap, tour: "shortlist" },
   { label: "Alumni Network", href: "/student/alumni", icon: UsersRound, tour: "alumni" },

@@ -83,6 +83,8 @@ export interface GenerateOptions {
   temperature?: number;
   /** Inline audio, sent alongside the prompt. Never stored. */
   audio?: { base64: string; mimeType: string };
+  /** Inline file (a scanned PDF or image), sent alongside the prompt. Never stored. */
+  file?: { base64: string; mimeType: string };
   /** When true, forces a JSON response (responseMimeType application/json). */
   json?: boolean;
 }
@@ -124,7 +126,9 @@ export async function generate({
   temperature,
   json,
   audio,
+  file,
 }: GenerateOptions): Promise<string> {
+  const media = audio ?? file;
   // Stage 16: tests run with EPICENTER_AI=off, so no suite can spend the free-tier quota.
   if (process.env.EPICENTER_AI === "off") throw new Error("AI is off (EPICENTER_AI=off).");
   const ai = getClient();
@@ -134,8 +138,8 @@ export async function generate({
     try {
       const response = await ai.models.generateContent({
         model: GEMINI_MODEL,
-        contents: audio
-          ? [{ role: "user", parts: [{ inlineData: { data: audio.base64, mimeType: audio.mimeType } }, { text: prompt }] }]
+        contents: media
+          ? [{ role: "user", parts: [{ inlineData: { data: media.base64, mimeType: media.mimeType } }, { text: prompt }] }]
           : prompt,
         config: {
           // Every call carries the rule, so no feature can forget it.
