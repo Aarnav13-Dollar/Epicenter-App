@@ -22,6 +22,9 @@ export async function loadFamilyView(db: SupabaseClient, studentId: string): Pro
   if (error) throw new Error(error.message);
   if (!data) return null;
   const view = data as FamilyView;
+  // Stage 16 B: activities come from student_activities (hidden ones never), not the frozen JSON.
+  const { data: acts, error: actsError } = await db.rpc("family_activities", { target: studentId });
+  if (!actsError && Array.isArray(acts) && view.profile) view.profile.activities = acts as FamilyView["profile"]["activities"];
   const sign = async <T extends { path: string }>(bucket: string, xs: T[]) => {
     if (!xs.length) return xs;
     const { data: s } = await db.storage.from(bucket).createSignedUrls(xs.map((x) => x.path), 3600);

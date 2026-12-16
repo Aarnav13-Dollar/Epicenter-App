@@ -23,6 +23,7 @@ export const STUDENT_EVENT_TYPES = {
   activity_updated: ALL,
   activity_removed: ALL,
   achievement_added: ALL,
+  achievement_removed: ALL,
   task_completed: ALL,
   task_unconfirmed: ALL,
   // Roadmaps (items 6, 8)

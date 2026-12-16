@@ -6,6 +6,7 @@ import { fieldMentions } from "../../../packages/ai/src/field-mentions";
 import { ibPredicted } from "@/lib/ib-total";
 import { loadAchievements, type Level } from "@/lib/achievements";
 import { loadUniversityLife } from "@/lib/assessments";
+import { activityText, loadActivities, type ActivityLite } from "@/lib/activities";
 
 // StudentContextBundle for the recommendation engine. Always read through the
 // requester's own RLS-scoped client. For a student-facing bundle the visibility
@@ -21,11 +22,12 @@ export interface StudentContextBundle {
     career_interest: string | null;
     subjects: string[];
     hobbies: string[];
-    extracurriculars: { activity?: string; role?: string }[];
     preferred_countries: string[];
     test_scores: Record<string, string | number>;
     predicted_grades?: Record<string, number>;
   } | null;
+  /** student_activities the student has not hidden (Stage 16: the JSON extracurriculars list is frozen). */
+  activities?: ActivityLite[];
   achievements?: { title: string; level: Level; achieved_on: string | null; description: string | null }[];
   /** Their own answers about the university life they want. */
   life?: UniversityLife | null;
@@ -54,9 +56,9 @@ export async function buildStudentContext(
   const compassQuery = audience === "counsellor"
     ? supabase.from("student_compass").select("version, content:counsellor_content")
     : supabase.from("compass_releases").select("version, content");
-  const [profile, priorities, shortlist, applications, notes, compass, life, achievements] = await Promise.all([
+  const [profile, priorities, shortlist, applications, notes, compass, life, achievements, activities] = await Promise.all([
     supabase.from("student_profiles")
-      .select("intended_major, career_interest, subjects, hobbies, extracurriculars, preferred_countries, test_scores, predicted_grades")
+      .select("intended_major, career_interest, subjects, hobbies, preferred_countries, test_scores, predicted_grades")
       .eq("user_id", studentId).maybeSingle(),
     supabase.from("student_priorities").select("top_priority, location_pref, financial_aid_needed, culture_pref").eq("student_id", studentId).maybeSingle(),
     supabase.from("shortlist_entries").select("university_name, course, category, status").eq("student_id", studentId).order("id"),
@@ -65,6 +67,7 @@ export async function buildStudentContext(
     compassQuery.eq("student_id", studentId).order("version", { ascending: false }).limit(1).maybeSingle(),
     loadUniversityLife(supabase, studentId),
     loadAchievements(supabase, studentId),
+    loadActivities(supabase, studentId),
   ]);
   for (const r of [profile, priorities, shortlist, applications, notes, compass]) if (r.error) throw new Error(r.error.message);
   return {
@@ -75,6 +78,7 @@ export async function buildStudentContext(
     applications: (applications.data ?? []) as StudentContextBundle["applications"],
     notes: filterNotesForAudience((notes.data ?? []) as StudentContextBundle["notes"], audience),
     life,
+    activities: activities.map(({ kind, title, role, organisation, description, hours_per_week, duration_text }) => ({ kind, title, role, organisation, description, hours_per_week, duration_text })),
     achievements: achievements.map(({ title, level, achieved_on, description }) => ({ title, level, achieved_on, description })),
     compass: toCompassSignals(compass.data as { version: number; content: CompassContent } | null),
   };
@@ -86,14 +90,14 @@ export function toCompassSignals(row: { version: number; content: CompassContent
 }
 
 export function hashContext(bundle: StudentContextBundle): string {
-  return createHash("sha256").update(JSON.stringify({ v: 5, bundle })).digest("hex");
+  return createHash("sha256").update(JSON.stringify({ v: 6, bundle })).digest("hex");
 }
 
 /** What the extraction step sees. No name, email or id is included. */
 export function contextToText(b: StudentContextBundle): string {
   return JSON.stringify({
     profile: b.profile, priorities: b.priorities, shortlist: b.shortlist,
-    compass: b.compass?.summary ?? [], universityLife: b.life ?? null, achievements: b.achievements ?? [],
+    compass: b.compass?.summary ?? [], universityLife: b.life ?? null, activities: b.activities ?? [], achievements: b.achievements ?? [],
     applicationStatuses: b.applications.map((a) => a.status),
     notes: b.notes.map((n) => n.final_text).filter(Boolean),
   });
@@ -108,8 +112,10 @@ export function basisFor(b: StudentContextBundle): BasisPart[] {
   const shared = b.notes.filter((n) => n.final_text && STUDENT_VISIBLE.includes(n.visibility)).length;
   return basedOn({
     student: b.audience === "student", themes: b.compass?.themes ?? [], hasCompass: Boolean(b.compass), life: b.life ?? null, major: b.profile?.intended_major ?? null,
-    predicted: b.profile?.predicted_grades ?? {}, ibTotal: ibPredicted(b.profile?.test_scores), activities: (b.profile?.extracurriculars ?? []).flatMap((a) => (a.activity?.trim() ? [a.activity.trim()] : [])),
+    predicted: b.profile?.predicted_grades ?? {}, ibTotal: ibPredicted(b.profile?.test_scores), activities: (b.activities ?? []).map((a) => a.title.trim()).filter(Boolean),
     achievements: (b.achievements ?? []).map((a) => a.title), notes: shared, privateNotes: b.notes.filter((n) => n.final_text).length - shared, noteFields: noteFields(b),
   });
 }
 export const describeBasis = (b: StudentContextBundle) => basisText(basisFor(b));
+/** Each visible activity as text the field rules read (title, role, organisation, description). */
+export const activityTexts = (b: StudentContextBundle): string[] => (b.activities ?? []).map(activityText);

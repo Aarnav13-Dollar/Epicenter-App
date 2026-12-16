@@ -1,5 +1,6 @@
 "use server";
 
+import { loadActivities } from "@/lib/activities";
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
@@ -28,10 +29,10 @@ async function assembleContext(
   } = await supabase.auth.getUser();
   const today = new Date().toISOString().slice(0, 10);
 
-  const [profile, userRow, tasks, notes, apps, compass, achievements] = await Promise.all([
+  const [profile, userRow, tasks, notes, apps, compass, achievements, activities] = await Promise.all([
     supabase
       .from("student_profiles")
-      .select("intended_major, extracurriculars")
+      .select("intended_major")
       .eq("user_id", studentId)
       .maybeSingle(),
     supabase.from("users").select("full_name").eq("id", studentId).maybeSingle(),
@@ -54,6 +55,7 @@ async function assembleContext(
     supabase.from("student_compass").select("content:counsellor_content").eq("student_id", studentId)
       .order("version", { ascending: false }).limit(1).maybeSingle(),
     loadAchievements(supabase, studentId),
+    loadActivities(supabase, studentId),
   ]);
 
   const openTasks =
@@ -66,7 +68,7 @@ async function assembleContext(
     compass: compassContent ? { summary: compassContent.summary.map((c) => c.text), starters: compassContent.starters.map((c) => c.text) } : null,
     studentName: (userRow.data?.full_name as string | null) ?? "This student",
     intendedMajor: (profile.data?.intended_major as string | null) ?? null,
-    activities: ((profile.data?.extracurriculars as { activity?: string }[] | null) ?? []).flatMap((a) => (a.activity ? [a.activity] : [])),
+    activities: activities.map((a) => a.title),
     achievements: achievements.map((a) => `${a.title} (${a.level})`),
     openTasks: openTasks.map((t) => ({
       title: t.title,

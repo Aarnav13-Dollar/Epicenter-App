@@ -40,6 +40,7 @@ export async function deleteAchievement(studentId: string, id: string): Promise<
   const db = await createClient();
   const { data, error } = await db.from("achievements").delete().eq("id", id).eq("student_id", studentId).select("id");
   if (error || !data?.length) return { error: "We couldn't remove that." };
+  await recordStudentEvent("achievement_removed", studentId, { achievement_id: id }, { db });
   refresh(studentId);
   return { ok: true };
 }
