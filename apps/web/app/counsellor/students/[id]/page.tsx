@@ -20,6 +20,7 @@ import { profileGaps } from "@/lib/profile-gaps";
 import { EditProfileDialog } from "@/components/counsellor/edit-profile-dialog";
 import { RiskFlagsPanel } from "@/components/counsellor/risk-flags-panel";
 import { HandoffSnapshotCard } from "@/components/counsellor/handoff-snapshot-card";
+import { SafetyChatsSlot } from "@/components/counsellor/safety-chats";
 
 type Profile = {
   grade: number | null;
@@ -89,6 +90,7 @@ export default async function StudentOverviewPage({
     <div className="flex flex-col gap-4">
       <HandoffSnapshotCard snapshot={handoff} />
       <RiskFlagsPanel flags={riskFlags} studentId={id} />
+      <Suspense fallback={null}><SafetyChatsSlot studentId={id} /></Suspense>
 
       <ProfileGapsCard gaps={gaps} percent={percent} action={<EditProfileDialog key={edit} startOpen={edit === "profile"} studentId={id} intendedMajor={p.intended_major ?? ""} careerInterest={p.career_interest ?? ""} preferredCountries={p.preferred_countries.join(", ")} />} />
 

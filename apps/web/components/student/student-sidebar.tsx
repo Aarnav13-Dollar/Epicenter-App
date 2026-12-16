@@ -11,6 +11,7 @@ import {
   Home,
   Landmark,
   LogOut,
+  MessagesSquare,
   NotebookPen,
   Puzzle,
   Route,
@@ -33,6 +34,7 @@ type NavItem = { label: string; href: string; icon: LucideIcon; tour: string };
 // removed the wordmark from both sidebars entirely (no logo at all now).
 const NAV: NavItem[] = [
   { label: "Home", href: "/student/home", icon: Home, tour: "home" },
+  { label: "Ask Epicenter", href: "/student/ask", icon: MessagesSquare, tour: "ask" },
   { label: "Roadmap", href: "/student/roadmap", icon: Compass, tour: "roadmap" },
   { label: "Assessments", href: "/student/assessments", icon: Puzzle, tour: "assessments" },
   { label: "Profile Builder", href: "/student/builder", icon: Route, tour: "builder" },

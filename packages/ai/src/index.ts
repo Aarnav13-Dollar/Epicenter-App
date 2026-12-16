@@ -84,3 +84,4 @@ export { isGhostwritingRequest, looksLikeEssay, looksWritten, NO_GHOSTWRITING, R
 export { ADMISSIONS_CONTEXT, systemsFor, SYSTEM_NAME, type AdmissionsSystem } from "./admissions-context";
 export { acceptRoadmap, generateRoadmap, planRoadmap, roadmapWindow, ROADMAP_CATEGORIES, type DraftTask, type RoadmapDraft, type RoadmapInput } from "./generate-roadmap";
 export { extractTranscript, type ExtractedTranscript } from "./extract-transcript";
+export * from "./student-chat";
