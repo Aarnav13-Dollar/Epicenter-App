@@ -92,6 +92,9 @@ suite("Stage 16 B: activities and confirmed work", () => {
     await tickAndConfirm(id);
     await counsellor.from("student_activities").insert({ student_id: STUDENT, title: `${TAG} Independent research on cities`, kind: "research", source: "task", source_task_id: id });
     expect(await entriesFor(id)).toHaveLength(1);
+    // The student can't un-confirm their own work (0061): the update touches nothing.
+    expect((await student.from("tasks").update({ status: "in_progress", confirmed_by: null }).eq("id", id).select("id")).data).toEqual([]);
+    expect(await entriesFor(id)).toHaveLength(1);
     await counsellor.from("tasks").update({ status: "in_progress", confirmed_by: null, confirmed_at: null }).eq("id", id);
     expect(await entriesFor(id)).toHaveLength(0);
   });
