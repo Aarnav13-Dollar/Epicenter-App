@@ -69,7 +69,25 @@ export interface AidPolicy {
   checkedOn?: string | null;
 }
 
-export interface EntranceExam { exam: string; requiredFor: string; sourceUrl: string; evidence?: string; checkedOn?: string }
+/**
+ * When an exam applies, as the official page states it. Every condition must hold
+ * for the exam to be required; an unknown answer (no IB on record, no citizenship)
+ * counts as "applies", so a required exam is never silently waived.
+ */
+export interface ExamCondition { curriculum?: string[]; ibBelow?: number; citizenships?: string[]; citizenshipsNot?: string[] }
+export interface EntranceExam { exam: string; requiredFor: string; sourceUrl: string; evidence?: string; checkedOn?: string; appliesIf?: ExamCondition | null }
+
+/** Whether a verified entrance exam applies to this student (Stage 17 Phase 2). */
+export function examApplies(e: EntranceExam, s: { ibPredicted: number | null; citizenships?: string[] | null; curriculum?: string | null }): boolean {
+  const c = e.appliesIf;
+  if (!c) return true;
+  const cits = known(s.citizenships);
+  if (c.curriculum?.length && s.curriculum && !c.curriculum.some((x) => norm(x) === norm(s.curriculum!))) return false;
+  if (c.ibBelow != null && s.ibPredicted != null && s.ibPredicted >= c.ibBelow) return false;
+  if (c.citizenships?.length && cits.length && !cits.some((x) => has(c.citizenships, x))) return false;
+  if (c.citizenshipsNot?.length && cits.some((x) => has(c.citizenshipsNot, x))) return false;
+  return true;
+}
 
 // ---- What the engine returns -----------------------------------------------
 

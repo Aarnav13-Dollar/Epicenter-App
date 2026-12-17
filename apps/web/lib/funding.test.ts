@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  checkScholarship, examOnRecord, INCOME_BANDS, rankFits, recommend, scoreUniversityFit,
+  checkScholarship, examApplies, examOnRecord, INCOME_BANDS, rankFits, recommend, scoreUniversityFit,
   type EligibilityFacts, type FitStudent, type FitUniversity, type Scholarship,
 } from "@epicenter/ai";
 import { parseFundingProfile } from "./funding-profile";
@@ -294,5 +294,28 @@ describe("profile plumbing", () => {
   it("the income bands cover the range without gaps", () => {
     const real = INCOME_BANDS.filter((b) => b.value !== "prefer_not_to_say");
     for (let i = 1; i < real.length; i++) expect(real[i]!.minUsd).toBe(real[i - 1]!.maxUsd);
+  });
+});
+
+describe("entrance exams apply only where the official conditions say (Stage 17 Phase 2)", () => {
+  const exam = (appliesIf: Parameters<typeof examApplies>[0]["appliesIf"]) => ({ exam: "Fictional Entrance Test", requiredFor: "x", sourceUrl: "https://example.edu/e", appliesIf });
+  it("no conditions: applies to everyone", () => expect(examApplies(exam(null), { ibPredicted: 44, citizenships: ["India"], curriculum: "IB" })).toBe(true));
+  it("an IB threshold waives it at or above, applies below or when unknown", () => {
+    const e = exam({ curriculum: ["IB"], ibBelow: 38 });
+    expect(examApplies(e, { ibPredicted: 39, curriculum: "IB" })).toBe(false);
+    expect(examApplies(e, { ibPredicted: 36, curriculum: "IB" })).toBe(true);
+    expect(examApplies(e, { ibPredicted: null, curriculum: null })).toBe(true);
+  });
+  it("a curriculum condition doesn't apply to another curriculum", () => expect(examApplies(exam({ curriculum: ["Indian board"] }), { ibPredicted: 35, curriculum: "IB" })).toBe(false));
+  it("citizenship conditions pick the right one of two alternatives, and unknown applies", () => {
+    const national = exam({ citizenships: ["India"] }); const intl = exam({ citizenshipsNot: ["India"] });
+    expect([examApplies(national, { ibPredicted: 35, citizenships: ["India"] }), examApplies(intl, { ibPredicted: 35, citizenships: ["India"] })]).toEqual([true, false]);
+    expect([examApplies(national, { ibPredicted: 35, citizenships: ["Canada"] }), examApplies(intl, { ibPredicted: 35, citizenships: ["Canada"] })]).toEqual([false, true]);
+    expect(examApplies(national, { ibPredicted: 35, citizenships: [] })).toBe(true);
+  });
+  it("an IB student above the threshold is not marked as missing a conditional exam", () => {
+    const u = uni("a", { entranceExams: [exam({ curriculum: ["IB"], ibBelow: 38 })] });
+    expect(scoreUniversityFit(student({ ibPredicted: 40 }), u).missingExams).toEqual([]);
+    expect(scoreUniversityFit(student({ ibPredicted: 35 }), u).missingExams).toEqual(["Fictional Entrance Test"]);
   });
 });

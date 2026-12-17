@@ -5,7 +5,7 @@
 import { FIELDS } from "./compass-fields";
 import type { UniversityLife } from "./university-life";
 import {
-  externalRoutes, fundingQuestion, universityFunding, USD_PER_UNIT, type FundingNote, type FundingQuestion, type AidPolicy, type EntranceExam, type FundingQuestionKey, type FundingRoute,
+  examApplies, externalRoutes, fundingQuestion, universityFunding, USD_PER_UNIT, type FundingNote, type FundingQuestion, type AidPolicy, type EntranceExam, type FundingQuestionKey, type FundingRoute,
   type IncomeBand, type PrestigePriority, type Scholarship,
 } from "./funding";
 
@@ -406,7 +406,9 @@ export function scoreUniversityFit(student: FitStudent, u: FitUniversity, parts 
   if (student.aidNeeded && !funded && funding?.questions.length) reasons.push({ code: "funding_unknown", polarity: "neutral", text: "A funding route may exist here, but it can't be judged until the questions below are answered" });
 
   // Entrance exams: a required exam missing from the record means this is not a likely option.
-  const missingExams = (u.entranceExams ?? []).filter((e) => !examOnRecord(e.exam, student.testsOnRecord ?? []));
+  // Only the exams that apply to this student (curriculum, IB, citizenship), and not already on record.
+  const curriculum = student.ibPredicted != null || Object.keys(student.predicted ?? {}).length ? "IB" : null;
+  const missingExams = (u.entranceExams ?? []).filter((e) => examApplies(e, { ibPredicted: student.ibPredicted, citizenships: student.citizenships, curriculum }) && !examOnRecord(e.exam, student.testsOnRecord ?? []));
   for (const e of missingExams) reasons.push({ code: "entrance_exam_missing", polarity: "negative", text: `Requires the ${e.exam}${e.requiredFor ? ` (${e.requiredFor})` : ""}, which is not on the record yet` });
   const band: FitBand = missingExams.length ? "reach" : ac.band;
 

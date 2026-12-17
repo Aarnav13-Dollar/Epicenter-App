@@ -55,9 +55,10 @@ async function queryUniversities(supabase: SupabaseClient): Promise<UniversityVi
     ibByCourse: (r.ib_by_course as UniversityView["ibByCourse"]) ?? [], requiredDocuments: (r.required_documents as string[]) ?? [],
     social: (r.social_links as Record<string, string>) ?? {}, aiSummary: r.ai_summary as string | null,
     sources: (r.sources as Record<string, FactSource>) ?? {},
-    entranceExams: ((r.entrance_exams as { exam: string; required_for: string; source_url: string; evidence?: string; checked_on?: string }[]) ?? [])
+    entranceExams: ((r.entrance_exams as { exam: string; required_for: string; source_url: string; evidence?: string; checked_on?: string; applies_if?: { curriculum?: string[]; ib_below?: number; citizenships?: string[]; citizenships_not?: string[] } | null }[]) ?? [])
       .filter((e) => e?.exam && e.source_url)
-      .map((e) => ({ exam: e.exam, requiredFor: e.required_for ?? "", sourceUrl: e.source_url, evidence: e.evidence, checkedOn: e.checked_on })),
+      .map((e) => ({ exam: e.exam, requiredFor: e.required_for ?? "", sourceUrl: e.source_url, evidence: e.evidence, checkedOn: e.checked_on,
+        appliesIf: e.applies_if ? { curriculum: e.applies_if.curriculum, ibBelow: e.applies_if.ib_below, citizenships: e.applies_if.citizenships, citizenshipsNot: e.applies_if.citizenships_not } : null })),
   })).sort((a, b) => (a.qsRank ?? 9999) - (b.qsRank ?? 9999) || a.name.localeCompare(b.name));
 }
 
