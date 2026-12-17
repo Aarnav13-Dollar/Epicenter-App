@@ -3,6 +3,33 @@ import type { HelpArticle } from "./chat-types";
 
 export const HELP_ARTICLES: HelpArticle[] = [
   {
+    "slug": "activities",
+    "title": "Activities on My Profile",
+    "kind": "platform",
+    "link": "/student/profile",
+    "keywords": [
+      "activities",
+      "activity",
+      "add an activity",
+      "extracurricular",
+      "extracurriculars",
+      "clubs",
+      "club",
+      "sport",
+      "volunteering",
+      "hours per week",
+      "edit activity",
+      "hide activity",
+      "evidence",
+      "confirmed roadmap work",
+      "from confirmed roadmap work",
+      "volunteering hours",
+      "log hours",
+      "hours"
+    ],
+    "body": "Your activities are on the Activities card on My Profile. Press Add an activity and fill in the type, name, role and organisation (both optional), start and end dates, hours per week, what you did, and the school year. You can attach evidence from Documents.\n\nEdit or remove an activity from the card. Your university matches and profile update as soon as you save.\n\nWhen your counsellor confirms a roadmap task that counts as an activity, it is added for you, marked \"From confirmed roadmap work\". You can't edit those entries, but you can Hide one from your profile and Show it again later.\n\nYour counsellor sees the same card and can add or edit entries too."
+  },
+  {
     "slug": "alumni",
     "title": "Alumni Network and mentoring",
     "kind": "platform",
@@ -14,9 +41,15 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "mentoring",
       "request mentoring",
       "graduates",
-      "talk to a student"
+      "former students",
+      "talk to a student",
+      "talk to an alumnus",
+      "buddy",
+      "open to mentoring",
+      "get a mentor",
+      "find a mentor"
     ],
-    "body": "Alumni Network lists graduates who have agreed to help. Open a profile and press Request mentoring, choose a topic, and press Send to counsellor. Your counsellor approves every request before anyone is contacted."
+    "body": "Alumni Network lists Indus graduates who have agreed to help. Search by name, university, course or country, or use the filters. Open a profile to see their education and what they can help with.\n\nIf they're Open to mentoring, press Request mentoring, choose a topic, add a short reason, and press Send to counsellor. Your counsellor approves or declines every request before anyone is contacted; there is no direct messaging. The profile shows your request as Requested, Approved or Not approved, and you can ask again after a decline.\n\nProfiles marked Demo are made up for this preview."
   },
   {
     "slug": "application",
@@ -97,6 +130,47 @@ export const HELP_ARTICLES: HelpArticle[] = [
     "body": "My Calendar shows your meetings and dated events in one place. Open it from the sidebar."
   },
   {
+    "slug": "documents",
+    "title": "Documents: uploading and finding your files",
+    "kind": "platform",
+    "link": "/student/documents",
+    "keywords": [
+      "documents",
+      "document",
+      "my documents",
+      "my files",
+      "upload",
+      "upload a document",
+      "upload a file",
+      "add a file",
+      "transcript",
+      "transcripts",
+      "report card",
+      "report cards",
+      "certificate",
+      "certificates",
+      "test scores",
+      "recommendation letter",
+      "recommendation letters",
+      "passport",
+      "id",
+      "replace",
+      "new version",
+      "version history",
+      "download",
+      "where are my files",
+      "family can see",
+      "files",
+      "file",
+      "uploaded",
+      "uploads",
+      "uploaded files",
+      "who can see my documents",
+      "who can see my files"
+    ],
+    "body": "Open Documents in the sidebar. It has one card for each kind of file: Transcripts & report cards, Certificates & awards, Test scores, Recommendation letters, Passport & ID, and Other.\n\nTo add a file, press Upload a document, choose the kind, give it a title if you like, and pick the file. PDF, JPG, PNG and Word (.docx) files up to 15 MB are accepted.\n\nEach document has View and Download. Replace adds a new version; every older version is kept under History, newest on top. Files can't be deleted.\n\nYour counsellor can see your documents. Your family sees a kind of document only after your counsellor shares it with them, and the card says \"Your family can see these.\" Recommendation letters your counsellor uploads stay confidential, and letters you upload are seen only by the counselling team."
+  },
+  {
     "slug": "family",
     "title": "What your parents see",
     "kind": "platform",
@@ -130,7 +204,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "dashboard",
       "search"
     ],
-    "body": "The sidebar on the left has every page: Home, Roadmap, Assessments, Profile Builder, Notes, Universities, College Shortlist, Alumni Network, My Application, My Calendar, Family, My Profile and Demis (the assistant).\n\nHome shows your To Do list, recent notes your counsellor has shared and your shortlist. The search box at the top finds notes, roadmap tasks and shortlist entries. The bell next to it opens your notifications."
+    "body": "The sidebar on the left has every page: Home, Demis (the assistant), Roadmap, Assessments, Profile Builder, Notes, Documents, Universities, College Shortlist, Alumni Network, My Application, My Calendar, Family and My Profile.\n\nHome shows your To Do list, recent notes your counsellor has shared and your shortlist. The search box at the top finds notes, roadmap tasks and shortlist entries. The bell next to it opens your notifications."
   },
   {
     "slug": "guide-application-systems",
@@ -241,6 +315,26 @@ export const HELP_ARTICLES: HelpArticle[] = [
     "body": "Ask teachers who know your work well, and ask early, in person if you can. Tell them which universities and courses you are applying for and your deadlines. A short list of what you did in their class, and anything you'd like them to mention, makes their job easier.\n\nYour counsellor can tell you which references each application needs."
   },
   {
+    "slug": "journey",
+    "title": "Your Journey, Grade 9 to 12",
+    "kind": "platform",
+    "link": "/student/profile",
+    "keywords": [
+      "journey",
+      "my journey",
+      "the journey",
+      "school years",
+      "past years",
+      "previous years",
+      "grade 9",
+      "grade 10",
+      "year by year",
+      "history of my record",
+      "last year"
+    ],
+    "body": "The Journey card is at the bottom of My Profile. It shows each school year from Grade 9 to 12: your grades, activities, achievements, roadmap and counsellor for that year.\n\nIt is read only. Past years stay there when you move up a grade. A year with nothing in Epicenter shows \"Not recorded on Epicenter.\"\n\nYour counsellor sees the same Journey on your Overview."
+  },
+  {
     "slug": "my-profile",
     "title": "Editing My Profile",
     "kind": "platform",
@@ -263,7 +357,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "preferred countries",
       "journey"
     ],
-    "body": "My Profile holds your preferences (intended major, career interest, preferred countries), academics (subjects, test scores and IB predicted grades), extracurriculars, hobbies and achievements.\n\nUse the Edit buttons on each card to change them. To add a prize or result, use Add an achievement. Your Journey at the bottom shows your record year by year."
+    "body": "My Profile holds your preferences (intended major, career interest, preferred countries), academics (subjects, test scores and IB predicted grades), activities, hobbies and achievements.\n\nUse the Edit buttons on each card to change them. To add an activity, use Add an activity; to add a prize or result, use Add an achievement. Your Journey at the bottom shows your record year by year."
   },
   {
     "slug": "notes",
@@ -303,6 +397,29 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "extracurricular ideas"
     ],
     "body": "Profile Builder has two tabs. My plan shows the activities and opportunities you are planning and where your profile has gaps. Browse everything lets you search opportunities, competitions and projects from Epicenter's database.\n\nPress Add to plan on anything you want to do, then choose where it goes. Monthly reports from your counsellor also appear here."
+  },
+  {
+    "slug": "roadmap-request",
+    "title": "Asking your counsellor for a personalised roadmap",
+    "kind": "platform",
+    "link": "/student/roadmap",
+    "keywords": [
+      "personalised roadmap",
+      "personalized roadmap",
+      "ask for a roadmap",
+      "ask for a personalised roadmap",
+      "request a roadmap",
+      "roadmap request",
+      "custom roadmap",
+      "new roadmap",
+      "make me a plan",
+      "a plan for",
+      "want a plan",
+      "plan for something specific",
+      "my goal",
+      "waiting for your counsellor"
+    ],
+    "body": "On your Roadmap, under \"Want a plan for something specific?\", press Ask for a personalised roadmap. Write your goal in a sentence or two (for example, the course or the kind of universities you're aiming for) and press Send to my counsellor.\n\nYour request then shows \"Waiting for your counsellor\". Your counsellor reviews a plan, edits it, and approves it or declines the request. Tasks are added to your roadmap only when they approve it. You can have one request waiting at a time.\n\nWrite your goal in your own words. Demis and the roadmap request won't write essays or personal statements for you."
   },
   {
     "slug": "roadmap",
@@ -349,6 +466,28 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "category"
     ],
     "body": "College Shortlist lists the universities you and your counsellor are considering. Each one is marked reach, target or safety.\n\nTo propose a new one, press + Suggest a University, say what draws you to it, and press Send to Counsellor. Your counsellor reviews every suggestion.\n\nThe form \"What Do I Want Out of My List?\" records your priorities, such as location and financial aid. Press Save my priorities when you're done."
+  },
+  {
+    "slug": "transcript-reading",
+    "title": "Reading grades from a transcript",
+    "kind": "platform",
+    "link": "/student/documents",
+    "keywords": [
+      "read grades",
+      "read grades from this",
+      "grades from a transcript",
+      "grades from my transcript",
+      "transcript grades",
+      "report card grades",
+      "import grades",
+      "add grades",
+      "grades on record",
+      "scan",
+      "scanned",
+      "confirm and save grades",
+      "wrong grade"
+    ],
+    "body": "Upload your transcript or report card under Transcripts & report cards in Documents, then press Read grades from this on it.\n\nEpicenter reads the subjects, levels (HL, SL or Core), grades and terms from the document's text and shows them as a draft. Nothing is saved until you confirm. Correct anything that was read wrongly, add a row with Add a row, remove rows that aren't grades, choose the school year, then press Confirm and save grades.\n\nIf the file is a scan or a photo with no readable text, or a Word document, the draft starts empty and you add the grades by hand.\n\nSaved grades appear in Grades on record. Grades from the school system always win: if one already covers the same subject and term, the school system's grade is kept and you're told which."
   },
   {
     "slug": "universities",

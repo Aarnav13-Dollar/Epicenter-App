@@ -13,7 +13,7 @@ import { routeIntent, norm, type Routed } from "../../../../packages/ai/src/chat
 import { HELP_ARTICLES } from "../../../../packages/ai/src/chat-help.generated";
 import type { ChatAnswer } from "../../../../packages/ai/src/chat-types";
 import {
-  ESSAY_REFUSAL, GREETING, UNKNOWN, applicationsAnswer, compassAnswer, deadlinesAnswer, gradesAnswer, helpAnswer,
+  ESSAY_REFUSAL, GREETING, THANKS, UNKNOWN, applicationsAnswer, compassAnswer, deadlinesAnswer, gradesAnswer, helpAnswer,
   notesAnswer, opportunitiesAnswer, profileAnswer, roadmapAnswer, shortlistAnswer, supportAnswer, universityAnswer, unknownUniversityAnswer,
   type ApplicationRow, type CompassRec, type GradeRow, type NoteRow, type OpportunityRec, type ProfileRec, type ShortlistRow, type TaskRow, type UniversityRec,
 } from "./answers";
@@ -49,7 +49,7 @@ export async function composeAnswer(question: string, data: AskData): Promise<Co
 
 async function answerFor(q: string, r: Routed, universities: UniversityRec[], d: AskData): Promise<ChatAnswer> {
   switch (r.intent) {
-    case "greeting": return GREETING;
+    case "greeting": return /\b(thanks?|thank (you|u)|thx|ty|cheers|appreciated)\b/i.test(q) ? THANKS : GREETING;
     case "help":
     case "general": return r.help ? helpAnswer(r.help.article) : UNKNOWN;
     case "grades": return gradesAnswer(q, await d.profile(), await d.grades());

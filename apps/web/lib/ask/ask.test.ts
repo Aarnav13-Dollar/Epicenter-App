@@ -66,13 +66,37 @@ describe("intent routing (rules)", () => {
   });
 });
 
+describe("Stage 17 routing: greetings, own record, new help articles", () => {
+  it.each(["Hey Demis!", "hiya, how's it going", "Good evening :)", "thank you so much, that was helpful", "cheers", "Morning!", "ok thanks bye", "heyy", "thx"])("greeting: %s", (q) => expect(route(q).intent).toBe("greeting"));
+  it.each([
+    ["hi, what are my deadlines?", "deadlines"], ["Hello, can you tell me about Warwick?", "university"], ["thanks, what's next on my roadmap?", "roadmap"],
+  ])("a greeting with a real question is the question: %s → %s", (q, intent) => expect(route(q).intent).toBe(intent));
+  it.each(["What does my profile show?", "Tell me about myself", "What's on my profile?", "What do my activities look like?"])("own record, not help: %s", (q) => expect(route(q).intent).toBe("profile"));
+  it("asking how to change the profile is still help", () => expect(route("How do I edit my profile?").help?.article.slug).toBe("my-profile"));
+  it.each([
+    ["Thanks! How do I upload my passport?", "documents"], ["Where do I put my report card?", "documents"], ["Where can I download my certificate?", "documents"],
+    ["Who can see my uploaded files?", "documents"], ["How do I read grades from my school report?", "transcript-reading"],
+    ["Can I ask my counsellor for a custom roadmap?", "roadmap-request"], ["How do I add an activity?", "activities"], ["How do I log volunteering hours?", "activities"],
+    ["Where do I find my journey?", "journey"], ["Where can I see my grade 10 record?", "journey"], ["How do I get a mentor?", "alumni"],
+    ["How do I upload evidence for a task?", "roadmap"],
+  ])("help: %s → %s", (q, slug) => {
+    const r = route(q);
+    expect(r.intent).toBe("help");
+    expect(r.help?.article.slug).toBe(slug);
+  });
+  it("thanks gets a thank-you, not a hello", async () => {
+    expect((await composeAnswer("thank you!", data())).answer.text).toMatch(/^You're welcome/);
+    expect((await composeAnswer("hey there", data())).answer.text).toMatch(/^Hi!/);
+  });
+});
+
 describe("help knowledge base", () => {
   it("the generated module matches packages/ai/help/*.md (run node packages/ai/scripts/build-help.mjs)", async () => {
     const { buildHelp } = await import("../../../../packages/ai/scripts/build-help.mjs");
     expect(readFileSync(new URL("../../../../packages/ai/src/chat-help.generated.ts", import.meta.url), "utf8")).toBe(buildHelp());
   });
   it("every article links to a real student page", () => {
-    const pages = ["/student/ask", "/student/home", "/student/roadmap", "/student/notes", "/student/shortlist", "/student/universities", "/student/application", "/student/assessments", "/student/builder", "/student/profile", "/student/family", "/student/alumni", "/student/calendar"];
+    const pages = ["/student/ask", "/student/home", "/student/roadmap", "/student/notes", "/student/shortlist", "/student/universities", "/student/application", "/student/assessments", "/student/builder", "/student/profile", "/student/family", "/student/alumni", "/student/calendar", "/student/documents"];
     for (const a of HELP_ARTICLES) expect(pages).toContain(a.link);
   });
 });
