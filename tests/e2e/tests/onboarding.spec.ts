@@ -50,6 +50,13 @@ test("a brand-new student completes all 7 steps and lands on the sparse Home wit
   // as a JSON blob through a hidden input.
   await page.fill('input[aria-label="Activity"]', "Robotics Club");
   await page.fill('input[aria-label="Role"]', "Team Lead");
+  await page.getByRole("button", { name: "Next" }).click();
+
+  // Stage 17: funding answers, all optional.
+  await expect(page.getByRole("heading", { name: /what can your family afford/i })).toBeVisible();
+  await page.getByLabel("India", { exact: true }).check();
+  await page.fill('input[name="residency"]', "India");
+  await page.selectOption('select[name="family_income_band"]', "prefer_not_to_say");
   await page.getByRole("button", { name: "Finish" }).click();
 
   // Lands on the sparse Home — no resume banner, and the name entered at

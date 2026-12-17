@@ -1,6 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildStudentContext, STUDENT_VISIBLE, type StudentContextBundle } from "@/lib/student-context";
-import { loadUniversities } from "@/lib/university-data";
+import { loadFundingReference, loadUniversities } from "@/lib/university-data";
+import { ibPredicted } from "@/lib/ib-total";
+import { testScore } from "@/lib/recommendations";
+import { isIncomeBand } from "../../../../packages/ai/src/funding";
 import { deadlineLabel, todayIST, typeLabel, subjectLabel } from "@/lib/opportunity-view";
 import { loadAchievements } from "@/lib/achievements";
 import type { AskData } from "./respond";
@@ -81,6 +84,25 @@ export function askData(db: SupabaseClient, studentId: string): AskData {
         .sort((a, b) => b.score - a.score || (a.o.deadline ?? "9999").localeCompare(b.o.deadline ?? "9999")).slice(0, 3);
       return pick.map(({ o }) => ({ title: o.title, organiser: o.organiser, type: typeLabel(o.type), cost: o.cost_type === "free" ? "free" : "paid", when: deadlineLabel(o, today) }));
     },
+    // Stage 17: eligibility facts from the student's own row (RLS), plus the
+    // verified funding dataset (reference data, readable by any signed-in user).
+    funding: once(async () => {
+      const [{ data: p, error }, ref] = await Promise.all([
+        db.from("student_profiles").select("intended_major, test_scores, citizenships, residency, family_income_band").eq("user_id", studentId).maybeSingle(),
+        loadFundingReference(db),
+      ]);
+      if (error) throw new Error(error.message);
+      const scores = (p?.test_scores ?? {}) as Record<string, string | number>;
+      return {
+        today: todayIST(), scholarships: ref.scholarships, aid: ref.aid,
+        facts: {
+          ibPredicted: ibPredicted(scores), sat: testScore(scores, "SAT"),
+          citizenships: (p?.citizenships as string[] | null) ?? [], residency: (p?.residency as string | null) ?? null,
+          familyIncomeBand: isIncomeBand(p?.family_income_band) ? p!.family_income_band : null,
+          majors: p?.intended_major ? [p.intended_major as string] : [],
+        },
+      };
+    }),
     counsellorName: once(async () => {
       const { data } = await db.from("student_profiles").select("assigned_counsellor_id").eq("user_id", studentId).maybeSingle();
       if (!data?.assigned_counsellor_id) return null;

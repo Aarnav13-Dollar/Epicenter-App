@@ -1,4 +1,4 @@
-// Student onboarding — 7 steps (SU1 Screens 2-8, plus the Stage 10 name step
+// Student onboarding — 8 steps (SU1 Screens 2-8, plus the Stage 10 name step
 // ahead of them). Plain form only in Stage 3; AI tag extraction on the
 // free-text steps landed in Phase 5, then was removed again in Stage 10.
 export const ONBOARDING_STEPS = [
@@ -36,6 +36,12 @@ export const ONBOARDING_STEPS = [
     key: "extracurriculars",
     question: "What does your EC list look like?",
     subtitle: "Add each activity separately, with a role and duration if you have one.",
+  },
+  {
+    // Stage 17: funding answers. All optional; recommendations ask for what's missing.
+    key: "funding",
+    question: "Where could you study, and what can your family afford?",
+    subtitle: "Scholarships and fee rates depend on these. Answer what you're comfortable with; you can change them later on My Profile.",
   },
 ] as const;
 

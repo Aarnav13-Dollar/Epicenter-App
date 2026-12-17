@@ -89,6 +89,7 @@ const OPPORTUNITY = /\b(opportunit(y|ies)|competitions?|olympiads?|summer (progr
 // question word ("hi, what are my grades") falls outside the filler list.
 const GREETING_CORE = String.raw`(hi|hii+|hello|helo|hey+|heya|hiya|howdy|yo|greetings|namaste|good (morning|afternoon|evening|day)|morning|evening|thanks|thank (you|u)|thx|ty|cheers|much appreciated|ok(ay)?|cool|great|nice|perfect|awesome|got it|bye|goodbye|see (you|ya)|how are (you|u)( doing)?|how's it going)`;
 const GREETING_FILLER = String.raw`(there|again|demis|epicenter|everyone|all|so|very|much|a|lot|ton|you|u|for|the|help|that|this|was|is|helpful|helps|useful|buddy|friend|mate|today|then|and|oh|well|great|cool|ok|okay|thanks|thank|bye|how|how's|are|doing|it|going|what's|up)`;
+const FUNDING = /\b(scholarships?|bursar(?:y|ies)|financial aid|need[- ]based aid|need[- ]blind|fee waivers?|grants? for (?:students|international)|funding (?:for|to) (?:study|university|college)|(?:can|could) i get (?:aid|funding|money)|merit aid|full ride|afford (?:to go|it|university|college))\b/;
 const GREETING = new RegExp(String.raw`^(oh |well )?${GREETING_CORE}( ${GREETING_FILLER}){0,5}$`);
 
 export interface Routed { intent: Intent; university?: UniversityRef; unknownInstitution?: string; help?: HelpHit }
@@ -107,6 +108,9 @@ export function routeIntent(question: string, opts: { universities: UniversityRe
   if (HOWTO.test(q) && !OWN_RECORD.test(q) && platformHelp && platformHelp.score >= 4) return { intent: "help", help: platformHelp };
 
   const university = matchUniversity(question, opts.universities);
+  // Stage 17: scholarship and aid questions answer from the verified dataset,
+  // eligibility first, for a named university or overall.
+  if (FUNDING.test(q)) return university ? { intent: "funding", university } : { intent: "funding" };
   if (university) return { intent: "university", university };
 
   const named = namedInstitution(question);

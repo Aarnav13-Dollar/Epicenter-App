@@ -159,6 +159,14 @@ describe("institutional funding routes", () => {
     // ...unless a published SAT range says otherwise.
     expect(scoreUniversityFit(student({ ibPredicted: 32, sat: 1500 }), uni("a", { typicalIbPoints: 40, satTotalRange: { min: 1450, max: 1550 }, aidPolicy: fullNeedForAll })).funding?.length).toBe(1);
   });
+  it("no verified entry requirement, selectivity or test range: unknown admissibility is not a pass", () => {
+    const bare = { typicalIbPoints: null, acceptanceRate: null, qsRank: null, satTotalRange: null, ibByCourse: [], aidPolicy: fullNeedForAll };
+    const r = scoreUniversityFit(student({ ibPredicted: 30, sat: 1180 }), uni("a", bare));
+    expect(r.funding).toEqual([]);
+    expect(r.fundingNotAttached?.join()).toMatch(/no verified entry requirement/);
+    // The same university with a published requirement the student meets does attach it.
+    expect(scoreUniversityFit(student({ ibPredicted: 39 }), uni("a", { ...bare, typicalIbPoints: 38 })).funding?.[0]?.kind).toBe("international_full_need");
+  });
   it("a SAT below the published range blocks the route at a very selective university", () => {
     const r = scoreUniversityFit(student({ ibPredicted: null, sat: 1250 }), uni("a", { acceptanceRate: 5, typicalIbPoints: null, satTotalRange: { min: 1500, max: 1570 }, aidPolicy: fullNeedForAll }));
     expect(r.funding).toEqual([]);

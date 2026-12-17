@@ -5,7 +5,7 @@ import { matchUniversity, namedInstitution, routeIntent, searchHelp } from "../.
 import { checkGrounding, rejectWording } from "../../../../packages/ai/src/chat-grounding";
 import { HELP_ARTICLES } from "../../../../packages/ai/src/chat-help.generated";
 import { composeAnswer, titleFor, type AskData } from "./respond";
-import { deadlinesAnswer, gradesAnswer, roadmapAnswer, universityAnswer, type UniversityRec } from "./answers";
+import { deadlinesAnswer, fundingAnswer, gradesAnswer, roadmapAnswer, universityAnswer, type FundingRec, type UniversityRec } from "./answers";
 import { chunksOf, readEvents, type AskEvent } from "./stream";
 import { SUPPORT_CONTACT } from "./support-contact";
 
@@ -21,6 +21,20 @@ const WARWICK: UniversityRec = {
 const UNIS = [WARWICK, { ...WARWICK, id: "u-lse", name: "London School of Economics and Political Science", typicalIbPoints: 39 }, { ...WARWICK, id: "u-ucl", name: "UCL" }];
 const route = (q: string) => routeIntent(q, { universities: UNIS, articles: HELP_ARTICLES });
 
+// Stage 17: a fictional funding dataset (not real schemes).
+const SCHEME = { provider: "Test Trust", kind: "merit" as const, sourceUrl: "https://example.test/s", checkedOn: "2026-12-17", citizenshipsExcluded: [] as string[] };
+const FUNDING: FundingRec = {
+  today: "2026-12-16",
+  aid: new Map([["u-warwick", { needBlindInternational: false, meetsFullNeedInternational: null, meetsFullNeedDomestic: null, sourceUrl: "https://example.test/aid" }]]),
+  facts: { ibPredicted: 38, sat: null, citizenships: ["India"], residency: "India", familyIncomeBand: null, majors: ["Economics"] },
+  scholarships: [
+    { ...SCHEME, id: "s1", universityId: "u-warwick", name: "Open Merit Award", minIb: 36, amountText: "£5,000 a year" },
+    { ...SCHEME, id: "s2", universityId: "u-warwick", name: "Low Income Bursary", kind: "need", incomeCap: 30000, incomeCapCurrency: "USD" },
+    { ...SCHEME, id: "s3", universityId: "u-warwick", name: "Home Students Fund", citizenshipsAllowed: ["United Kingdom"] },
+    { ...SCHEME, id: "s4", universityId: "u-lse", name: "LSE Test Prize", minIb: 42 },
+  ],
+};
+
 function data(over: Partial<AskData> = {}): AskData & { calls: string[] } {
   const calls: string[] = [];
   const track = <T,>(name: string, v: T) => async () => { calls.push(name); return v; };
@@ -33,6 +47,7 @@ function data(over: Partial<AskData> = {}): AskData & { calls: string[] } {
     tasks: track("tasks", [{ title: "Ask two teachers for references", status: "not_started", due_date: "2027-01-05", milestone: "UK" }]),
     applications: track("applications", []), notes: track("notes", []), opportunities: async () => { calls.push("opportunities"); return []; },
     counsellorName: track("counsellorName", "Anita Chat"),
+    funding: track("funding", FUNDING),
     ...over,
   };
 }
@@ -220,4 +235,38 @@ describe("streaming", () => {
 it("the support contact is one constant, still marked as a placeholder for Indus", () => {
   expect(SUPPORT_CONTACT.confirmed).toBe(false);
   expect(SUPPORT_CONTACT.name).toMatch(/PLACEHOLDER/);
+});
+
+describe("scholarship questions (Stage 17): eligibility first, from the dataset", () => {
+  it.each(["Are there any scholarships I could get?", "what bursaries does Warwick have", "Can I get financial aid at LSE?", "is UCL need-blind"])("routes to funding: %s", (q) => expect(route(q).intent).toBe("funding"));
+  it("offers only the schemes the student meets every criterion for, asks about income, and counts the rest", () => {
+    const a = fundingAnswer(WARWICK, FUNDING);
+    expect(a.kind).toBe("answer");
+    expect(a.text).toContain("Open Merit Award");
+    expect(a.text).toMatch(/you qualify because: predicted ib 38 meets the minimum of 36/i);
+    expect(a.text).not.toContain("Low Income Bursary");
+    expect(a.text).not.toContain("Home Students Fund");
+    expect(a.text).toContain("family's yearly income");
+    expect(a.text).toMatch(/1 other scheme on record doesn't match your profile/);
+    expect(a.text).toContain("not need-blind for international applicants");
+    expect(a.sources.map((s) => s.href)).toContain("https://example.test/s");
+  });
+  it("never offers a scheme the student falls short of", () => {
+    const lse = { ...WARWICK, id: "u-lse", name: "London School of Economics and Political Science" };
+    const a = fundingAnswer(lse, FUNDING);
+    expect(a.text).not.toMatch(/you meet every listed criterion/);
+    expect(a.text).toMatch(/below the minimum of 42/);
+  });
+  it("says plainly when there is no verified data", () => {
+    const a = fundingAnswer({ id: "u-none", name: "Nowhere College", country: "Canada" }, FUNDING);
+    expect(a.kind).toBe("not_found");
+    expect(a.text).toMatch(/doesn't have verified scholarships at Nowhere College/);
+  });
+  it("composes from the dataset through the student's own data", async () => {
+    const d = data();
+    const r = await composeAnswer("what scholarships does Warwick offer?", d);
+    expect(r.routed?.intent).toBe("funding");
+    expect(d.calls).toContain("funding");
+    expect(r.answer.text).toContain("Open Merit Award");
+  });
 });

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { splitList, TOTAL_STEPS } from "@/lib/onboarding";
 import { recordStudentEvent } from "@/lib/student-events";
+import { parseFundingProfile } from "@/lib/funding-profile";
 
 // Onboarding writes to the student's OWN student_profiles row (admin-created;
 // RLS sp_update lets the student update their own). Skippable + resumable via
@@ -117,6 +118,13 @@ export async function saveOnboardingStep(formData: FormData): Promise<void> {
         list = [];
       }
       nameError = await saveOnboardingActivities(list);
+      break;
+    }
+    case 7: {
+      // Stage 17: citizenships, residency, income band, prestige, career goal.
+      const parsed = parseFundingProfile(formData);
+      if ("error" in parsed) nameError = parsed.error;
+      else Object.assign(patch, parsed.update);
       break;
     }
   }

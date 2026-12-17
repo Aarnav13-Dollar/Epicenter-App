@@ -8,6 +8,7 @@ import { AiBadge, Button, Card, Dialog, DialogContent, DialogDescription, Dialog
 import type { UniversityView } from "@/lib/university-data";
 import type { RecommendationRun, RunResult } from "@/lib/recommendations";
 import { findRecommendations } from "@/lib/actions/recommendations";
+import { addScholarshipDeadline } from "@/lib/actions/scholarship-deadline";
 import { acceptanceLabel, enrolmentLabel, monogram, NOT_VERIFIED, rankLabel, tuitionLabel } from "@/lib/university-format";
 import { BasedOn } from "@/components/shared/based-on";
 import { FitRing, Monogram } from "./fit-ring";
@@ -166,6 +167,7 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
                 {audience === "counsellor" ? " This view may draw on private notes. Don't share it with the student." : ""}</p>
             </div>
           ) : null}
+          {mode && run?.funding ? <FundingPrompts funding={run.funding} you={audience === "student"} /> : null}
           {visible.length === 0 ? (
             <Card><p className="text-sm text-ink-secondary">
               {mode === "competitive" ? "No verified target or safety options match yet. This fills in as predicted grades and university data are added." : "No universities match. Try clearing a filter."}
@@ -192,7 +194,7 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
                       </div>
                       <p className="mt-1 flex items-center gap-1 text-sm text-ink-secondary"><MapPin className="size-3.5" aria-hidden />{[u.city, u.country].filter(Boolean).join(", ")}</p>
                     </div>
-                    {r ? <div className="flex items-center gap-3"><StatusPill status={r.band} /><FitRing pct={r.fitPct} /></div> : null}
+                    {r ? <div className="flex items-center gap-3">{r.funding?.length ? <FundingLabel label={r.label} /> : <StatusPill status={r.band} />}<FitRing pct={r.fitPct} /></div> : null}
                   </div>
                   <dl className="mt-4 grid grid-cols-3 gap-4">
                     {([["Acceptance", acceptanceLabel(u)], ["Students", enrolmentLabel(u)], ["Tuition (international)", tuitionLabel(u)]] as const).map(([k, v]) => (
@@ -208,6 +210,7 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
                       <span>{r.explanation?.line ?? [...r.reasons.slice(0, 1), ...r.reasons.slice(1).sort((a, b) => lead(b) - lead(a))].slice(0, 4).map((x) => x.text).join(". ")}</span>
                     </div>
                   ) : null}
+                  {r ? <FundingDetail r={r} you={audience === "student"} studentId={studentId} /> : null}
                 </Card></li>
               );
             })}
@@ -239,6 +242,73 @@ export function UniversitiesBrowser({ universities, studentId, audience, initial
           </table>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+// ---- Stage 17: funding ------------------------------------------------------
+// Every route comes from a verified row with its own official source, and is shown
+// only when the student meets every criterion (the engine checks eligibility first).
+
+function FundingLabel({ label }: { label: RunResult["label"] }) {
+  return <span data-testid="funding-label" className="rounded-pill border border-yellow bg-glass-heavy px-3 py-1 text-xs font-bold text-ink shadow-glass">{label}</span>;
+}
+
+function FundingDetail({ r, you, studentId }: { r: RunResult; you: boolean; studentId: string }) {
+  const routes = r.funding ?? [];
+  const exams = r.missingExams ?? [];
+  if (!routes.length && !exams.length) return null;
+  return (
+    <div className="mt-3 flex flex-col gap-2 text-sm" data-testid="funding-detail">
+      {routes.map((f) => (
+        <div key={`${f.kind}:${f.route}`} className="rounded-lg bg-surface-muted px-3 py-2">
+          <p className="font-semibold text-ink">{f.route}{f.amountText ? <span className="font-normal text-ink-secondary">, {f.amountText}</span> : null}{f.deadlineText || f.deadline ? <span className="font-normal text-ink-secondary">. Deadline: {f.deadlineText ?? f.deadline}</span> : null}</p>
+          <p className="text-ink-secondary">Qualifies because {f.qualifiesBecause.join("; ")}.{" "}
+            {f.sourceUrl ? <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-yellow decoration-2 underline-offset-2">Official page</a> : null}
+          </p>
+          {f.scholarshipId && f.deadline ? <AddDeadline studentId={studentId} scholarshipId={f.scholarshipId} you={you} /> : null}
+        </div>
+      ))}
+      {exams.map((e) => (
+        <p key={e} className="text-ink-secondary">Needs the {e}, which isn&rsquo;t on {you ? "your" : "their"} record yet, so this isn&rsquo;t counted as a likely option.</p>
+      ))}
+    </div>
+  );
+}
+
+function FundingPrompts({ funding, you }: { funding: NonNullable<RecommendationRun["funding"]>; you: boolean }) {
+  if (!funding.questions.length && !funding.external.length) return null;
+  return (
+    <Card className="p-5" data-testid="funding-prompts">
+      {funding.questions.length ? (
+        <>
+          <p className="font-bold text-ink">{you ? "A few answers could open funding you may qualify for" : "Ask the student, to check funding they may qualify for"}</p>
+          <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm text-ink-secondary">{funding.questions.map((q) => <li key={q.key}>{q.text}</li>)}</ul>
+          {you ? <Link href="/student/profile#funding" className="mt-3 inline-block text-sm font-semibold text-ink underline decoration-yellow decoration-2 underline-offset-2">Answer on My Profile</Link> : null}
+        </>
+      ) : null}
+      {funding.external.length ? (
+        <div className={funding.questions.length ? "mt-4 border-t border-border-soft pt-3" : ""}>
+          <p className="font-bold text-ink">Scholarships not tied to one university</p>
+          <ul className="mt-2 flex flex-col gap-2 text-sm">{funding.external.map((f) => (
+            <li key={f.route}><span className="font-semibold text-ink">{f.route}</span>{f.amountText ? `, ${f.amountText}` : ""}. <span className="text-ink-secondary">Qualifies because {f.qualifiesBecause.join("; ")}.</span>{" "}
+              {f.sourceUrl ? <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-yellow decoration-2 underline-offset-2">Official page</a> : null}</li>
+          ))}</ul>
+        </div>
+      ) : null}
+    </Card>
+  );
+}
+
+function AddDeadline({ studentId, scholarshipId, you }: { studentId: string; scholarshipId: string; you: boolean }) {
+  const [state, setState] = useState<"idle" | "busy" | "done" | string>("idle");
+  if (state === "done") return <p className="mt-1 text-ink-secondary" role="status">Added to {you ? "your" : "their"} roadmap, under Scholarships.</p>;
+  return (
+    <div className="mt-1 flex items-center gap-3">
+      <Button size="sm" variant="tertiary" disabled={state === "busy"} onClick={async () => { setState("busy"); const r = await addScholarshipDeadline(studentId, scholarshipId); setState(r.ok ? "done" : r.error ?? "error"); }}>
+        Add the deadline to {you ? "my" : "their"} roadmap
+      </Button>
+      {state !== "idle" && state !== "busy" ? <span role="alert" className="text-error-ink">{state}</span> : null}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 // chips, suggested next steps and the records it used. With Gemini off, these
 // ARE the answers; with it on, Gemini may only reword them (grounding-checked).
 import type { ChatAnswer, ChatSource, ChatSuggestion, HelpArticle, SafetyLevel } from "../../../../packages/ai/src/student-chat";
+import { checkScholarship, FUNDING_QUESTIONS, schemesFor, type AidPolicy, type EligibilityFacts, type Scholarship } from "../../../../packages/ai/src/funding";
 
 export const DAILY_LIMIT = 30;
 
@@ -169,7 +170,6 @@ export function universityAnswer(q: string, u: UniversityRec, onList: ShortlistR
     { key: "where", asks: /where|location|city|campus|country|located/, label: "location", value: `${u.name} is in ${[u.city, u.country].filter(Boolean).join(", ")}${u.setting ? ` (${u.setting} campus)` : ""}.` },
     { key: "courses", asks: /course|courses|major|majors|program|programme|subjects? (do|does|can)|offer|study/, label: "courses", value: (u.flagship.length || u.courses.length) ? `Courses on record include ${list((u.flagship.length ? u.flagship : u.courses).slice(0, 8))}.` : null },
     { key: "system", asks: /apply|application system|ucas|common app|how to apply/, label: "application system", value: u.applicationSystem ? `You apply through ${u.applicationSystem}.` : null },
-    { key: "scholarship", asks: /scholarship|financial aid|funding|bursar/, label: "scholarships", value: u.scholarships.length ? `Scholarships on record: ${list(u.scholarships.slice(0, 5))}.` : null },
   ];
   let asked = fields.filter((f) => f.asks.test(ql));
   const overview = !asked.length;
@@ -237,4 +237,55 @@ export function supportAnswer(level: SafetyLevel, counsellor: string | null): Ch
     ? `I'm really glad you told me. What you've written sounds serious, and you deserve help from a person right now. Please reach out to ${who} or a trusted adult right now, such as a parent, relative or teacher. If you are in danger or might act on these thoughts, call 112 now. You can also call Tele-MANAS on 14416, free, any time. The school's support contact is below.`
     : `Thank you for telling me. That sounds like a lot to carry, and you don't have to carry it alone. It could really help to talk to ${who} or an adult you trust, such as a parent, relative or teacher. If it ever feels like too much, you can call Tele-MANAS on 14416, free, any time, or 112 in an emergency. The school's support contact is below.`;
   return { kind: "support", text, sources: [], suggestions: [{ label: "Message your counsellor", href: "/student/notes" }], records: [] };
+}
+
+// ---------- Scholarships and funding (Stage 17) ----------
+// Eligibility first: a scheme is offered only when the student meets every
+// criterion on record (checkScholarship). Unknown citizenship, income or
+// residency becomes a question; schemes the student doesn't qualify for are
+// counted, never offered. Every fact comes from a verified row with its source.
+export interface FundingRec { facts: EligibilityFacts; scholarships: Scholarship[]; aid: Map<string, AidPolicy>; today: string }
+
+export function fundingAnswer(u: Pick<UniversityRec, "id" | "name" | "country"> | null, f: FundingRec): ChatAnswer {
+  const schemes = u ? schemesFor(u, f.scholarships) : f.scholarships;
+  const checked = schemes.map((s) => ({ s, c: checkScholarship(f.facts, s, { today: f.today }) }));
+  const ok = checked.filter((x) => x.c.ok);
+  const open = checked.filter((x) => !x.c.ok && !x.c.failed.length);
+  const out = checked.filter((x) => x.c.failed.length);
+  const askKeys = [...new Set(open.flatMap((x) => x.c.ask))];
+  const policy = u ? f.aid.get(u.id) ?? null : null;
+  const where = u ? ` at ${u.name}` : "";
+  const parts: string[] = [];
+  const sources: ChatSource[] = [];
+  const records: unknown[] = [];
+
+  if (policy) {
+    const facts = [
+      policy.needBlindInternational === true ? "need-blind for international applicants" : policy.needBlindInternational === false ? "not need-blind for international applicants" : null,
+      policy.meetsFullNeedInternational === true ? "meets full demonstrated need for international students" : null,
+      policy.meetsFullNeedDomestic === true ? "meets full demonstrated need for US citizens and green card holders" : null,
+    ].filter((x): x is string => Boolean(x));
+    if (facts.length) { parts.push(`On record, ${u!.name} is ${list(facts)}.`); records.push(policy); if (policy.sourceUrl) sources.push({ type: "university", label: `${u!.name}: financial aid`, href: policy.sourceUrl }); }
+  }
+  if (!schemes.length) {
+    parts.push(`Epicenter doesn't have verified scholarships${where} yet, so I won't guess. Your counsellor can help you look, and the university's own financial aid page is the place to check.`);
+  } else {
+    if (ok.length) {
+      parts.push(`From what's on your profile, you meet every listed criterion for ${plural(ok.length, "scholarship")}${where}:`);
+      for (const { s, c } of ok.slice(0, 5)) {
+        parts.push(`${s.name} (${s.provider})${s.amountText ? `, ${s.amountText}` : ""}${s.deadlineText || s.deadline ? `, deadline ${s.deadlineText ?? fmt(s.deadline!)}` : ""}. You qualify because: ${c.because.join("; ").toLowerCase() || "it has no restrictions on record"}.`);
+        sources.push({ type: "university", label: s.name, href: s.sourceUrl });
+        records.push(s);
+      }
+      parts.push("Applying is still competitive: qualifying means you can apply, not that you'll receive it.");
+    } else parts.push(`I couldn't confirm that you qualify for any of the ${plural(schemes.length, "scholarship")}${where} on record yet.`);
+    if (askKeys.length) parts.push(`To check ${open.length} more, I'd need to know: ${askKeys.map((k) => FUNDING_QUESTIONS[k]).join(" ")} You can add this on My Profile.`);
+    else if (open.length) parts.push(`${plural(open.length, "other scheme")} ${open.length === 1 ? "needs" : "need"} a counsellor to check, because something on record can't be confirmed automatically.`);
+    if (out.length) parts.push(`${plural(out.length, "other scheme")} on record ${out.length === 1 ? "doesn't" : "don't"} match your profile, for example: ${out[0]!.c.failed[0]!.toLowerCase()}.`);
+  }
+  const suggestions: ChatSuggestion[] = [
+    ...(askKeys.length ? [{ label: "Answer the funding questions", href: "/student/profile#funding" }] : []),
+    { label: "See funding on your recommendations", href: "/student/universities" },
+  ];
+  return { kind: records.length ? "answer" : "not_found", text: parts.join(" "), sources: [...sources, SRC.profile], suggestions, records };
 }

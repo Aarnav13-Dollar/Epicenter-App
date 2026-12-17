@@ -12,6 +12,7 @@ import {
 } from "@/components/onboarding/step-submit-button";
 import { ActivityListEditor } from "@/components/shared/activity-list-editor";
 import { SubjectGroupSelector } from "@/components/shared/subject-group-selector";
+import { FundingFields, type FundingAnswers } from "@/components/student/funding-profile-form";
 
 type Extracurricular = { activity?: string; role?: string; duration?: string };
 type Profile = {
@@ -22,6 +23,7 @@ type Profile = {
   intended_major: string | null;
   extracurriculars: Extracurricular[] | null;
   full_name: string | null;
+  funding?: FundingAnswers;
 };
 
 const fieldClass =
@@ -171,6 +173,10 @@ function StepField({ step, profile }: { step: number; profile: Profile }) {
             }))}
           />
         </div>
+      );
+    case 7:
+      return (
+        <FundingFields answers={profile.funding ?? { citizenships: [], residency: null, family_income_band: null, prestige_priority: null, career_goal: null }} />
       );
     default:
       return null;

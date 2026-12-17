@@ -365,9 +365,15 @@ export function scoreUniversityFit(student: FitStudent, u: FitUniversity, parts 
   const ibGapAgainst = ibCompared && student.ibPredicted !== null && ref ? student.ibPredicted < ref.points - cfg.fundingIbGap : ac.reason.code === "very_selective" && student.ibPredicted !== null && student.ibPredicted < cfg.fundingSelectiveIb;
   const ibFor = (ibCompared || ac.reason.code === "very_selective") && !ibGapAgainst;
   const testAgainst = test?.position === "below"; const testFor = test !== null && !testAgainst;
-  const plausible = (ibGapAgainst || testAgainst) && !(ibFor || testFor)
-    ? { ok: false, why: ibGapAgainst ? "aid follows admission, and the predicted IB is well below what this university asks for" : "aid follows admission, and the SAT/ACT is below this university's published range" }
-    : { ok: true };
+  // Eligibility first (Stage 17 Phase 2): unknown admissibility is not a pass. With
+  // no verified IB requirement, selectivity or test range to check the student
+  // against, a route is not attached; the counsellor sees why.
+  const evidence = ibCompared || ac.reason.code === "very_selective" || test !== null;
+  const plausible = !evidence
+    ? { ok: false, why: "aid follows admission, and there is no verified entry requirement, selectivity or test range on record to check the student against" }
+    : (ibGapAgainst || testAgainst) && !(ibFor || testFor)
+      ? { ok: false, why: ibGapAgainst ? "aid follows admission, and the predicted IB is well below what this university asks for" : "aid follows admission, and the SAT/ACT is below this university's published range" }
+      : { ok: true };
 
   const funding = student.aidNeeded
     ? universityFunding(

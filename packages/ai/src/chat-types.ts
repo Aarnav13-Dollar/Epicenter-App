@@ -23,7 +23,7 @@ export type AssistantKind = "answer" | "help" | "not_found" | "refusal" | "suppo
 
 export type Intent =
   | "greeting" | "help" | "grades" | "profile" | "roadmap" | "deadlines" | "shortlist"
-  | "applications" | "compass" | "notes" | "university" | "opportunities" | "general" | "unknown";
+  | "applications" | "compass" | "notes" | "university" | "funding" | "opportunities" | "general" | "unknown";
 
 export interface ChatAnswer {
   kind: AssistantKind;

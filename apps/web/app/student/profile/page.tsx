@@ -20,6 +20,7 @@ import { EditProfileDialog } from "@/components/counsellor/edit-profile-dialog";
 import { EditSubjectsDialog } from "@/components/student/edit-subjects-dialog";
 import { EditTestScoresDialog } from "@/components/student/edit-test-scores-dialog";
 import { CategoryPill, type ShortlistCategory } from "@/lib/status-display";
+import { FundingProfileForm, type FundingAnswers } from "@/components/student/funding-profile-form";
 
 type Profile = {
   grade: number | null;
@@ -33,6 +34,10 @@ type Profile = {
   predicted_grades: Record<string, number> | null;
   hobbies_ai_extracted: boolean | null;
   intended_major_ai_extracted: boolean | null;
+  citizenships: string[] | null;
+  residency: string | null;
+  family_income_band: FundingAnswers["family_income_band"];
+  prestige_priority: FundingAnswers["prestige_priority"];
 };
 
 const SHORTLIST_CATEGORIES: ShortlistCategory[] = ["reach", "target", "safety"];
@@ -44,7 +49,7 @@ export default async function StudentProfilePage() {
     supabase
       .from("student_profiles")
       .select(
-        "grade, age, intended_major, career_interest, subjects, hobbies, preferred_countries, test_scores, predicted_grades, hobbies_ai_extracted, intended_major_ai_extracted",
+        "grade, age, intended_major, career_interest, subjects, hobbies, preferred_countries, test_scores, predicted_grades, hobbies_ai_extracted, intended_major_ai_extracted, citizenships, residency, family_income_band, prestige_priority",
       )
       .eq("user_id", user!.id)
       .maybeSingle(),
@@ -134,6 +139,17 @@ export default async function StudentProfilePage() {
             </CardContent>
           </Card>
         </Link>
+
+        {/* Stage 17: funding answers. Recommendations ask for these instead of guessing. */}
+        <Card id="funding" className="scroll-mt-24 md:col-span-2">
+          <CardHeader>
+            <CardTitle>Funding and eligibility</CardTitle>
+            <CardDescription>Scholarships and fee rates depend on citizenship, where you live and, for need-based aid, family income. Answer what you&rsquo;re comfortable with.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FundingProfileForm answers={{ citizenships: p?.citizenships ?? [], residency: p?.residency ?? null, family_income_band: p?.family_income_band ?? null, prestige_priority: p?.prestige_priority ?? null, career_goal: p?.career_interest ?? null }} />
+          </CardContent>
+        </Card>
 
         <Suspense fallback={<Skeleton className="h-48 rounded-lg" />}><ActivitiesSlot studentId={user!.id} own /></Suspense>
 

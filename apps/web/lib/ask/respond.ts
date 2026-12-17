@@ -14,8 +14,8 @@ import { HELP_ARTICLES } from "../../../../packages/ai/src/chat-help.generated";
 import type { ChatAnswer } from "../../../../packages/ai/src/chat-types";
 import {
   ESSAY_REFUSAL, GREETING, THANKS, UNKNOWN, applicationsAnswer, compassAnswer, deadlinesAnswer, gradesAnswer, helpAnswer,
-  notesAnswer, opportunitiesAnswer, profileAnswer, roadmapAnswer, shortlistAnswer, supportAnswer, universityAnswer, unknownUniversityAnswer,
-  type ApplicationRow, type CompassRec, type GradeRow, type NoteRow, type OpportunityRec, type ProfileRec, type ShortlistRow, type TaskRow, type UniversityRec,
+  fundingAnswer, notesAnswer, opportunitiesAnswer, profileAnswer, roadmapAnswer, shortlistAnswer, supportAnswer, universityAnswer, unknownUniversityAnswer,
+  type ApplicationRow, type CompassRec, type FundingRec, type GradeRow, type NoteRow, type OpportunityRec, type ProfileRec, type ShortlistRow, type TaskRow, type UniversityRec,
 } from "./answers";
 
 /** Everything is read lazily, so a question only touches the records it needs. */
@@ -31,6 +31,8 @@ export interface AskData {
   notes(): Promise<NoteRow[]>;
   opportunities(question: string): Promise<OpportunityRec[]>;
   counsellorName(): Promise<string | null>;
+  /** Stage 17: the student's eligibility facts and the verified funding dataset. */
+  funding(): Promise<FundingRec>;
 }
 
 export interface Composed { answer: ChatAnswer; safety: SafetyLevel | null; routed: Routed | null }
@@ -64,6 +66,10 @@ async function answerFor(q: string, r: Routed, universities: UniversityRec[], d:
     case "compass": return compassAnswer(await d.compass());
     case "notes": return notesAnswer(await d.notes());
     case "opportunities": return opportunitiesAnswer(await d.opportunities(q));
+    case "funding": {
+      const u = r.university ? universities.find((x) => x.id === r.university!.id) ?? null : null;
+      return fundingAnswer(u, await d.funding());
+    }
     case "university": {
       if (!r.university) return unknownUniversityAnswer(r.unknownInstitution ?? "that university");
       const u = universities.find((x) => x.id === r.university!.id)!;

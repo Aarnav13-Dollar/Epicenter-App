@@ -16,7 +16,7 @@ export default async function OnboardingPage() {
     supabase
       .from("student_profiles")
       .select(
-        "grade, age, subjects, hobbies, intended_major, onboarding_current_step, onboarding_completed_at",
+        "grade, age, subjects, hobbies, intended_major, career_interest, citizenships, residency, family_income_band, prestige_priority, onboarding_current_step, onboarding_completed_at",
       )
       .eq("user_id", user.id)
       .maybeSingle(),
@@ -36,7 +36,7 @@ export default async function OnboardingPage() {
     <OnboardingShell step={step} totalSteps={TOTAL_STEPS}>
       <OnboardingStepForm
         step={step}
-        profile={{ ...profile, full_name: userRow?.full_name ?? null, extracurriculars: (acts ?? []).map((a) => ({ activity: a.title as string, role: (a.role as string | null) ?? "", duration: (a.duration_text as string | null) ?? "" })) }}
+        profile={{ ...profile, full_name: userRow?.full_name ?? null, funding: { citizenships: profile.citizenships ?? [], residency: profile.residency ?? null, family_income_band: profile.family_income_band ?? null, prestige_priority: profile.prestige_priority ?? null, career_goal: profile.career_interest ?? null }, extracurriculars: (acts ?? []).map((a) => ({ activity: a.title as string, role: (a.role as string | null) ?? "", duration: (a.duration_text as string | null) ?? "" })) }}
       />
     </OnboardingShell>
   );
