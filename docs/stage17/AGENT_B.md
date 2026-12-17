@@ -81,7 +81,7 @@ checkScholarship(facts, scheme, { today })  // one scheme: { ok, because, failed
 
 Each `FitResult` now also carries `label` (`"Reach" | "Target" | "Safety" | "Reach with funding" | "Target with funding" | "Safety with funding"`), `funding: FundingRoute[]` (`{kind, route, qualifiesBecause: string[], sourceUrl, scholarshipId?, amountText?, deadline?, deadlineText?}`), `fundingQuestions`, `fundingNotAttached` (counsellor detail: why a route in the data wasn't attached), `missingExams`, `likely`.
 
-`computeRun` stores `run.funding = { notes, questions, external }` (also in `recommendation_runs.basis.funding`); the context hash version moved to 7 so old cached runs recompute.
+`computeRun` stores `run.funding = { notes, questions, external }` (also in `recommendation_runs.basis.funding`). The context hash version moved to 7, and the hash now includes a stamp of the verified funding/exam reference data, so cached runs recompute when Agent C's data lands (after the 10-minute reference cache).
 
 Question texts (`FUNDING_QUESTIONS`):
 - citizenship: "Which citizenships do you hold? For example, do you hold a US or UK passport or a green card?"
@@ -116,4 +116,4 @@ Map `sat → sat`, `prestige` ("not important"/"somewhat"/"very important" → `
 ## Blocked / open
 
 - None blocked.
-- Open: gender isn't collected, so gender-restricted schemes never attach. Home-fee status (UK citizens / settled status at UK universities) isn't a route yet: it needs verified home tuition. External schemes need `destination_countries` from Agent C to attach to universities. The reference cache (10 min) and run hash don't change when Agent C adds data, so a cached run can lag new data until the student's context changes or the cache expires.
+- Open: gender isn't collected, so gender-restricted schemes never attach. Home-fee status (UK citizens / settled status at UK universities) isn't a route yet: it needs verified home tuition. External schemes need `destination_countries` from Agent C to attach to universities.

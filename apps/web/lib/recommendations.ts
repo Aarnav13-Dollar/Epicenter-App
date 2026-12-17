@@ -3,13 +3,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   activityFields, explainFits, extractPreferences, fieldMentions, FIELDS, logAiAction, recommend, traceFit,
   type BasisPart, type ExtractedPreferences, type FitStudent, type InputCategory, type FitExplanation, type FitPreferences, type FitResult,
-  type FundingNote, type FundingQuestion, type FundingRoute,
+  type FitUniversity, type FundingNote, type FundingQuestion, type FundingRoute,
 } from "@epicenter/ai";
 import {
   activityTexts, basisFor, buildStudentContext, contextToText, describeBasis, hashContext, ibPredicted, STUDENT_VISIBLE,
   type ContextAudience, type StudentContextBundle,
 } from "@/lib/student-context";
-import { loadFundingReference, loadUniversities, toFitUniversity } from "@/lib/university-data";
+import { loadFundingReference, loadUniversities, toFitUniversity, type FundingReference } from "@/lib/university-data";
 
 export type RunResult = FitResult & { explanation: FitExplanation | null; trace?: Partial<Record<InputCategory, number>> };
 export interface RunFunding { notes: FundingNote[]; questions: FundingQuestion[]; external: FundingRoute[] }
@@ -90,14 +90,21 @@ export async function readRun(supabase: SupabaseClient, studentId: string, audie
   };
 }
 
+/** Changes whenever verified funding or exam data changes, so cached runs refresh. */
+const referenceStamp = (ref: FundingReference, unis: FitUniversity[]) => JSON.stringify([
+  ref.scholarships.map((x) => [x.id, x.checkedOn, x.deadline ?? null]),
+  [...ref.aid.entries()].map(([id, a]) => [id, a.checkedOn, a.needBlindInternational, a.meetsFullNeedInternational, a.meetsFullNeedDomestic]),
+  unis.map((u) => [u.id, (u.entranceExams ?? []).length, u.tuition, u.schoolType ?? null]),
+]);
+
 /** Deterministic and quick. `ai` adds wording and fills gaps, and is only ever a second pass. */
 export async function computeRun(
   supabase: SupabaseClient, studentId: string, audience: ContextAudience, actorId: string, opts: { ai?: boolean } = {},
 ): Promise<RecommendationRun> {
   const bundle = await buildStudentContext(supabase, studentId, audience);
-  const hash = hashContext(bundle);
   const [cached, views, fundingRef] = await Promise.all([readRun(supabase, studentId, audience), loadUniversities(supabase), loadFundingReference(supabase)]);
   const universities = views.map((u) => toFitUniversity(u, fundingRef));
+  const hash = hashContext(bundle, referenceStamp(fundingRef, universities));
   const fresh = cached && cached.hash === hash ? cached : null;
   const triedLately = fresh?.aiTriedAt && Date.now() - Date.parse(fresh.aiTriedAt) < AI_RETRY_MS;
   if (fresh && (!opts.ai || fresh.run.aiUsed || triedLately)) return fresh.run;

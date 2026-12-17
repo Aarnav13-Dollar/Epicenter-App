@@ -95,9 +95,10 @@ export function toCompassSignals(row: { version: number; content: CompassContent
   return { version: row.version, fields: row.content.bridges.map((b) => b.name), summary: row.content.summary.map((c) => c.text), themes: [...new Set(row.content.interests.flatMap((c) => c.evidence).flatMap((e) => (/^I-[RIASEC]$/.test(e) ? [e.slice(2) as Riasec] : [])))] };
 }
 
-export function hashContext(bundle: StudentContextBundle): string {
-  // v7 (Stage 17): runs now carry funding routes and questions.
-  return createHash("sha256").update(JSON.stringify({ v: 7, bundle })).digest("hex");
+export function hashContext(bundle: StudentContextBundle, reference?: string): string {
+  // v7 (Stage 17): runs now carry funding routes and questions. `reference` stamps
+  // the verified reference data used, so new funding data refreshes a cached run.
+  return createHash("sha256").update(JSON.stringify({ v: 7, bundle, ...(reference ? { reference } : {}) })).digest("hex");
 }
 
 /** What the extraction step sees. No name, email or id is included, and none of the
