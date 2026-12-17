@@ -183,7 +183,8 @@ test("A7: achievements and predicted grades are added, and reach the plan", asyn
     await asStudent(page); await page.goto("/student/profile");
     await page.getByRole("button", { name: "Add an achievement" }).click();
     const d = page.getByRole("dialog"); await d.getByLabel("Title").fill(title); await d.getByLabel("Level").selectOption("national"); await d.getByLabel("Date").fill("2026-05-02"); await d.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText(title)).toBeVisible(); await expect(d).toHaveCount(0);
+    // Stage 16: the Journey card lists achievements too, so look inside the Achievements card.
+    await expect(page.locator("#achievements").getByText(title)).toBeVisible(); await expect(d).toHaveCount(0);
     await page.getByRole("button", { name: "Edit predicted grades" }).click();
     await d.getByLabel("Economics HL").fill("6"); await d.getByRole("button", { name: "Save" }).click(); await expect(d).toHaveCount(0);
     await page.goto("/student/builder");
