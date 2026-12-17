@@ -58,10 +58,6 @@
         "Authorization": "Bearer ${GITHUB_MCP_PAT}"
       }
     },
-    "supabase": {
-      "type": "http",
-      "url": "https://mcp.supabase.com/mcp?project_ref=nubnpqwmlhawibeoviap"
-    },
     "google-calendar": {
       "type": "http",
       "url": "https://calendar-mcp.googleapis.com/mcp"
@@ -90,6 +86,10 @@
         "lighthouse-mcp@latest"
       ],
       "env": {}
+    },
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=nubnpqwmlhawibeoviap&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks"
     }
   }
 }

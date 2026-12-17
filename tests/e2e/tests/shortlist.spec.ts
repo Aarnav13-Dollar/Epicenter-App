@@ -6,17 +6,38 @@ import { clientFor, CREDS, STUDENT_ID } from "../support/db";
 // "Awaiting review"; the counsellor categorises + approves it; the change
 // reflects straight back on the student's own shortlist — end to end through the
 // real RLS boundary and both real UIs.
+// Stage 11 Prompt 11.2 replaced the free-text University field with a combobox
+// over public.universities, so the suggestion has to be a REAL university
+// rather than a per-run unique string. The run therefore pre-cleans any row
+// left behind by an earlier failed run, so the row locators stay unambiguous.
+const UNI = "Cornell University";
+
 test("student suggests a university → counsellor categorises → reflects back", async ({
   page,
 }) => {
-  const uni = `Cornell ${Date.now()}`;
+  const uni = UNI;
+
+  const preClean = await clientFor(
+    CREDS.counsellor.email,
+    CREDS.counsellor.password,
+  );
+  await preClean
+    .from("shortlist_entries")
+    .delete()
+    .eq("student_id", STUDENT_ID)
+    .eq("university_name", uni);
 
   // --- Student suggests via the UI (no reach/target/safety selector) ---------
   await loginAsStudent(page);
   await page.goto("/student/shortlist");
   await page.getByRole("button", { name: "+ Suggest a University" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("University").fill(uni);
+  // The University field is a combobox. The trigger is a <button> wrapped in
+  // the "University" <label>, so the label — not the inner placeholder text —
+  // is its accessible name. Open it, search, pick the real row.
+  await dialog.getByLabel("University").click();
+  await page.getByRole("combobox").fill("Cornell");
+  await page.getByRole("option", { name: new RegExp(uni) }).first().click();
   await dialog.getByLabel("Course").fill("Applied Economics");
   await dialog.getByLabel("interested").fill("Great ag-econ track.");
   await dialog.getByRole("button", { name: "Send to Counsellor" }).click();

@@ -45,7 +45,11 @@ test("a brand-new student completes all 7 steps and lands on the sparse Home wit
   await page.getByRole("button", { name: "Next" }).click();
 
   await expect(page.getByRole("heading", { name: /EC list/i })).toBeVisible();
-  await page.fill('textarea[name="extracurriculars"]', "Robotics Club, Team Lead");
+  // Stage 11 Prompt 11.5 replaced the single free-text EC textarea with
+  // ActivityListEditor — individual aria-labelled activity cards that submit
+  // as a JSON blob through a hidden input.
+  await page.fill('input[aria-label="Activity"]', "Robotics Club");
+  await page.fill('input[aria-label="Role"]', "Team Lead");
   await page.getByRole("button", { name: "Finish" }).click();
 
   // Lands on the sparse Home — no resume banner, and the name entered at

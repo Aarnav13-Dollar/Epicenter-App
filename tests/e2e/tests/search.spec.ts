@@ -11,8 +11,12 @@ test.describe("Counsellor search", () => {
 
     await page.getByRole("button", { name: "Search students, notes," }).click();
     await page.getByRole("combobox").fill("Kabir");
-    await expect(page.getByRole("option", { name: "Kabir Singh" })).toBeVisible();
-    await page.getByRole("option", { name: "Kabir Singh" }).click();
+    // Scope to the Students CommandGroup: the same query legitimately matches
+    // a note whose meta line is the student's own name, so an unscoped
+    // option-by-name locator resolves to more than one element.
+    const students = page.getByRole("group", { name: "Students" });
+    await expect(students.getByRole("option", { name: "Kabir Singh" })).toBeVisible();
+    await students.getByRole("option", { name: "Kabir Singh" }).click();
 
     await expect(page).toHaveURL(/\/counsellor\/students\/[^/]+$/);
   });
@@ -23,7 +27,13 @@ test.describe("Counsellor search", () => {
 
     await page.getByRole("button", { name: "Search students, notes," }).click();
     await page.getByRole("combobox").fill("Oxford");
-    const result = page.getByRole("option", { name: /Oxford/ });
+    // Scope to the Applications CommandGroup, and take the first match: a
+    // student can legitimately have more than one application to universities
+    // sharing a name fragment.
+    const result = page
+      .getByRole("group", { name: "Applications" })
+      .getByRole("option", { name: /Oxford/ })
+      .first();
     await expect(result).toBeVisible();
     await result.click();
 
