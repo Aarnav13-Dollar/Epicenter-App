@@ -1,5 +1,8 @@
 # CLAUDE.md — Epicenter Education
 
+> **Company context:** Epicenter's company knowledge lives next door in `../os`. Read `../os/wiki/current-state.md` for current priorities, and `../os/AGENTS.md` for how the workspace works. This file still governs all product code. After substantial product work, record durable decisions and lessons in `../os/wiki/`, as `../os/AGENTS.md` §6 describes.
+
+
 This file is the entry point for any Claude Code session working in this repo. Read it first, every session. It tells you what this project is, what already exists, what the non-negotiable rules are, and — most importantly — what phase to build in and what "done" means for each phase. Don't skip ahead to a later phase's screens before an earlier phase's exit criteria are met.
 
 **Working style, every session:** operate in Caveman mode by default (terse output, code/commands/errors unaffected) — see `MCP_and_Skills_Setup_Guide_v1.md` for the skill itself. Refresh Graphify's index at the end of every stage, not just once. Sentry gets verified (not just installed) at the end of every stage too, from Stage 0 onward. All three are production-readiness standards for this build, not optional habits — see `Product Context/Build_Runbook_v1.md` for exactly where each applies.
