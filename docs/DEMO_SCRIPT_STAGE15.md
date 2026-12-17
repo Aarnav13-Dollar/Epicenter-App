@@ -28,3 +28,15 @@ Dashboard, Profile, Compass, Counsellor notes. Say: four pages, read-only, the C
 ## If asked
 - **AI wording missing?** Everything shown is computed from his record first. With Gemini billing on, the model rewords it.
 - **Does the AI write essays?** No. Show the refusal.
+
+## Stage 16 additions (not yet walked live; see DECISIONS_LOG Stage 16)
+Use the test accounts for anything that writes; Aniruddh is read-only here.
+- **Student → Documents.** Six categories, upload, versions. On a transcript PDF, **Read grades from this** → editable draft → **Confirm**.
+- **Student → My Profile → Activities.** Add one; completeness and matches update without a reload. **Journey** at the foot: Grade 9 → 12.
+- **Student → Roadmap → Ask for a personalised roadmap.** Shows "Waiting for your counsellor".
+- **Student → Ask Epicenter.** A starter prompt; source chips. Then "write my personal statement": it refuses.
+- **Counsellor → Students → a student → Documents.** "New" badge, the missing-items checklist, "Family can see".
+- **Counsellor → Roadmap templates.** Assign to students → preview (overlaps) → assign; **Undo** within 24 h.
+- **Counsellor → Dashboard → Awaiting your review.** The student's roadmap request; approve.
+- **Counsellor → Reports → Family reports.** A monthly draft; edit, **Approve and send** (blocked for real families until the consent decision).
+- **Head → Team → Academic year.** **Preview changes** only; Cancel. Never commit on the demo database.
