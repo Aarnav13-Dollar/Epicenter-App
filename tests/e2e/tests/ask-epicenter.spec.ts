@@ -18,7 +18,7 @@ async function login(page: Page, who: string, home: string) {
   await page.waitForURL(`**${home}`);
 }
 async function ask(page: Page, question: string) {
-  const box = page.getByLabel("Ask Epicenter a question");
+  const box = page.getByLabel("Ask Demis a question");
   await box.fill(question);
   const response = page.waitForResponse((r) => r.url().endsWith("/api/ask"));
   await box.press("Enter");
@@ -36,10 +36,10 @@ const lastAnswer = (page: Page) => page.getByTestId("ask-answer").last();
 test.describe.configure({ mode: "serial" });
 test.use({ viewport: { width: 1440, height: 900 } });
 
-test("a student opens Ask Epicenter from the sidebar, picks a starter prompt, and the answer streams in with its sources", async ({ page }) => {
+test("a student opens Demis from the sidebar, picks a starter prompt, and the answer streams in with its sources", async ({ page }) => {
   await login(page, "s16d-student1", "/student/home");
-  await page.getByRole("link", { name: "Ask Epicenter" }).click();
-  await expect(page.getByRole("heading", { name: "Ask Epicenter", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Demis" }).click();
+  await expect(page.getByRole("heading", { name: "Demis", level: 1 })).toBeVisible();
   await expect(page.getByRole("note")).toContainText("AI answers are temporarily limited");
   await shot(page, "ask-empty-1440.png", true);
 
@@ -71,7 +71,7 @@ test("a student opens Ask Epicenter from the sidebar, picks a starter prompt, an
   await expect(page).toHaveURL(/\/student\/ask\?c=[0-9a-f-]{36}$/);
   // The screen reader hears the finished answer once, not every chunk.
   await expect(page.getByRole("status").filter({ hasText: "Epicenter replied: Coming up" })).toHaveCount(1);
-  await expect(page.getByLabel("Ask Epicenter a question")).toBeFocused();
+  await expect(page.getByLabel("Ask Demis a question")).toBeFocused();
 });
 
 test("it says plainly when something isn't in the student's data, refuses essays, and never surfaces a private note", async ({ page }) => {
@@ -101,7 +101,7 @@ test("it says plainly when something isn't in the student's data, refuses essays
   const url = page.url();
   await page.getByRole("button", { name: "New chat" }).click();
   await expect(page.getByRole("heading", { name: "What would you like to know?" })).toBeVisible();
-  await expect(page.getByLabel("Ask Epicenter a question")).toBeFocused();
+  await expect(page.getByLabel("Ask Demis a question")).toBeFocused();
   await page.getByRole("complementary", { name: "History" }).getByRole("link", { name: /What's my SAT score/ }).first().click();
   await expect(page).toHaveURL(url);
   await expect(page.getByTestId("ask-answer")).toHaveCount(5);
@@ -154,7 +154,7 @@ test("on a phone the composer stays pinned and nothing scrolls sideways", async 
   await ask(page, "What should I work on next?");
   await ask(page, "How do I mark a task done?");
   await expect(lastAnswer(page)).toContainText("Waiting for counsellor review");
-  const box = (await page.getByLabel("Ask Epicenter a question").boundingBox())!;
+  const box = (await page.getByLabel("Ask Demis a question").boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(844);
   expect(box.y).toBeGreaterThan(500);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AskChat, type ChatTurn, type ConversationItem } from "@/components/ask/ask-chat";
 import { DAILY_LIMIT } from "@/lib/ask/answers";
 
-export const metadata = { title: "Ask Epicenter" };
+export const metadata = { title: "Demis" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 // Stage 16, item 9. Conversations are read through the student's own

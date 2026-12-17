@@ -42,10 +42,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
   {
     "slug": "ask-epicenter",
-    "title": "What Ask Epicenter can do",
+    "title": "What Demis can do",
     "kind": "platform",
     "link": "/student/ask",
     "keywords": [
+      "demis",
       "ask epicenter",
       "chat",
       "assistant",
@@ -58,7 +59,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "private",
       "who can see"
     ],
-    "body": "Ask Epicenter answers questions about using Epicenter, about your own records (profile, grades, roadmap, deadlines, shortlist, applications and your released Compass), and about the universities and opportunities in Epicenter's own database. It only states facts it finds in those records. If something isn't there, it says so.\n\nIt can't change anything for you. When it suggests a step, it links you to the page where you do it yourself.\n\nIt won't write essays, personal statements or papers, but it can explain what they need and help you plan your own.\n\nYou can ask 30 questions a day. Your conversations are saved under History, and only you can see them. The one exception: if a message sounds like you might not be safe, your counsellor can see that conversation so they can check in."
+    "body": "Demis, the Epicenter assistant, answers questions about using Epicenter, about your own records (profile, grades, roadmap, deadlines, shortlist, applications and your released Compass), and about the universities and opportunities in Epicenter's own database. It only states facts it finds in those records. If something isn't there, it says so.\n\nIt can't change anything for you. When it suggests a step, it links you to the page where you do it yourself.\n\nIt won't write essays, personal statements or papers, but it can explain what they need and help you plan your own.\n\nYou can ask 30 questions a day. Your conversations are saved under History, and only you can see them. The one exception: if a message sounds like you might not be safe, your counsellor can see that conversation so they can check in."
   },
   {
     "slug": "assessments-compass",
@@ -129,7 +130,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "dashboard",
       "search"
     ],
-    "body": "The sidebar on the left has every page: Home, Roadmap, Assessments, Profile Builder, Notes, Universities, College Shortlist, Alumni Network, My Application, My Calendar, Family, My Profile and Ask Epicenter.\n\nHome shows your To Do list, recent notes your counsellor has shared and your shortlist. The search box at the top finds notes, roadmap tasks and shortlist entries. The bell next to it opens your notifications."
+    "body": "The sidebar on the left has every page: Home, Roadmap, Assessments, Profile Builder, Notes, Universities, College Shortlist, Alumni Network, My Application, My Calendar, Family, My Profile and Demis (the assistant).\n\nHome shows your To Do list, recent notes your counsellor has shared and your shortlist. The search box at the top finds notes, roadmap tasks and shortlist entries. The bell next to it opens your notifications."
   },
   {
     "slug": "guide-application-systems",

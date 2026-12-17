@@ -218,7 +218,7 @@ export const ESSAY_REFUSAL: ChatAnswer = {
 };
 
 export function limitAnswer(): ChatAnswer {
-  return { kind: "limit", text: `You've used today's ${DAILY_LIMIT} questions. Ask Epicenter resets at midnight, India time. Your counsellor can still help in the meantime.`, sources: [], suggestions: [{ label: "Message your counsellor", href: "/student/notes" }], records: [] };
+  return { kind: "limit", text: `You've used today's ${DAILY_LIMIT} questions. Demis resets at midnight, India time. Your counsellor can still help in the meantime.`, sources: [], suggestions: [{ label: "Message your counsellor", href: "/student/notes" }], records: [] };
 }
 
 /** A supportive, fixed reply. No AI is ever involved in these. */

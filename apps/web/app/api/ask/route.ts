@@ -15,13 +15,13 @@ export const maxDuration = 60;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const json = (body: unknown, status: number) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-// Ask Epicenter. A route handler, not a server action: it streams, and Next runs a
+// Demis (the student chat, Stage 16 item 9; first built as "Ask Epicenter"). A route handler, not a server action: it streams, and Next runs a
 // page's actions one at a time (a slow answer would hold up every other click).
 // Every read and write goes through the student's own RLS-scoped client.
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
   if (!user) return json({ error: "Sign in first." }, 401);
-  if (user.role !== "student") return json({ error: "Ask Epicenter is for students." }, 403);
+  if (user.role !== "student") return json({ error: "Demis is for students." }, 403);
 
   const body = (await req.json().catch(() => ({}))) as { message?: unknown; conversationId?: unknown };
   const message = typeof body.message === "string" ? body.message.replace(/\s+$/g, "").trim() : "";

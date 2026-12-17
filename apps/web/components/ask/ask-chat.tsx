@@ -139,8 +139,8 @@ export function AskChat({ conversationId, conversations: initialConversations, i
       <section aria-labelledby="ask-title" className="flex min-h-[calc(100dvh-7.5rem)] min-w-0 flex-col">
         <header className="flex flex-wrap items-end justify-between gap-3 pb-4">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wide text-ink-secondary">Ask Epicenter</p>
-            <h1 id="ask-title" className="mt-1 text-3xl font-bold tracking-tight text-ink">Ask Epicenter</h1>
+            <p className="text-xs font-bold uppercase tracking-wide text-ink-secondary">Your Epicenter assistant</p>
+            <h1 id="ask-title" className="mt-1 text-3xl font-bold tracking-tight text-ink">Demis</h1>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="tertiary" size="sm" className="xl:hidden" onClick={() => setHistoryOpen(true)}><History aria-hidden />History</Button>
@@ -188,7 +188,7 @@ export function AskChat({ conversationId, conversations: initialConversations, i
           <form className="mx-auto w-full max-w-[760px]" onSubmit={(e) => { e.preventDefault(); void send(draft); }}>
             {error ? <p role="alert" className="mb-2 rounded-md border border-error-border bg-error-bg px-3 py-2 text-[13px] text-error-ink">{error}</p> : null}
             <div className="flex items-end gap-2 rounded-xl border border-border-strong bg-surface-raised p-2 pl-4 shadow-glass transition-shadow duration-150 focus-within:border-ink/40 focus-within:shadow-glass-float">
-              <label htmlFor="ask-input" className="sr-only">Ask Epicenter a question</label>
+              <label htmlFor="ask-input" className="sr-only">Ask Demis a question</label>
               <textarea
                 id="ask-input" ref={input} rows={1} value={draft} maxLength={1000}
                 onChange={(e) => { setDraft(e.target.value); resize(); }}
@@ -222,7 +222,7 @@ export function AskChat({ conversationId, conversations: initialConversations, i
         <DialogContent className="max-h-[80dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>History</DialogTitle>
-            <DialogDescription>Your past conversations with Ask Epicenter.</DialogDescription>
+            <DialogDescription>Your past conversations with Demis.</DialogDescription>
           </DialogHeader>
           {history}
         </DialogContent>

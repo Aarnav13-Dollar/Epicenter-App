@@ -1,11 +1,11 @@
 ---
 slug: ask-epicenter
-title: What Ask Epicenter can do
+title: What Demis can do
 kind: platform
 link: /student/ask
-keywords: ask epicenter, chat, assistant, what can you do, who are you, help, limit, questions left, history, private, who can see
+keywords: demis, ask epicenter, chat, assistant, what can you do, who are you, help, limit, questions left, history, private, who can see
 ---
-Ask Epicenter answers questions about using Epicenter, about your own records (profile, grades, roadmap, deadlines, shortlist, applications and your released Compass), and about the universities and opportunities in Epicenter's own database. It only states facts it finds in those records. If something isn't there, it says so.
+Demis, the Epicenter assistant, answers questions about using Epicenter, about your own records (profile, grades, roadmap, deadlines, shortlist, applications and your released Compass), and about the universities and opportunities in Epicenter's own database. It only states facts it finds in those records. If something isn't there, it says so.
 
 It can't change anything for you. When it suggests a step, it links you to the page where you do it yourself.
 

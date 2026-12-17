@@ -19,7 +19,7 @@ export async function SafetyChatsSlot({ studentId }: { studentId: string }) {
   return (
     <Card data-testid="safety-chats" className="border-border-strong">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><LifeBuoy className="size-4" aria-hidden />Ask Epicenter: safety conversations</CardTitle>
+        <CardTitle className="flex items-center gap-2"><LifeBuoy className="size-4" aria-hidden />Demis: safety conversations</CardTitle>
         <CardDescription>
           A message here sounded like the student may need support, so they were pointed to you and a trusted adult and given the school&rsquo;s support contact. No AI replied. The student is told you can see these. Other chats stay private to them.
         </CardDescription>
