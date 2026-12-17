@@ -22,7 +22,8 @@ import glob, json, os, shutil, subprocess, sys, wave
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
-OUTER = os.path.abspath(os.path.join(ROOT, ".."))
+# Films, voice takes and music live in the company OS since the Dec 2026 move.
+OUTER = os.path.abspath(os.path.join(ROOT, "..", "os", "assets", "films"))
 DD = os.path.join(ROOT, "film-out/demo-day")
 WORK = os.path.join(DD, "work-v2")
 V1 = os.path.join(DD, "Demo Day Pitch Video.mp4")

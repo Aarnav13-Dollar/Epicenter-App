@@ -3,7 +3,7 @@
 ## Start it
 
 ```
-cd ~/Desktop/Epicenter-Architecture/Epicenter-Architecture
+cd ~/Desktop/Epicenter/app
 pnpm demo
 ```
 

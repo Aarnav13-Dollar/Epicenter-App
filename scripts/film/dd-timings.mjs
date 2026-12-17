@@ -32,7 +32,9 @@ const OUT = join(root, "film-out/demo-day/vo-timings.json");
 const args = process.argv.slice(2);
 const val = (n) => args.find((a) => a.startsWith(`--${n}=`))?.split("=").slice(1).join("=");
 const REAL = args.includes("--real");
-const VO_DIR = val("vo") ?? [join(root, "../VO updated"), join(root, "../VO Demo Day"), join(root, "../Demo Day VO")].find((d) => existsSync(d));
+// Films, voice takes and music live in the company OS since the Dec 2026 move: ../os/assets/films.
+const FILMS = join(root, "../os/assets/films");
+const VO_DIR = val("vo") ?? [join(FILMS, "VO updated"), join(FILMS, "VO Demo Day"), join(FILMS, "Demo Day VO")].find((d) => existsSync(d));
 const MODEL = val("model") ?? process.env.WHISPER_MODEL;
 const FRAME = 1000 / 30;
 const SECTION_OVERLAP = 600; // ms the product scenes overlap in dd-product-section
@@ -151,7 +153,7 @@ const out = { status: REAL ? "real" : "placeholder", generated: new Date().toISO
 let at = 0;
 const tmpRoot = REAL ? mkdtempSync(join(tmpdir(), "dd-vo-")) : null;
 if (REAL && !MODEL) { console.error("Real mode needs a local whisper.cpp model: --model=/path/ggml-small.en.bin (or WHISPER_MODEL)."); process.exit(1); }
-if (REAL && !VO_DIR) { console.error("No VO folder (../VO updated, ../VO Demo Day or ../Demo Day VO)."); process.exit(1); }
+if (REAL && !VO_DIR) { console.error("No VO folder (../os/assets/films/VO updated, VO Demo Day or Demo Day VO)."); process.exit(1); }
 const diff = [];
 for (const s of SCENES) {
   let ms = s.ms, vo = null;
@@ -190,7 +192,7 @@ for (const s of SCENES) {
       else if (rule === "flow") ms = ws.at(-1).end + 300 + SECTION_OVERLAP; // from the last spoken word, not the room tone
       else ms = s.voIn + speech + Number(rule.split("+")[1]);
       ms = frames(ms);
-      vo = { file: file.slice(join(root, "..").length + 1), take, in: s.voIn, trimIn, trimOut, takeMs: e.dur, speechStart: s.voIn, speechEnd: s.voIn + speech, script: s.vo, text: ws.map((w) => w.w).join(" "), words: ws };
+      vo = { file: file.slice(FILMS.length + 1), take, in: s.voIn, trimIn, trimOut, takeMs: e.dur, speechStart: s.voIn, speechEnd: s.voIn + speech, script: s.vo, text: ws.map((w) => w.w).join(" "), words: ws };
       diff.push(`${s.n}  script: ${s.vo}\n    spoken: ${vo.text}${rule === "fixed" && ms > s.ms ? `\n    (scene lengthened ${s.ms} → ${Math.round(ms)} ms to fit the take)` : ""}`);
     } else vo = { file: null, take, in: s.voIn, trimIn: null, trimOut: null, takeMs: null, script: s.vo, text: s.vo, words: placeholder(s) };
   }
