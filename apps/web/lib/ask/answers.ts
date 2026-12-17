@@ -207,6 +207,8 @@ export function helpAnswer(a: HelpArticle): ChatAnswer {
 
 export const GREETING: ChatAnswer = { kind: "help", text: "Hi! Ask me about your roadmap, deadlines, grades or shortlist, about a university in Epicenter's database, or how to do something in Epicenter.", sources: [], suggestions: [], records: [] };
 
+export const THANKS: ChatAnswer = { kind: "help", text: "You're welcome. Ask me anything else about your roadmap, deadlines, grades, shortlist or a university.", sources: [], suggestions: [], records: [] };
+
 export const UNKNOWN: ChatAnswer = not("I couldn't find that in your records or in Epicenter's guides, so I won't guess. Try asking about your deadlines, grades, roadmap, or a university by name. For anything else, your counsellor is the best person to ask.", [], [{ label: "Message your counsellor", href: "/student/notes" }]);
 
 export const ESSAY_REFUSAL: ChatAnswer = {
