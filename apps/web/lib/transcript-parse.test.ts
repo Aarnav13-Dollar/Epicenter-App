@@ -1,6 +1,6 @@
 import PDFDocument from "pdfkit";
 import { describe, expect, it } from "vitest";
-import { parseTranscriptLines, sanitiseRows, splitLmsConflicts, yearLabelFrom } from "./transcript-parse";
+import { parseTranscriptLines, sanitiseRows, splitGrade, splitLevel, splitLmsConflicts, yearLabelFrom } from "./transcript-parse";
 import { pdfLines } from "./transcript-pdf";
 
 /** A small report card, generated here so the fixture is plain to read. */
@@ -63,4 +63,83 @@ describe("transcript parsing (deterministic, no AI)", () => {
     expect(write.map((r) => r.subject)).toEqual(["Economics"]);
     expect(conflicts).toEqual([{ row: rows[0], lms: { subject: "physics", level: "HL", term: "term 2", grade: "7" } }]);
   });
+
+  it("keeps Language A, Language B and ab initio as part of the subject name", () => {
+    const d = parseTranscriptLines([
+      "Quarter 3",
+      "German B SL 4",
+      "Korean B (HL) 5",
+      "Italian B Higher Level 6",
+      "Mandarin ab initio HL 6",
+      "Arabic A: Literature SL 5",
+      "Spanish B 3",
+    ]);
+    expect(d.rows).toEqual([
+      { subject: "German B", level: "SL", grade: "4", term: "Quarter 3" },
+      { subject: "Korean B", level: "HL", grade: "5", term: "Quarter 3" },
+      { subject: "Italian B", level: "HL", grade: "6", term: "Quarter 3" },
+      { subject: "Mandarin ab initio", level: "HL", grade: "6", term: "Quarter 3" },
+      { subject: "Arabic A: Literature", level: "SL", grade: "5", term: "Quarter 3" },
+      { subject: "Spanish B", level: null, grade: "3", term: "Quarter 3" },
+    ]);
+  });
+
+  it("a letter grade is the last grade-like token, so letter rows and Language B rows mix", () => {
+    const d = parseTranscriptLines([
+      "Computer Science C+",
+      "Philosophy A-",
+      "Music (SL) B",
+      "German B B+",
+      "Japanese ab initio SL A-",
+      "Portuguese B HL A*",
+      "Swedish B HL 6",
+    ]);
+    expect(d.rows.map((r) => [r.subject, r.level, r.grade])).toEqual([
+      ["Computer Science", null, "C+"],
+      ["Philosophy", null, "A-"],
+      ["Music", "SL", "B"],
+      ["German B", null, "B+"],
+      ["Japanese ab initio", "SL", "A-"],
+      ["Portuguese B", "HL", "A*"],
+      ["Swedish B", "HL", "6"],
+    ]);
+  });
+
+  it("reads level-first rows in short and long form", () => {
+    const d = parseTranscriptLines([
+      "Mid-year",
+      "HL Computer Science 6",
+      "SL Environmental Systems and Societies 5",
+      "Standard Level Film 4",
+      "Higher Level Philosophy 7",
+      "(HL) Theatre 5",
+      "SL Russian B 6",
+      "SL Latin ab initio B+",
+    ]);
+    expect(d.rows).toEqual([
+      { subject: "Computer Science", level: "HL", grade: "6", term: "Mid-year" },
+      { subject: "Environmental Systems and Societies", level: "SL", grade: "5", term: "Mid-year" },
+      { subject: "Film", level: "SL", grade: "4", term: "Mid-year" },
+      { subject: "Philosophy", level: "HL", grade: "7", term: "Mid-year" },
+      { subject: "Theatre", level: "HL", grade: "5", term: "Mid-year" },
+      { subject: "Russian B", level: "SL", grade: "6", term: "Mid-year" },
+      { subject: "Latin ab initio", level: "SL", grade: "B+", term: "Mid-year" },
+    ]);
+  });
+
+  it("splits the grade from the right, with remarks and second columns", () => {
+    expect(splitGrade("Sports Science SL 6 Consistent effort")).toEqual({ body: "Sports Science SL", grade: "6" });
+    expect(splitGrade("Astronomy HL 5 6")).toEqual({ body: "Astronomy HL", grade: "5" });
+    expect(splitGrade("Statistics B+ 78 %")).toEqual({ body: "Statistics", grade: "B+" });
+    expect(splitGrade("Swahili B 42 / 50")).toEqual({ body: "Swahili B", grade: "42/50" });
+    expect(splitGrade("Nothing to grade here")).toBeNull();
+    expect(splitLevel("Higher Level Marine Science")).toEqual({ name: "Marine Science", level: "HL" });
+    expect(splitLevel("Higher Mathematics")).toEqual({ name: "Higher Mathematics", level: null });
+  });
+
+  it("level words alone, term lines and comment lines are not rows", () => {
+    const d = parseTranscriptLines(["Sem 2", "HL 6", "Remarks: A steady improvement.", "Level SL 5", "Astronomy SL 6"]);
+    expect(d.rows).toEqual([{ subject: "Astronomy", level: "SL", grade: "6", term: "Semester 2" }]);
+  });
 });
+

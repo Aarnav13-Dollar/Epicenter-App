@@ -7,11 +7,20 @@ export type GradeLevel = "HL" | "SL" | "Core" | "Other";
 export interface DraftRow { subject: string; level: GradeLevel | null; grade: string; term: string }
 export interface TranscriptDraft { rows: DraftRow[]; yearLabel: string | null }
 
-const GRADE = String.raw`(?:[1-7]|A\*|[A-F][+-]?|\d{1,3}(?:\.\d{1,2})?\s?%|\d{1,3}\s?\/\s?\d{1,3})`;
 const LEVEL = String.raw`(?:HL|SL|Higher(?: Level)?|Standard(?: Level)?|Core)`;
-// "Physics HL 7", "Mathematics: Analysis and Approaches  HL  6", "Chemistry (SL) B+", "English 87%".
-const ROW = new RegExp(String.raw`^(?<subject>[A-Za-z][A-Za-z0-9&:,.'’()\/\- ]{1,80}?)\s+(?:\(?(?<level>${LEVEL})\)?\s+)?(?<grade>${GRADE})(?:\s+(?<rest>.{0,40}))?$`, "i");
-const NOT_A_SUBJECT = /^(subject|course|name|student|total|average|overall|attendance|grade|level|term|semester|year|date|page|signature|principal|teacher|comments?|remarks?|rank|class|section|points?|gpa|cgpa|school|candidate|dob|date of birth|ib total|diploma)\b/i;
+// Grade tokens. Numbers (IB 1-7, percentages, fractions) are unambiguous; a
+// capital letter is only a grade by position, because "Hindi B" and
+// "English A" are subject names (Language A/B), not grades.
+const NUMERIC_GRADE = /^(?:[1-7]|\d{1,3}(?:\.\d{1,2})?%|\d{1,3}\/\d{1,3})$/;
+const LETTER_GRADE = /^(?:A\*|[A-F][+-]?)$/;
+/** A bare A or B can end a subject name (Language A, Language B); B+, C or A* cannot. */
+const SUBJECT_SUFFIX = /^[AB]$/;
+const SUBJECT_CHARS = /^\(?[A-Za-z][A-Za-z0-9&:,.'’()\/\- ]{1,100}$/;
+// A level column on either side of the name: "Physics HL", "Chemistry (SL)",
+// "Biology Higher Level", and level-first "SL Chemistry", "Higher Level Economics".
+const LEVEL_AFTER = new RegExp(String.raw`\s*\(?\b(${LEVEL})\b\)?\s*$`, "i");
+const LEVEL_BEFORE = /^\(?(HL|SL|Higher Level|Standard Level)\)?[\s:\-–]+(?=[A-Za-z])/i;
+const NOT_A_SUBJECT = /^(subject|course|name|student|total|average|overall|attendance|grade|level|term|semester|year|date|page|signature|principal|teacher|comments?|remarks?|rank|class|section|points?|gpa|cgpa|school|candidate|dob|quarter|sem|date of birth|ib total|diploma)\b/i;
 const TERM_LINE = /\b(term\s*[1-4ivx]+|semester\s*[12]|sem\s*[12]|mid[-\s]?year|mid[-\s]?term|end[-\s]of[-\s]year|final|predicted|quarter\s*[1-4]|q[1-4])\b/i;
 const YEAR = /\b(20\d\d)\s*[-–—\/]\s*(20)?(\d\d)\b/;
 
@@ -59,6 +68,42 @@ function gradeIsPlausible(g: string): boolean {
 }
 
 /**
+ * Find the grade on a line and split it from the rest. Reads from the right:
+ * the grade is the last grade-like token, so "Hindi B HL 7" is Hindi B at 7 and
+ * "Hindi B B+" is Hindi B at B+. A number beats a letter ("French B 6" is 6),
+ * unless the letter could not end a subject name ("Chemistry B+ 78%" is B+).
+ * Up to 40 characters of remarks may follow the grade.
+ */
+export function splitGrade(line: string): { body: string; grade: string } | null {
+  const tokens = line.replace(/(\d)\s+%/g, "$1%").replace(/(\d)\s*\/\s*(\d)/g, "$1/$2").split(" ").filter(Boolean);
+  let g = -1;
+  for (let i = tokens.length - 1; i > 0; i--) if (NUMERIC_GRADE.test(tokens[i]!)) { g = i; break; }
+  if (g > 0) {
+    // Two grade columns ("Physics 6 7"): keep the first, as the row's own grade.
+    while (g > 1 && NUMERIC_GRADE.test(tokens[g - 1]!)) g--;
+    const prev = tokens[g - 1]!;
+    if (g > 1 && LETTER_GRADE.test(prev) && !SUBJECT_SUFFIX.test(prev)) g--;
+  } else {
+    for (let i = tokens.length - 1; i > 0; i--) if (LETTER_GRADE.test(tokens[i]!)) { g = i; break; }
+  }
+  if (g < 1) return null;
+  const rest = tokens.slice(g + 1).join(" ");
+  if (rest.length > 40) return null;
+  return { body: tokens.slice(0, g).join(" "), grade: tokens[g]! };
+}
+
+/** "SL Chemistry", "Chemistry (SL)", "Hindi B Higher Level" all become a name and a level. */
+export function splitLevel(body: string): { name: string; level: GradeLevel | null } {
+  let name = cleanSubject(body);
+  let level: GradeLevel | null = null;
+  const before = name.match(LEVEL_BEFORE);
+  if (before) { level = normaliseLevel(before[1]); name = cleanSubject(name.slice(before[0].length)); }
+  const after = name.match(LEVEL_AFTER);
+  if (after && after.index! > 0) { level ??= normaliseLevel(after[1]); name = cleanSubject(name.slice(0, after.index)); }
+  return { name, level };
+}
+
+/**
  * Parse text lines (one per visual line of the document) into draft rows.
  * A line naming a term ("Term 2", "Final") sets the term for rows below it;
  * the first school year found ("2025-26") is offered as the draft's year.
@@ -72,21 +117,16 @@ export function parseTranscriptLines(lines: string[]): TranscriptDraft {
     const line = raw.replace(/\s+/g, " ").trim();
     if (!line) continue;
     yearLabel ??= yearLabelFrom(line);
-    const m = line.match(ROW);
-    const subject = m?.groups?.subject ? cleanSubject(m.groups.subject) : "";
-    const isRow = !!m && !NOT_A_SUBJECT.test(subject) && /[A-Za-z]{3,}/.test(subject) && !YEAR.test(subject) && !TERM_LINE.test(subject);
+    const parts = splitGrade(line);
+    const { name, level } = parts && SUBJECT_CHARS.test(parts.body) ? splitLevel(parts.body) : { name: "", level: null };
+    const isRow = !!name && !NOT_A_SUBJECT.test(parts!.body) && !NOT_A_SUBJECT.test(name) && /[A-Za-z]{3,}/.test(name) && !YEAR.test(name) && !TERM_LINE.test(name);
     if (!isRow) {
       const t = line.match(TERM_LINE);
       if (t && line.length <= 60) term = normaliseTerm(t[0]);
       continue;
     }
-    // A level may sit inside the subject ("Physics HL") rather than in its own column.
-    let level = normaliseLevel(m!.groups!.level);
-    let name = subject;
-    const inner = name.match(new RegExp(String.raw`\s*\(?\b(${LEVEL})\b\)?\s*$`, "i"));
-    if (!level && inner) { level = normaliseLevel(inner[1]); name = cleanSubject(name.slice(0, inner.index)); }
-    const grade = cleanGrade(m!.groups!.grade!);
-    if (!name || name.length < 2 || !gradeIsPlausible(grade)) continue;
+    const grade = cleanGrade(parts!.grade);
+    if (name.length < 2 || !gradeIsPlausible(grade)) continue;
     const key = `${name.toLowerCase()}|${level ?? ""}|${term.toLowerCase()}`;
     if (seen.has(key)) continue;
     seen.add(key);
