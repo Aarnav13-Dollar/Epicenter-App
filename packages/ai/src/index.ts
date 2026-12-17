@@ -56,7 +56,14 @@ export {
   type FitReason,
   type FitResult,
   type RankMode,
+  recommend,
+  testEvidence,
+  careerFields,
+  examOnRecord,
+  type FitLabel,
+  type Recommendation,
 } from "./score-university-fit";
+export * from "./funding";
 export { extractPreferences, type ExtractedPreferences } from "./extract-signals";
 export { explainFits, isGroundedExplanation, type FitExplanation } from "./explain-fit";
 export {

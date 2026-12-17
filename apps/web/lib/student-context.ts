@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { BasisPart, CompassContent, Riasec, UniversityLife } from "@epicenter/ai";
+import type { BasisPart, CompassContent, IncomeBand, PrestigePriority, Riasec, UniversityLife } from "@epicenter/ai";
 import { basedOn, basisText } from "../../../packages/ai/src/basis";
 import { fieldMentions } from "../../../packages/ai/src/field-mentions";
 import { ibPredicted } from "@/lib/ib-total";
@@ -25,6 +25,12 @@ export interface StudentContextBundle {
     preferred_countries: string[];
     test_scores: Record<string, string | number>;
     predicted_grades?: Record<string, number>;
+    // Stage 17 (migration 0094). Optional so older fixtures still type-check.
+    /** Country names plus "US green card" / "UK settled status" / "OCI". Empty = unknown. */
+    citizenships?: string[];
+    residency?: string | null;
+    family_income_band?: IncomeBand | null;
+    prestige_priority?: PrestigePriority | null;
   } | null;
   /** student_activities the student has not hidden (Stage 16: the JSON extracurriculars list is frozen). */
   activities?: ActivityLite[];
@@ -58,7 +64,7 @@ export async function buildStudentContext(
     : supabase.from("compass_releases").select("version, content");
   const [profile, priorities, shortlist, applications, notes, compass, life, achievements, activities] = await Promise.all([
     supabase.from("student_profiles")
-      .select("intended_major, career_interest, subjects, hobbies, preferred_countries, test_scores, predicted_grades")
+      .select("intended_major, career_interest, subjects, hobbies, preferred_countries, test_scores, predicted_grades, citizenships, residency, family_income_band, prestige_priority")
       .eq("user_id", studentId).maybeSingle(),
     supabase.from("student_priorities").select("top_priority, location_pref, financial_aid_needed, culture_pref").eq("student_id", studentId).maybeSingle(),
     supabase.from("shortlist_entries").select("university_name, course, category, status").eq("student_id", studentId).order("id"),
@@ -89,14 +95,18 @@ export function toCompassSignals(row: { version: number; content: CompassContent
   return { version: row.version, fields: row.content.bridges.map((b) => b.name), summary: row.content.summary.map((c) => c.text), themes: [...new Set(row.content.interests.flatMap((c) => c.evidence).flatMap((e) => (/^I-[RIASEC]$/.test(e) ? [e.slice(2) as Riasec] : [])))] };
 }
 
-export function hashContext(bundle: StudentContextBundle): string {
-  return createHash("sha256").update(JSON.stringify({ v: 6, bundle })).digest("hex");
+export function hashContext(bundle: StudentContextBundle, reference?: string): string {
+  // v7 (Stage 17): runs now carry funding routes and questions. `reference` stamps
+  // the verified reference data used, so new funding data refreshes a cached run.
+  return createHash("sha256").update(JSON.stringify({ v: 7, bundle, ...(reference ? { reference } : {}) })).digest("hex");
 }
 
-/** What the extraction step sees. No name, email or id is included. */
+/** What the extraction step sees. No name, email or id is included, and none of the
+ *  Stage 17 funding answers (citizenship, residency, family income): the model never needs them. */
 export function contextToText(b: StudentContextBundle): string {
+  const profile = b.profile && (({ citizenships: _c, residency: _r, family_income_band: _i, ...rest }) => rest)(b.profile);
   return JSON.stringify({
-    profile: b.profile, priorities: b.priorities, shortlist: b.shortlist,
+    profile, priorities: b.priorities, shortlist: b.shortlist,
     compass: b.compass?.summary ?? [], universityLife: b.life ?? null, activities: b.activities ?? [], achievements: b.achievements ?? [],
     applicationStatuses: b.applications.map((a) => a.status),
     notes: b.notes.map((n) => n.final_text).filter(Boolean),
