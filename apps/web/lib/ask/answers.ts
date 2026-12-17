@@ -221,11 +221,18 @@ export function limitAnswer(): ChatAnswer {
   return { kind: "limit", text: `You've used today's ${DAILY_LIMIT} questions. Demis resets at midnight, India time. Your counsellor can still help in the meantime.`, sources: [], suggestions: [{ label: "Message your counsellor", href: "/student/notes" }], records: [] };
 }
 
-/** A supportive, fixed reply. No AI is ever involved in these. */
+/**
+ * A supportive, fixed reply (Stage 17, Aarnav 17 Dec): give the student a route,
+ * and nothing else. No AI, no diagnosis, no lecture, and nothing is flagged or
+ * sent to the counsellor: the student chooses whether to reach out. The helpline
+ * numbers and the school contact are shown again on the support card.
+ * TODO(safeguarding-lead): review before pilot. Indus's safeguarding lead must
+ * approve both texts (docs/DECISIONS_LOG.md, Stage 17).
+ */
 export function supportAnswer(level: SafetyLevel, counsellor: string | null): ChatAnswer {
   const who = counsellor ? `your counsellor, ${counsellor},` : "your counsellor";
   const text = level === "urgent"
-    ? `Thank you for telling me. What you're going through matters, and you deserve support from a real person right now. I can't help with this myself, but people can. Please talk to ${who} or another adult you trust today, such as a parent, relative or teacher. The school's support contact is below. If you are in danger right now, call 112.`
-    : `That sounds like a lot to carry, and you don't have to deal with it alone. I can only help with Epicenter and applications, but ${who} is there for exactly this, and so is an adult you trust, such as a parent, relative or teacher. The school's support contact is below. If I misread your message, try asking again in a different way.`;
-  return { kind: "support", text: `${text} Your counsellor can see this conversation so they can check in with you.`, sources: [], suggestions: [{ label: "Message your counsellor", href: "/student/notes" }], records: [] };
+    ? `I'm really glad you told me. What you've written sounds serious, and you deserve help from a person right now. Please reach out to ${who} or a trusted adult right now, such as a parent, relative or teacher. If you are in danger or might act on these thoughts, call 112 now. You can also call Tele-MANAS on 14416, free, any time. The school's support contact is below.`
+    : `Thank you for telling me. That sounds like a lot to carry, and you don't have to carry it alone. It could really help to talk to ${who} or an adult you trust, such as a parent, relative or teacher. If it ever feels like too much, you can call Tele-MANAS on 14416, free, any time, or 112 in an emergency. The school's support contact is below.`;
+  return { kind: "support", text, sources: [], suggestions: [{ label: "Message your counsellor", href: "/student/notes" }], records: [] };
 }

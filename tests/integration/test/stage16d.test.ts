@@ -52,47 +52,35 @@ suite("Stage 16 D: Ask Epicenter", () => {
     expect((await s1.from("student_profiles").select("user_id").eq("user_id", S2)).data).toEqual([]);
   });
 
-  it("a safety message flags the conversation; the counsellor sees that one only, never an unflagged chat", async () => {
-    const own = (await s1.from("chat_conversations").select("id, flagged, flag_level").in("id", [plain, flagged])).data!;
-    expect(own.find((c) => c.id === flagged)).toMatchObject({ flagged: true, flag_level: "concern" });
-    expect(own.find((c) => c.id === plain)).toMatchObject({ flagged: false });
-
-    const seen = (await c1.from("chat_conversations").select("id").in("id", [plain, flagged])).data!.map((c) => c.id);
-    expect(seen).toEqual([flagged]);
-    expect((await c1.from("chat_messages").select("content").eq("conversation_id", flagged)).data!.map((m) => m.content)).toContain("I feel so overwhelmed");
-    expect((await c1.from("chat_messages").select("id").eq("conversation_id", plain)).data).toEqual([]);
-    // Another counsellor's caseload: nothing. The head: the flagged one.
-    expect((await c2.from("chat_conversations").select("id").in("id", [plain, flagged])).data).toEqual([]);
-    expect((await head.from("chat_conversations").select("id").in("id", [plain, flagged])).data!.map((c) => c.id)).toEqual([flagged]);
+  // Stage 17 (Aarnav, 17 Dec): a safety message gives the student a route and
+  // nothing else. Nothing is flagged, staff never read the chat, nobody is notified.
+  it("a safety message flags nothing: no counsellor or head can read any of the student's chats", async () => {
+    const own = (await s1.from("chat_conversations").select("id, flagged, flag_level, flagged_at").in("id", [plain, flagged])).data!;
+    for (const c of own) expect(c).toMatchObject({ flagged: false, flag_level: null, flagged_at: null });
+    await s1.from("chat_messages").insert({ conversation_id: flagged, student_id: S1, role: "student", kind: "safety", safety_level: "urgent", content: "I don't want to be alive" });
+    expect((await s1.from("chat_conversations").select("flagged, flag_level").eq("id", flagged).single()).data).toEqual({ flagged: false, flag_level: null });
+    for (const staff of [c1, c2, head]) {
+      expect((await staff.from("chat_conversations").select("id").in("id", [plain, flagged])).data).toEqual([]);
+      expect((await staff.from("chat_messages").select("id").eq("student_id", S1)).data).toEqual([]);
+    }
   });
 
-  it("an urgent message raises the flag level, and nobody can unflag, edit or delete", async () => {
-    await s1.from("chat_messages").insert({ conversation_id: flagged, student_id: S1, role: "student", kind: "safety", safety_level: "urgent", content: "I don't want to be alive" });
-    expect((await s1.from("chat_conversations").select("flag_level").eq("id", flagged).single()).data!.flag_level).toBe("urgent");
-    await s1.from("chat_conversations").update({ flagged: false }).eq("id", flagged);
-    await c1.from("chat_conversations").update({ flagged: false }).eq("id", flagged);
+  it("nobody can edit or delete a chat, and nothing can set a flag", async () => {
+    await s1.from("chat_conversations").update({ flagged: true }).eq("id", flagged);
     await s1.from("chat_conversations").delete().eq("id", flagged);
     await s1.from("chat_messages").delete().eq("conversation_id", flagged);
-    expect((await c1.from("chat_conversations").select("flagged").eq("id", flagged).single()).data!.flagged).toBe(true);
-    expect((await c1.from("chat_messages").select("id").eq("conversation_id", flagged)).data!.length).toBeGreaterThanOrEqual(2);
+    expect((await s1.from("chat_conversations").select("flagged").eq("id", flagged).single()).data!.flagged).toBe(false);
+    expect((await s1.from("chat_messages").select("id").eq("conversation_id", flagged)).data!.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("the counsellor is notified once when a chat is flagged, again if it turns urgent, and the notification carries no message text", async () => {
-    const count = async () => (await c1.from("notifications").select("id, body, cta_href").eq("type", "chat_safety").eq("cta_href", `/counsellor/students/${S1}`)).data ?? [];
-    const before = (await count()).length;
+  it("no counsellor notification is created for a safety message, at any level", async () => {
+    const count = async (c: SupabaseClient) => ((await c.from("notifications").select("id").eq("type", "chat_safety").eq("cta_href", `/counsellor/students/${S1}`)).data ?? []).length;
+    const before = [await count(c1), await count(head)];
     const id = await conversation(s1, S1, "S16D notify chat");
     const say = (kind: string, content: string, level: string | null = null) => s1.from("chat_messages").insert({ conversation_id: id, student_id: S1, role: "student", kind, safety_level: level, content });
-    await say("question", "What are my deadlines?");
-    expect((await count()).length).toBe(before);
-    await say("safety", "I'm so stressed S16D-SECRET", "concern");
-    await say("safety", "still so stressed", "concern");
-    expect((await count()).length).toBe(before + 1);
-    await say("safety", "I want to die", "urgent");
-    const after = await count();
-    expect(after.length).toBe(before + 2);
-    expect(JSON.stringify(after)).not.toContain("S16D-SECRET");
-    // The other counsellor hears nothing.
-    expect((await c2.from("notifications").select("id").eq("type", "chat_safety").eq("cta_href", `/counsellor/students/${S1}`)).data).toEqual([]);
+    expect((await say("safety", "I'm so stressed", "concern")).error).toBeNull();
+    expect((await say("safety", "I want to die", "urgent")).error).toBeNull();
+    expect([await count(c1), await count(head)]).toEqual(before);
   });
 
   it("writes: only the student, only into their own conversation, never pre-flagged, never as a counsellor", async () => {

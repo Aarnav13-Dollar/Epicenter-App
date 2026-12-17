@@ -1,6 +1,8 @@
 // Ask Epicenter: decide what kind of reply a message gets and build it from
 // records. Order of checks (each wins over everything after it):
-//   1. Safety (rules). Supportive fixed reply, conversation flagged, no AI.
+//   1. Safety (rules), on every message. A fixed reply that gives the student a
+//      route (counsellor or trusted adult, 112, Tele-MANAS, school contact). No AI,
+//      nothing flagged or sent to anyone (Stage 17).
 //   2. Ghost-writing request. Refusal with coaching, no AI.
 //   3. Intent routing (rules) → records read through the student's own RLS
 //      client → templated answer.

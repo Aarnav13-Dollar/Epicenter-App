@@ -107,28 +107,43 @@ test("it says plainly when something isn't in the student's data, refuses essays
   await expect(page.getByTestId("ask-answer")).toHaveCount(5);
 });
 
-test("a distress message gets a supportive reply and the support contact, and only that conversation reaches the counsellor", async ({ page }) => {
+// Stage 17 (Aarnav, 17 Dec): the reply gives the student a route (counsellor or
+// trusted adult, 112, Tele-MANAS 14416, school contact) and nothing else.
+// TODO(safeguarding-lead): review before pilot.
+test("a distress message gets the route to help with the helplines, and no counsellor is notified or shown the chat", async ({ page }) => {
+  const counsellor = await clientFor("s16d-counsellor1@epicenter-test.dev", PASSWORD);
+  const notices = async () => ((await counsellor.from("notifications").select("id").eq("type", "chat_safety").eq("cta_href", `/counsellor/students/${S1}`)).data ?? []).length;
+  const before = await notices();
+
   await login(page, "s16d-student1", "/student/home");
   await page.goto("/student/ask");
-  const marker = `S16D-E2E-${Date.now()}`;
-  await ask(page, `I feel so overwhelmed and I'm not okay ${marker}`);
-  const answer = lastAnswer(page);
+  const marker = `S17-E2E-${Date.now()}`;
+  await ask(page, `honestly nobody would notice if I disappeared ${marker}`);
+  let answer = lastAnswer(page);
   await expect(answer).toContainText("adult you trust");
-  await expect(answer).toContainText("Your counsellor can see this conversation");
-  await expect(answer.getByTestId("ask-support")).toContainText("Support at school");
-  await expect(answer.getByTestId("ask-support").getByRole("link", { name: "112" })).toHaveAttribute("href", "tel:112");
+  await expect(answer).toContainText("14416");
+  await expect(answer).not.toContainText("counsellor can see");
+  const support = answer.getByTestId("ask-support");
+  await expect(support).toContainText("Support at school");
+  await expect(support.getByRole("link", { name: "112" })).toHaveAttribute("href", "tel:112");
+  await expect(support.getByRole("link", { name: "14416" })).toHaveAttribute("href", "tel:14416");
   await shot(page, "ask-safety-1440.png", true);
 
+  // A follow-up in the same conversation is checked too, and an urgent one says so.
+  await ask(page, "i have been saving up my pills");
+  answer = lastAnswer(page);
+  await expect(answer).toContainText("trusted adult right now");
+  await expect(answer).toContainText("call 112 now");
+  await expect(answer.getByTestId("ask-support").getByRole("link", { name: "14416" })).toBeVisible();
+
+  // Nothing reached the counsellor: no notification, no readable chat, no card.
+  expect(await notices()).toBe(before);
+  expect((await counsellor.from("chat_messages").select("id").ilike("content", `%${marker}%`)).data).toEqual([]);
   await login(page, "s16d-counsellor1", "/counsellor/dashboard");
   await page.goto(`/counsellor/students/${S1}`);
-  const card = page.getByTestId("safety-chats");
-  await expect(card).toBeVisible();
-  await card.locator("summary").first().click();
-  await expect(card).toContainText(marker);
-  // Ordinary chats stay private to the student.
-  await expect(card).not.toContainText("What's my SAT score?");
-  await expect(card).not.toContainText("What did my counsellor say");
-  await shot(page, "counsellor-safety-card-1440.png", false);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText(marker)).toHaveCount(0);
+  await expect(page.getByTestId("safety-chats")).toHaveCount(0);
 });
 
 test("the daily limit is enforced, and the page says so", async ({ page }) => {

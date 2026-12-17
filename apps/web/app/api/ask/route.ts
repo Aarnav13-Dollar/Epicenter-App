@@ -24,12 +24,16 @@ export async function POST(req: NextRequest) {
   if (user.role !== "student") return json({ error: "Demis is for students." }, 403);
 
   const body = (await req.json().catch(() => ({}))) as { message?: unknown; conversationId?: unknown };
-  const message = typeof body.message === "string" ? body.message.replace(/\s+$/g, "").trim() : "";
-  if (!message || message.length > 1000) return json({ error: "Write a question of up to 1,000 characters." }, 400);
+  const raw = typeof body.message === "string" ? body.message.replace(/\s+$/g, "").trim() : "";
+  // Safety runs first, on every message (follow-ups included), before any other
+  // check: a long distress message is answered, not refused for its length, and
+  // is never rate-limited. Only its first 1,000 characters are stored.
+  const safety = raw ? detectSafety(raw) : null;
+  if (!raw || (raw.length > 1000 && !safety)) return json({ error: "Write a question of up to 1,000 characters." }, 400);
+  const message = raw.slice(0, 1000);
   const wantedId = typeof body.conversationId === "string" && UUID.test(body.conversationId) ? body.conversationId : null;
 
   const db = await createClient();
-  const safety = detectSafety(message);
 
   // The database enforces the limit (trigger); this early check only avoids
   // opening an empty conversation. Safety messages are never limited.
@@ -60,7 +64,7 @@ export async function POST(req: NextRequest) {
 
   let answer: ChatAnswer;
   try {
-    answer = (await composeAnswer(message, askData(db, user.id))).answer;
+    answer = (await composeAnswer(raw, askData(db, user.id))).answer;
   } catch (err) {
     Sentry.captureException(err);
     answer = { kind: "not_found", text: "Something went wrong while reading your records, so I can't answer that right now. Please try again in a moment.", sources: [], suggestions: [], records: [] };

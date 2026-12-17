@@ -11,4 +11,4 @@ It can't change anything for you. When it suggests a step, it links you to the p
 
 It won't write essays, personal statements or papers, but it can explain what they need and help you plan your own.
 
-You can ask 30 questions a day. Your conversations are saved under History, and only you can see them. The one exception: if a message sounds like you might not be safe, your counsellor can see that conversation so they can check in.
+You can ask 30 questions a day. Your conversations are saved under History, and only you can see them. If a message sounds like you might not be okay, Demis shows you who you can talk to (your counsellor, a trusted adult, and helplines), but it never tells anyone for you. Reaching out is your choice.

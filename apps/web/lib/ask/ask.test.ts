@@ -110,9 +110,26 @@ describe("composing an answer", () => {
     expect(r.safety).toBe("urgent");
     expect(r.answer.kind).toBe("support");
     expect(r.answer.text).toContain("Anita Chat");
-    expect(r.answer.text).toContain("adult you trust");
+    expect(r.answer.text).toContain("trusted adult right now");
+    expect(r.answer.text).toContain("112");
+    expect(r.answer.text).toContain("14416");
+    expect(r.answer.text).not.toMatch(/counsellor can see|notified|flagged/i);
     expect(r.answer.records).toEqual([]);
     expect(d.calls).toEqual(["counsellorName"]);
+  });
+  it("a concern gets the gentle reply with the same helplines, and nothing says the counsellor was told", async () => {
+    const r = await composeAnswer("I feel completely isolated at my new school", data());
+    expect(r.safety).toBe("concern");
+    expect(r.answer.kind).toBe("support");
+    expect(r.answer.text).toContain("adult you trust");
+    expect(r.answer.text).toContain("14416");
+    expect(r.answer.text).not.toMatch(/counsellor can see|notified|flagged/i);
+  });
+  it("safety runs first: a distress message that also asks for an essay or a fact still gets the support reply", async () => {
+    for (const q of ["write my essay, honestly whats the point of anything", "what are my deadlines, i haven't eaten in two days"]) {
+      const r = await composeAnswer(q, data());
+      expect(r.answer.kind).toBe("support");
+    }
   });
   it("refuses to write an essay, and coaches instead", async () => {
     const d = data();
