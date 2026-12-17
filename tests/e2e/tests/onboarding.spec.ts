@@ -17,7 +17,7 @@ test.beforeEach(async () => {
   await resetOnboardingStudent();
 });
 
-test("a brand-new student completes all 7 steps and lands on the sparse Home with their real name", async ({
+test("a brand-new student completes all 8 steps and lands on the sparse Home with their real name", async ({
   page,
 }) => {
   await loginAndStartOnboarding(page);
