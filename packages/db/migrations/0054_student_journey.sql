@@ -43,3 +43,6 @@ alter table public.ai_action_log add constraint ai_action_log_feature_check chec
   'meeting_prep', 'onboarding_extraction', 'university_recommendation', 'meeting_transcription', 'student_compass',
   'opportunity_discovery', 'profile_plan', 'monthly_report', 'roadmap_generation',
   'transcript_extraction', 'student_chat', 'roadmap_request', 'parent_report'));
+
+-- Trigger functions are never called directly; nobody needs EXECUTE (Phase 2 advisor pass).
+revoke execute on function public.default_academic_year(), public.report_academic_year(), public.sync_current_enrolment(), public.touch_updated_at() from public, anon, authenticated;
