@@ -13,9 +13,12 @@ const CLS_MAX = 0.05;
 
 function watch(page: Page) {
   const problems: string[] = []; let where = "start";
-  page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") problems.push(`[${where}] console ${m.type()}: ${m.text().slice(0, 240)}`); });
+  page.on("console", (m) => { if (/\b429\b/.test(m.text()) && (m.location().url ?? "").includes("/monitoring")) return; if (m.type() === "error" || m.type() === "warning") problems.push(`[${where}] console ${m.type()}: ${m.text().slice(0, 240)}`); });
   page.on("pageerror", (e) => problems.push(`[${where}] page error: ${e.message.slice(0, 240)}`));
-  page.on("response", (r) => { if (r.status() >= 400) problems.push(`[${where}] HTTP ${r.status()} ${new URL(r.url()).pathname}`); });
+  // Stage 16: Sentry throttles our own telemetry (429 from its tunnel) after hundreds of soak page loads.
+  // That is the error reporter being rate-limited, not the app, so only that one case is ignored,
+  // in the response check below and in the console message the browser logs for it.
+  page.on("response", (r) => { if (r.status() === 429 && new URL(r.url()).pathname === "/monitoring") return; if (r.status() >= 400) problems.push(`[${where}] HTTP ${r.status()} ${new URL(r.url()).pathname}`); });
   page.on("requestfailed", (r) => {
     const why = r.failure()?.errorText ?? "";
     // Chromium reports a prefetch or stream dropped by the next navigation, and a consumed RSC stream, as ERR_ABORTED.
