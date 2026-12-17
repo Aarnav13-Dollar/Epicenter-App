@@ -2,7 +2,7 @@
   "name": "epicenter-architecture",
   "version": "0.0.0",
   "private": true,
-  "description": "Epicenter Education \u2014 college-counselling platform (single-school pilot)",
+  "description": "Epicenter Education — college-counselling platform (single-school pilot)",
   "packageManager": "pnpm@9.15.0",
   "engines": {
     "node": ">=20"
@@ -15,6 +15,10 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "film:render": "node scripts/film/render.mjs",
-    "film:dev": "NEXT_PUBLIC_FILM_MODE=1 NEXT_DIST_DIR=.next-film pnpm --filter @epicenter/web exec next dev -p 3200"
+    "tsx": "TSX_TSCONFIG_PATH=apps/web/tsconfig.json tsx",
+    "film:dev":"NEXT_PUBLIC_FILM_MODE=1 NEXT_DIST_DIR=.next-film pnpm --filter @epicenter/web exec next dev -p 3200"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
   }
 }
